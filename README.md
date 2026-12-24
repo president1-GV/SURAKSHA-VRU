@@ -10,15 +10,61 @@
 
 ---
 
-## Repository Contents
+## Repository Contents & Implemented Architecture
 
-| File | Description |
+| Path | Description |
 | --- | --- |
-| [`safecross-dashboard/index.html`](safecross-dashboard/index.html) | SafeCross AI interactive operator dashboard prototype |
-| [`SURAKSHA-VRU-Research-Library.pdf`](SURAKSHA-VRU-Research-Library.pdf) | Detailed research references, Indian traffic datasets, and technical resources (PDF, 3 pages) |
-| [`SURAKSHA-VRU-Research-Library.html`](SURAKSHA-VRU-Research-Library.html) | HTML version of the SURAKSHA-VRU Research & Dataset Library |
-| [`SafeCross-AI-Research-Report.pdf`](SafeCross-AI-Research-Report.pdf) | SafeCross AI technical, research, feasibility, and evaluator analysis (PDF, 6 pages) |
-| [`SafeCross-AI-Research-Report.html`](SafeCross-AI-Research-Report.html) | HTML version of the SafeCross AI Research Report |
+| [`suraksha-app/`](suraksha-app/) | **Next.js 16 + TypeScript + Tailwind v4 + shadcn/ui** web app: public portal, Supabase Auth, protected `/dashboard` (overview, risk events, incident review, cameras, private video upload, Leaflet/OSM hotspot map, alert devices, CSV export, `SIMULATED` TTC sandbox, system health, settings). |
+| [`supabase/`](supabase/) | Linked Supabase project (`vajbplvyvnimwnbwcpyr`, Postgres 17): 2 applied migrations (11 RLS-protected tables, `v_location_risk_summary` `security_invoker` view, 3 private Storage buckets, Realtime publication) + 3 `@supabase/server@1` Edge Functions (`health`, `ingest-risk-event`, `review-incident`). |
+| [`cv-engine/`](cv-engine/) | Python 3.14 modular computer-vision & explainable risk engine: configurable road-user classes (`auto_rickshaw` stress-test supported via config), homography calibration, rolling trajectory estimator, 2D TTC/PET calculator, cooldown deduplication, optional FastAPI server, and **9/9 passing stdlib unit tests**. |
+| [`docs/`](docs/) | System audit, security audit, database schema & RLS, AI/ML pipeline, dataset/research references, bug-fix log, deployment guide, and test results. |
+| [`RESEARCH_AND_PDF_ANALYSIS.md`](RESEARCH_AND_PDF_ANALYSIS.md) | Research traceability matrix reconciling all 3 project reports & verified statistics. |
+| [`safecross-dashboard/index.html`](safecross-dashboard/index.html) | Original SafeCross AI static prototype (preserved). |
+| [`SURAKSHA-VRU-Research-Library.pdf`](SURAKSHA-VRU-Research-Library.pdf) / [HTML](SURAKSHA-VRU-Research-Library.html) | Detailed research references, Indian traffic datasets, and technical resources (3 pages). |
+| [`SafeCross-AI-Research-Report.pdf`](SafeCross-AI-Research-Report.pdf) / [HTML](SafeCross-AI-Research-Report.html) | Original SafeCross AI technical, research, feasibility, and evaluator analysis (6 pages). |
+
+### Quick Start
+
+```bash
+# 1. Run Python TTC / PET / Explainable Risk Engine unit tests (stdlib only)
+cd cv-engine
+python -m unittest discover -s tests -v
+
+# 2. Configure env vars (copy from .env.example — never commit secrets)
+#    suraksha-app/.env.local -> NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+
+# 3. Run the Next.js 16 frontend & dashboard
+cd ../suraksha-app
+npm install
+npm run dev
+
+# 4. Verify lint & production build
+npm run lint && npm run build
+
+# 5. Deploy Supabase Edge Functions (when ready)
+npx supabase functions deploy health --no-verify-jwt
+npx supabase functions deploy ingest-risk-event --no-verify-jwt
+npx supabase functions deploy review-incident
+```
+
+### Technical Documentation
+
+- [System Audit](docs/SYSTEM_AUDIT.md) · [Security Audit](docs/SECURITY_AUDIT.md) · [Database Schema & RLS](docs/DATABASE_SCHEMA.md)
+- [AI/ML Pipeline](docs/AI_ML_PIPELINE.md) · [Dataset & Research References](docs/DATASET_AND_RESEARCH_REFERENCES.md)
+- [Bug Fix Log](docs/BUG_FIX_LOG.md) · [Deployment Guide](docs/DEPLOYMENT_GUIDE.md) · [Test Results](docs/TEST_RESULTS.md)
+- [Research & PDF Traceability](RESEARCH_AND_PDF_ANALYSIS.md)
+
+### Current Implementation Status (Honest Summary)
+
+- **Supabase PostgreSQL, RLS, private Storage, Realtime:** Applied & advisor-checked on `vajbplvyvnimwnbwcpyr`.
+- **Python TTC/PET/Risk Engine:** 9/9 unit tests passing (live YOLO/ByteTrack inference requires optional OpenCV/Ultralytics + licensed weights).
+- **Next.js 16 Frontend:** Lint & production build verified locally (external hosting URL not yet deployed).
+- **Edge Functions:** Authored with `npm:@supabase/server@1`; deployment to remote pending.
+- **Physical warning hardware:** Schema & truthful delivery lifecycle ready; no physical hardware connected.
+
+---
+
+# Full 14-Page India Road Safety Research Report
 
 ---
 

@@ -1,0 +1,128 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import {
+  Activity,
+  AlertTriangle,
+  Camera,
+  Cpu,
+  FileBarChart2,
+  FlaskConical,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Radio,
+  BarChart3,
+  Settings,
+  ShieldCheck,
+  ClipboardCheck,
+  Upload,
+} from 'lucide-react'
+import { createClient } from '@/lib/client'
+
+const NAV = [
+  { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+  { href: '/dashboard/live', label: 'Live Monitoring', icon: Radio },
+  { href: '/dashboard/risk-events', label: 'Risk Events', icon: AlertTriangle },
+  { href: '/dashboard/incidents', label: 'Incident Review', icon: ClipboardCheck },
+  { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
+  { href: '/dashboard/cameras', label: 'Cameras', icon: Camera },
+  { href: '/dashboard/videos', label: 'Video Processing', icon: Upload },
+  { href: '/dashboard/hotspots', label: 'Hotspot Map', icon: MapPin },
+  { href: '/dashboard/devices', label: 'Alert Devices', icon: Cpu },
+  { href: '/dashboard/reports', label: 'Reports & Export', icon: FileBarChart2 },
+  { href: '/dashboard/sandbox', label: 'TTC Sandbox (SIM)', icon: FlaskConical },
+  { href: '/dashboard/health', label: 'System Health', icon: Activity },
+  { href: '/dashboard/settings', label: 'Account Settings', icon: Settings },
+]
+
+export function DashboardShell({
+  userEmail,
+  userRole,
+  children,
+}: {
+  userEmail: string
+  userRole: string
+  children: React.ReactNode
+}) {
+  const pathname = usePathname()
+  const router = useRouter()
+
+  async function handleLogout() {
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    router.push('/auth/login')
+    router.refresh()
+  }
+
+  return (
+    <div className="flex min-h-screen bg-slate-50">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-900 text-slate-100 md:flex">
+        <div className="flex items-center gap-2.5 border-b border-slate-800 px-5 py-4">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500 text-slate-950">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-sm font-bold tracking-tight">SURAKSHA-VRU</div>
+            <div className="text-[11px] text-slate-400">Safety Command</div>
+          </div>
+        </div>
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+          {NAV.map((item) => {
+            const Icon = item.icon
+            const active =
+              item.href === '/dashboard'
+                ? pathname === '/dashboard'
+                : pathname.startsWith(item.href)
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-teal-600 text-white'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {item.label}
+              </Link>
+            )
+          })}
+        </nav>
+        <div className="border-t border-slate-800 p-4 text-xs">
+          <div className="truncate font-medium text-slate-200">{userEmail}</div>
+          <div className="mt-0.5 inline-block rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-teal-300">
+            {userRole}
+          </div>
+          <button
+            onClick={handleLogout}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:hidden">
+          <Link href="/dashboard" className="flex items-center gap-2 font-bold text-slate-900">
+            <ShieldCheck className="h-5 w-5 text-teal-700" />
+            SURAKSHA-VRU
+          </Link>
+          <button
+            onClick={handleLogout}
+            className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700"
+          >
+            Sign out
+          </button>
+        </header>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  )
+}
