@@ -1,0 +1,14 @@
+# Never bake local secrets, environments, or caches into container images
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+tests/
+.git/
+.gitignore

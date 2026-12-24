@@ -59,6 +59,27 @@ def compute_ttc_2d(
     min_closing_speed_mps: float = 0.3,
 ) -> TTCResult:
     """Compute 2D Time-to-Collision under constant-velocity projection."""
+    values = (
+        state_a.position[0],
+        state_a.position[1],
+        state_b.position[0],
+        state_b.position[1],
+        state_a.velocity[0],
+        state_a.velocity[1],
+        state_b.velocity[0],
+        state_b.velocity[1],
+    )
+    if not all(math.isfinite(v) for v in values):
+        return TTCResult(
+            ttc_s=None,
+            current_distance_m=None,
+            min_projected_distance_m=None,
+            time_to_closest_approach_s=None,
+            closing_speed_mps=None,
+            paths_converge=False,
+            reason="Non-finite kinematic values detected; TTC cannot be computed safely.",
+        )
+
     if (
         state_a.calibration_status == "UNCALIBRATED_IMAGE_SPACE"
         or state_b.calibration_status == "UNCALIBRATED_IMAGE_SPACE"

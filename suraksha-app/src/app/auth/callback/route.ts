@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/server'
+import { safeInternalPath } from '@/lib/security'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const rawNext = searchParams.get('next') ?? '/dashboard'
-  // Prevent open redirects by allowing only relative internal paths
-  const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard'
+  const next = safeInternalPath(searchParams.get('next'), '/dashboard')
 
   if (code) {
     const supabase = await createClient()

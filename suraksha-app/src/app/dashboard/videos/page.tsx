@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { createClient } from '@/lib/client'
 import type { VideoSourceRow } from '@/lib/types'
 
@@ -8,20 +8,26 @@ const ALLOWED_TYPES = ['video/mp4', 'video/webm', 'video/quicktime']
 const MAX_BYTES = 200 * 1024 * 1024
 
 export default function VideosPage() {
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [sources, setSources] = useState<VideoSourceRow[]>([])
   const [file, setFile] = useState<File | null>(null)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
 
   const load = useCallback(async () => {
-    const supabase = createClient()
-    const { data, error: err } = await supabase
-      .from('video_sources')
-      .select('*')
-      .order('created_at', { ascending: false })
-    if (err) setError(err.message)
-    setSources((data as VideoSourceRow[]) ?? [])
+    try {
+      const supabase = createClient()
+      const { data, error: err } = await supabase
+        .from('video_sources')
+        .select('*')
+        .order('created_at', { ascending: false })
+      if (err) setError(err.message)
+      setSources((data as VideoSourceRow[]) ?? [])
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
   useEffect(() => {
@@ -37,6 +43,10 @@ export default function VideosPage() {
     setMsg(null)
     if (!file) {
       setError('Select an authorized MP4, WebM, or MOV video file.')
+      return
+    }
+    if (file.size === 0) {
+      setError('Selected file is empty (0 bytes).')
       return
     }
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -56,7 +66,7 @@ export default function VideosPage() {
         setError('Authentication required.')
         return
       }
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120)
       const storagePath = `${userData.user.id}/${Date.now()}_${safeName}`
 
       const { error: uploadErr } = await supabase.storage
@@ -82,19 +92,29 @@ export default function VideosPage() {
         .single()
 
       if (srcErr) {
-        setError(srcErr.message)
+        // Best-effort cleanup to avoid orphaned private storage objects
+        await supabase.storage.from('video-uploads').remove([storagePath])
+        setError(`Database insert failed; uploaded file rolled back: ${srcErr.message}`)
         return
       }
 
-      await supabase.from('processing_jobs').insert({
+      const { error: jobErr } = await supabase.from('processing_jobs').insert({
         source_id: src.id,
         job_status: 'QUEUED',
         threshold_version: '1.0.0-draft',
       })
 
       setFile(null)
-      setMsg('Video uploaded to private bucket `video-uploads` and queued for processing by the Python CV worker.')
-      load()
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+
+      if (jobErr) {
+        setError(`Video uploaded and recorded, but processing job could not be queued: ${jobErr.message}`)
+      } else {
+        setMsg('Video uploaded to private bucket `video-uploads` and queued for processing by the Python CV worker.')
+      }
+      await load()
     } finally {
       setUploading(false)
     }
@@ -111,6 +131,7 @@ export default function VideosPage() {
 
       <form onSubmit={handleUpload} className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-5">
         <input
+          ref={fileInputRef}
           type="file"
           accept="video/mp4,video/webm,video/quicktime"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
@@ -125,37 +146,41 @@ export default function VideosPage() {
         </button>
       </form>
 
-      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800">{error}</div>}
-      {msg && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-900">{msg}</div>}
+      {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800">{error}</div>}
+      {msg && <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-900">{msg}</div>}
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        {sources.length === 0 ? (
+        {loading ? (
+          <div className="p-8 text-center text-sm text-slate-500">Loading video queue…</div>
+        ) : sources.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500">No video sources uploaded yet.</div>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="px-4 py-3">Filename</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Size</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Uploaded</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {sources.map((s) => (
-                <tr key={s.id}>
-                  <td className="px-4 py-3 font-medium text-slate-900">{s.original_filename ?? s.storage_path ?? '—'}</td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{s.source_type}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-600">
-                    {s.file_size_bytes ? `${(s.file_size_bytes / 1024 / 1024).toFixed(2)} MB` : '—'}
-                  </td>
-                  <td className="px-4 py-3 text-xs font-semibold text-slate-700">{s.processing_status}</td>
-                  <td className="px-4 py-3 text-xs text-slate-500">{new Date(s.created_at).toLocaleString()}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Filename</th>
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3">Size</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Uploaded</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {sources.map((s) => (
+                  <tr key={s.id}>
+                    <td className="px-4 py-3 font-medium text-slate-900">{s.original_filename ?? s.storage_path ?? '—'}</td>
+                    <td className="px-4 py-3 text-xs text-slate-600">{s.source_type}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-slate-600">
+                      {s.file_size_bytes ? `${(s.file_size_bytes / 1024 / 1024).toFixed(2)} MB` : '—'}
+                    </td>
+                    <td className="px-4 py-3 text-xs font-semibold text-slate-700">{s.processing_status}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{new Date(s.created_at).toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

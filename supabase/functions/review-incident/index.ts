@@ -2,6 +2,7 @@ import { fromSupabaseUrl, withSupabase } from 'npm:@supabase/server@1'
 
 const REVIEW_ALLOWED_ROLES = new Set(['SUPER_ADMIN', 'ADMIN', 'SAFETY_OFFICER', 'ANALYST'])
 const VALID_STATUSES = new Set(['OPEN', 'UNDER_REVIEW', 'CONFIRMED_NEAR_MISS', 'FALSE_POSITIVE', 'DISMISSED', 'CLOSED'])
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 interface ReviewPayload {
   risk_event_id: string
@@ -9,11 +10,13 @@ interface ReviewPayload {
   review_notes?: string
 }
 
+const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
+
 export default {
   fetch: withSupabase(
     {
       auth: 'user',
-      issuer: fromSupabaseUrl(Deno.env.get('SUPABASE_URL')!),
+      issuer: supabaseUrl ? fromSupabaseUrl(supabaseUrl) : undefined,
     },
     async (req, ctx) => {
       if (req.method !== 'POST') {
@@ -33,11 +36,15 @@ export default {
         return Response.json({ error: 'Invalid JSON body' }, { status: 400 })
       }
 
-      if (!body?.risk_event_id || !VALID_STATUSES.has(body.review_status)) {
-        return Response.json({ error: 'Valid risk_event_id and review_status are required' }, { status: 400 })
+      if (!body || typeof body.risk_event_id !== 'string' || !UUID_RE.test(body.risk_event_id)) {
+        return Response.json({ error: 'Valid UUID risk_event_id is required' }, { status: 400 })
       }
 
-      const notes = typeof body.review_notes === 'string' ? body.review_notes.slice(0, 2000) : null
+      if (!VALID_STATUSES.has(body.review_status)) {
+        return Response.json({ error: 'Valid review_status is required' }, { status: 400 })
+      }
+
+      const notes = typeof body.review_notes === 'string' ? body.review_notes.trim().slice(0, 2000) || null : null
       const now = new Date().toISOString()
 
       const { data: incident, error: incidentError } = await ctx.supabase
@@ -53,19 +60,24 @@ export default {
         .single()
 
       if (incidentError) {
-        return Response.json({ error: incidentError.message }, { status: 400 })
+        return Response.json({ error: 'Unable to record incident review' }, { status: 400 })
       }
 
-      const { error: eventUpdateError } = await ctx.supabaseAdmin
+      // Enforce least privilege using the caller's RLS-scoped Supabase client
+      const { error: eventUpdateError } = await ctx.supabase
         .from('risk_events')
         .update({ review_status: body.review_status })
         .eq('id', body.risk_event_id)
 
       if (eventUpdateError) {
-        return Response.json({ error: eventUpdateError.message }, { status: 500 })
+        console.error('risk_events status update failed', eventUpdateError.code)
+        return Response.json(
+          { error: 'Incident recorded but failed to update risk event status', incident },
+          { status: 500 },
+        )
       }
 
-      await ctx.supabaseAdmin.from('audit_logs').insert({
+      const { error: auditError } = await ctx.supabaseAdmin.from('audit_logs').insert({
         actor_id: ctx.userClaims.id,
         action: 'INCIDENT_REVIEWED',
         resource_type: 'risk_event',
@@ -76,7 +88,18 @@ export default {
         },
       })
 
-      return Response.json({ incident, review_status: body.review_status }, { status: 201 })
+      if (auditError) {
+        console.error('audit_logs insert failed', auditError.code)
+      }
+
+      return Response.json(
+        {
+          incident,
+          review_status: body.review_status,
+          audit_logged: !auditError,
+        },
+        { status: 201 },
+      )
     },
   ),
 }

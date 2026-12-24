@@ -16,10 +16,18 @@ export async function updateSession(request: NextRequest) {
     request,
   })
 
+  const pathname = request.nextUrl.pathname
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
   if (!supabaseUrl || !supabaseKey) {
+    // Fail closed for protected dashboard routes when auth config is missing
+    if (!isPublicPath(pathname) && pathname.startsWith('/dashboard')) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/auth/login'
+      url.search = '?error=auth_not_configured'
+      return NextResponse.redirect(url)
+    }
     return supabaseResponse
   }
 
@@ -43,12 +51,12 @@ export async function updateSession(request: NextRequest) {
   // Refresh session and verify claims cleanly before authorization decision.
   const { data } = await supabase.auth.getClaims()
   const user = data?.claims
-  const pathname = request.nextUrl.pathname
 
   if (!user && !isPublicPath(pathname) && pathname.startsWith('/dashboard')) {
     const url = request.nextUrl.clone()
     url.pathname = '/auth/login'
-    url.searchParams.set('next', pathname)
+    const nextPath = `${pathname}${request.nextUrl.search}`
+    url.search = `?next=${encodeURIComponent(nextPath)}`
     return NextResponse.redirect(url)
   }
 

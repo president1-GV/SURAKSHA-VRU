@@ -4,17 +4,20 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/client'
 import type { AlertRow, CameraRow, RiskEventRow } from '@/lib/types'
 
+type ModeFilter = 'ALL' | 'REAL' | 'SIMULATED_DEMO'
+
 export default function AnalyticsPage() {
   const [events, setEvents] = useState<RiskEventRow[]>([])
   const [cameras, setCameras] = useState<CameraRow[]>([])
   const [alerts, setAlerts] = useState<AlertRow[]>([])
+  const [modeFilter, setModeFilter] = useState<ModeFilter>('ALL')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const supabase = createClient()
     Promise.all([
-      supabase.from('risk_events').select('*').limit(1000),
+      supabase.from('risk_events').select('*').order('event_timestamp', { ascending: false }).limit(1000),
       supabase.from('cameras').select('*'),
       supabase.from('alerts').select('*').limit(1000),
     ])
@@ -29,26 +32,50 @@ export default function AnalyticsPage() {
       .finally(() => setLoading(false))
   }, [])
 
+  const filteredEvents = events.filter((e) => {
+    if (modeFilter === 'REAL') return e.processing_mode === 'REAL'
+    if (modeFilter === 'SIMULATED_DEMO') return e.processing_mode !== 'REAL'
+    return true
+  })
+
   const riskCounts = {
-    HIGH: events.filter((e) => e.risk_level === 'HIGH').length,
-    MEDIUM: events.filter((e) => e.risk_level === 'MEDIUM').length,
-    LOW: events.filter((e) => e.risk_level === 'LOW').length,
-    UNKNOWN: events.filter((e) => e.risk_level === 'UNKNOWN').length,
+    HIGH: filteredEvents.filter((e) => e.risk_level === 'HIGH').length,
+    MEDIUM: filteredEvents.filter((e) => e.risk_level === 'MEDIUM').length,
+    LOW: filteredEvents.filter((e) => e.risk_level === 'LOW').length,
+    UNKNOWN: filteredEvents.filter((e) => e.risk_level === 'UNKNOWN').length,
   }
   const realCount = events.filter((e) => e.processing_mode === 'REAL').length
   const simCount = events.filter((e) => e.processing_mode !== 'REAL').length
   const alertAck = alerts.filter((a) => a.delivery_status === 'ACKNOWLEDGED').length
   const alertFailed = alerts.filter((a) => a.delivery_status === 'FAILED').length
-  const totalEvents = events.length || 1
+  const totalFiltered = filteredEvents.length || 1
+  const truncated = events.length >= 1000 || alerts.length >= 1000
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Safety Analytics</h1>
-        <p className="text-sm text-slate-600">Computed exclusively from real Supabase records. Zero placeholder statistics.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Safety Analytics</h1>
+          <p className="text-sm text-slate-600">Computed exclusively from real Supabase records. Zero placeholder statistics.</p>
+        </div>
+        <select
+          aria-label="Filter analytics by processing mode"
+          value={modeFilter}
+          onChange={(e) => setModeFilter(e.target.value as ModeFilter)}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+        >
+          <option value="ALL">Mode: All records</option>
+          <option value="REAL">Mode: REAL only</option>
+          <option value="SIMULATED_DEMO">Mode: SIMULATED / DEMO only</option>
+        </select>
       </div>
 
-      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800">{error}</div>}
+      {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800">{error}</div>}
+      {truncated && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
+          Results are capped at the latest 1,000 rows per table. Narrow queries or export via scheduled backend aggregation for larger histories.
+        </div>
+      )}
 
       {loading ? (
         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
@@ -57,7 +84,9 @@ export default function AnalyticsPage() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-sm font-semibold text-slate-900">Risk-State Distribution ({events.length} events)</h2>
+            <h2 className="text-sm font-semibold text-slate-900">
+              Risk-State Distribution ({filteredEvents.length} events · {modeFilter === 'ALL' ? 'All modes' : modeFilter})
+            </h2>
             <div className="mt-4 space-y-3 text-xs">
               {(
                 [
@@ -75,7 +104,7 @@ export default function AnalyticsPage() {
                   <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                     <div
                       className={`h-full rounded-full ${color}`}
-                      style={{ width: `${events.length === 0 ? 0 : Math.round((count / totalEvents) * 100)}%` }}
+                      style={{ width: `${filteredEvents.length === 0 ? 0 : Math.round((count / totalFiltered) * 100)}%` }}
                     />
                   </div>
                 </div>

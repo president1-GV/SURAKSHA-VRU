@@ -14,7 +14,8 @@ export default function DashboardOverviewPage() {
     jobs: 0,
     riskEvents: 0,
     highRisk: 0,
-    openIncidents: 0,
+    openQueue: 0,
+    incidentReviews: 0,
     devicesOnline: 0,
   })
   const [recentEvents, setRecentEvents] = useState<RiskEventRow[]>([])
@@ -26,12 +27,25 @@ export default function DashboardOverviewPage() {
     setError(null)
     try {
       const supabase = createClient()
-      const [camsRes, jobsRes, evRes, incRes, devRes, recentRes] = await Promise.all([
-        supabase.from('cameras').select('camera_status'),
+      const [
+        camsTotalRes,
+        camsOnlineRes,
+        jobsRes,
+        evTotalRes,
+        evHighRes,
+        evOpenRes,
+        incRes,
+        devOnlineRes,
+        recentRes,
+      ] = await Promise.all([
+        supabase.from('cameras').select('id', { count: 'exact', head: true }),
+        supabase.from('cameras').select('id', { count: 'exact', head: true }).eq('camera_status', 'ONLINE'),
         supabase.from('processing_jobs').select('id', { count: 'exact', head: true }),
-        supabase.from('risk_events').select('risk_level, review_status'),
+        supabase.from('risk_events').select('id', { count: 'exact', head: true }),
+        supabase.from('risk_events').select('id', { count: 'exact', head: true }).eq('risk_level', 'HIGH'),
+        supabase.from('risk_events').select('id', { count: 'exact', head: true }).in('review_status', ['OPEN', 'UNDER_REVIEW']),
         supabase.from('incidents').select('id', { count: 'exact', head: true }),
-        supabase.from('devices').select('device_status'),
+        supabase.from('devices').select('id', { count: 'exact', head: true }).eq('device_status', 'ONLINE'),
         supabase
           .from('risk_events')
           .select('*')
@@ -39,23 +53,29 @@ export default function DashboardOverviewPage() {
           .limit(8),
       ])
 
-      const firstErr = camsRes.error || jobsRes.error || evRes.error || incRes.error || devRes.error || recentRes.error
+      const firstErr =
+        camsTotalRes.error ||
+        camsOnlineRes.error ||
+        jobsRes.error ||
+        evTotalRes.error ||
+        evHighRes.error ||
+        evOpenRes.error ||
+        incRes.error ||
+        devOnlineRes.error ||
+        recentRes.error
       if (firstErr) {
         setError(firstErr.message)
       }
 
-      const cams = camsRes.data ?? []
-      const evs = evRes.data ?? []
-      const devs = devRes.data ?? []
-
       setCounts({
-        cameras: cams.length,
-        camerasOnline: cams.filter((c) => c.camera_status === 'ONLINE').length,
+        cameras: camsTotalRes.count ?? 0,
+        camerasOnline: camsOnlineRes.count ?? 0,
         jobs: jobsRes.count ?? 0,
-        riskEvents: evs.length,
-        highRisk: evs.filter((e) => e.risk_level === 'HIGH').length,
-        openIncidents: evs.filter((e) => e.review_status === 'OPEN' || e.review_status === 'UNDER_REVIEW').length,
-        devicesOnline: devs.filter((d) => d.device_status === 'ONLINE').length,
+        riskEvents: evTotalRes.count ?? 0,
+        highRisk: evHighRes.count ?? 0,
+        openQueue: evOpenRes.count ?? 0,
+        incidentReviews: incRes.count ?? 0,
+        devicesOnline: devOnlineRes.count ?? 0,
       })
       setRecentEvents((recentRes.data as RiskEventRow[]) ?? [])
     } catch {
@@ -95,7 +115,7 @@ export default function DashboardOverviewPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Safety Operations Overview</h1>
           <p className="text-sm text-slate-600">
-            Live data from Supabase PostgreSQL (RLS enforced). Zero hardcoded metrics.
+            Live data from Supabase PostgreSQL (RLS enforced). Exact server-side counts, zero hardcoded metrics.
           </p>
         </div>
         <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">
@@ -105,7 +125,7 @@ export default function DashboardOverviewPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
           Database query notice: {error}
         </div>
       )}
@@ -113,7 +133,7 @@ export default function DashboardOverviewPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard icon={Camera} label="Registered Cameras" value={loading ? '—' : String(counts.cameras)} sub={`${counts.camerasOnline} online`} />
         <MetricCard icon={AlertTriangle} label="Recorded Risk Events" value={loading ? '—' : String(counts.riskEvents)} sub={`${counts.highRisk} HIGH risk`} accent />
-        <MetricCard icon={FlaskConical} label="Open / Review Queue" value={loading ? '—' : String(counts.openIncidents)} sub={`${counts.jobs} processing jobs`} />
+        <MetricCard icon={FlaskConical} label="Open / Review Queue" value={loading ? '—' : String(counts.openQueue)} sub={`${counts.incidentReviews} reviews · ${counts.jobs} jobs`} />
         <MetricCard icon={Cpu} label="Hardware Beacons Online" value={loading ? '—' : String(counts.devicesOnline)} sub="Confirmed only via device heartbeat" />
       </div>
 
