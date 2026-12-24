@@ -5,8 +5,8 @@
 
 | Area | Status | Notes / Remaining Blocker |
 |---|---|---|
-| Frontend (`suraksha-app/`) | **WORKING** (Live + repaired locally) | `lint=0`, `tsc=0`, `build=0` (29/29 routes), `npm audit=0`; push/redeploy to ship today's fixes to `https://suraksha-vru.vercel.app` |
-| Backend / Edge Functions (`supabase/functions/`) | **WORKING** (Live + hardened locally) | Live `health=200`, unauth `401`; redeploy `ingest-risk-event` & `review-incident` for new validation/race handling |
+| Frontend (`suraksha-app/`) | **WORKING (Live `dpl_HyyfNXXN2hkkc6oHJeDSa4jvboSo`)** | PR #4 (`main@eb9a338`) deployed & verified on `https://suraksha-vru.vercel.app` (CSP, HSTS, `307` query-preserving redirect, `/api/health=200`, `404` live) |
+| Backend / Edge Functions (`supabase/functions/`) | **WORKING (Live, redeployed)** | `health=200`, unauth/bad-key `401`, invalid UUID `400` verified live on `vajbplvyvnimwnbwcpyr` |
 | Database & RLS (`vajbplvyvnimwnbwcpyr`) | **WORKING** | Live Auth `200`, anon REST `401`; 3 migrations applied, 13 RLS tables |
 | Authentication & Authorization | **WORKING** (Repaired locally) | Password reset form added to `/dashboard/settings`, fail-closed middleware, safe `next` redirect & error banner |
 | Security Hygiene | **WORKING** (1 user action) | CSP added, `.dockerignore` added, XSS-safe Leaflet popups, 0 tracked secrets; **user must rotate previously pasted `sbp_...` PAT** |
