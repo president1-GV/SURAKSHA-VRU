@@ -6,7 +6,7 @@
 
 | Component | URL / Target | Live Status | Notes |
 |---|---|---|---|
-| Frontend (Vercel) | `https://suraksha-vru.vercel.app` | **LIVE (`HTTP 200`, SSL active)** | Security headers active; `/dashboard` redirects unauthenticated users (`307`). **Local repairs from this audit need commit/push/redeploy to go live.** |
+| Frontend (Vercel) | `https://suraksha-vru.vercel.app` | **LIVE (`READY`, PR #4 `eb9a338` deployed)** | Deployment `dpl_HyyfNXXN2hkkc6oHJeDSa4jvboSo`: CSP, HSTS, `XFO=DENY`, `XCTO=nosniff`, `/api/health=200`, query-preserving `307` redirect, `404` verified live |
 | Supabase Project | `vajbplvyvnimwnbwcpyr` (`https://vajbplvyvnimwnbwcpyr.supabase.co`) | **LIVE** | Auth health `HTTP 200` (`GoTrue v2.200.0`); anon REST `HTTP 401` |
 | Supabase Edge Function `health` | `https://vajbplvyvnimwnbwcpyr.supabase.co/functions/v1/health` | **LIVE (`HTTP 200`)** | Verified live response |
 | Supabase Edge Functions `ingest-risk-event`, `review-incident` | `https://vajbplvyvnimwnbwcpyr.supabase.co/functions/v1/...` | **LIVE (redeployed & verified)** | `ingest-risk-event` returns `401` unauth/bad-key and `400` on invalid UUID with valid secret key; `review-incident` returns `401` unauth |
