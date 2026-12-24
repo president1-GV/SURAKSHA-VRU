@@ -3,9 +3,9 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import type { CameraRow } from '@/lib/types'
+import type { LocationRiskSummaryRow } from '@/lib/types'
 
-export function HotspotMap({ cameras }: { cameras: CameraRow[] }) {
+export function HotspotMap({ sites }: { sites: LocationRiskSummaryRow[] }) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
 
@@ -16,7 +16,7 @@ export function HotspotMap({ cameras }: { cameras: CameraRow[] }) {
       mapRef.current = null
     }
 
-    const withCoords = cameras.filter((c) => c.latitude !== null && c.longitude !== null)
+    const withCoords = sites.filter((c) => c.latitude !== null && c.longitude !== null)
     const center: [number, number] =
       withCoords.length > 0
         ? [withCoords[0].latitude!, withCoords[0].longitude!]
@@ -28,16 +28,41 @@ export function HotspotMap({ cameras }: { cameras: CameraRow[] }) {
       attribution: '&copy; OpenStreetMap contributors',
     }).addTo(map)
 
-    for (const cam of withCoords) {
-      const marker = L.circleMarker([cam.latitude!, cam.longitude!], {
-        radius: 8,
-        color: '#0f766e',
-        fillColor: '#14b8a6',
-        fillOpacity: 0.75,
+    for (const site of withCoords) {
+      const realHigh = Number(site.real_high_risk_count ?? 0)
+      const realTotal = Number(site.real_event_count ?? 0)
+      const demoTotal = Number(site.demo_event_count ?? 0)
+
+      const color =
+        realHigh > 0
+          ? '#dc2626'
+          : realTotal > 0
+            ? '#0f766e'
+            : demoTotal > 0
+              ? '#7c3aed'
+              : '#64748b'
+      const radius = Math.min(20, Math.max(8, 8 + Math.log2(1 + realTotal + demoTotal) * 3))
+
+      const marker = L.circleMarker([site.latitude!, site.longitude!], {
+        radius,
+        color,
+        fillColor: color,
+        fillOpacity: 0.65,
       }).addTo(map)
-      const safeName = cam.camera_name.replace(/[<>&"']/g, '')
-      const safeLoc = cam.location_name.replace(/[<>&"']/g, '')
-      marker.bindPopup(`<strong>${safeName}</strong><br/>${safeLoc}<br/>Status: ${cam.camera_status}`)
+
+      // Build popup with DOM nodes (textContent) to prevent XSS
+      const popupEl = document.createElement('div')
+      const title = document.createElement('strong')
+      title.textContent = site.camera_name
+      popupEl.appendChild(title)
+      popupEl.appendChild(document.createElement('br'))
+      popupEl.appendChild(document.createTextNode(site.location_name))
+      popupEl.appendChild(document.createElement('br'))
+      popupEl.appendChild(document.createTextNode(`Calibration: ${site.calibration_status}`))
+      popupEl.appendChild(document.createElement('br'))
+      popupEl.appendChild(document.createTextNode(`REAL: ${realTotal} (${realHigh} HIGH) · SIM/DEMO: ${demoTotal}`))
+
+      marker.bindPopup(popupEl)
     }
 
     mapRef.current = map
@@ -45,7 +70,7 @@ export function HotspotMap({ cameras }: { cameras: CameraRow[] }) {
       map.remove()
       mapRef.current = null
     }
-  }, [cameras])
+  }, [sites])
 
   return <div ref={containerRef} className="h-[460px] w-full rounded-xl border border-slate-200" />
 }

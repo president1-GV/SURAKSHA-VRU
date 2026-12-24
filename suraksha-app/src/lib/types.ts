@@ -145,3 +145,16 @@ export interface AuditLogRow {
   metadata: Record<string, unknown>
   created_at: string
 }
+
+export interface LocationRiskSummaryRow {
+  camera_id: string
+  camera_name: string
+  location_name: string
+  latitude: number | null
+  longitude: number | null
+  calibration_status: CalibrationStatus
+  real_event_count: number
+  real_high_risk_count: number
+  demo_event_count: number
+  latest_event_at: string | null
+}

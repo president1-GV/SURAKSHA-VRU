@@ -73,6 +73,14 @@ class RiskEngine:
         self.config = config or PipelineConfig()
         self._last_alert_time: Dict[Tuple[str, str], float] = {}
 
+    def _prune_cooldowns(self, now_s: float) -> None:
+        """Prevent unbounded growth of cooldown history during long-running streams."""
+        cooldown = self.config.thresholds.alert_cooldown_s
+        if len(self._last_alert_time) > 512:
+            expired = [k for k, ts in self._last_alert_time.items() if (now_s - ts) >= cooldown]
+            for k in expired:
+                self._last_alert_time.pop(k, None)
+
     def assess_pair(
         self,
         state_a: KinematicState,
@@ -214,6 +222,7 @@ class RiskEngine:
             score = max(0.0, score - 8.0)
 
         # Alert cooldown deduplication for HIGH risk events
+        self._prune_cooldowns(now_s)
         suppressed = False
         pair_key = tuple(sorted((state_a.track_id, state_b.track_id)))
         if risk_level == "HIGH":

@@ -57,6 +57,13 @@ class ObjectTrack:
     observations: List[TrackObservation] = field(default_factory=list)
 
     def add_observation(self, obs: TrackObservation) -> None:
+        if not (
+            math.isfinite(obs.timestamp_s)
+            and math.isfinite(obs.x)
+            and math.isfinite(obs.y)
+            and math.isfinite(obs.confidence)
+        ):
+            return
         if self.observations and obs.timestamp_s <= self.observations[-1].timestamp_s:
             return
         self.observations.append(obs)
@@ -69,20 +76,21 @@ class ObjectTrack:
         min_observations: int = 3,
         max_age_s: float = 1.5,
     ) -> Optional[KinematicState]:
-        if len(self.observations) < min_observations:
+        if not math.isfinite(now_s) or len(self.observations) < min_observations:
             return None
 
         latest = self.observations[-1]
-        if now_s - latest.timestamp_s > max_age_s:
+        age_s = now_s - latest.timestamp_s
+        if age_s < -1e-6 or age_s > max_age_s:
             return None
 
-        # Use recent window (up to 6 observations) to reduce single-frame jitter.
-        window = self.observations[-6:]
+        # Use recent window (up to 6 observations) matching latest units to reduce jitter.
+        window = [o for o in self.observations[-6:] if o.units == latest.units]
         vx_samples: List[float] = []
         vy_samples: List[float] = []
         for prev, curr in zip(window, window[1:]):
             dt = curr.timestamp_s - prev.timestamp_s
-            if dt <= 1e-6 or prev.units != curr.units:
+            if dt <= 1e-6:
                 continue
             vx_samples.append((curr.x - prev.x) / dt)
             vy_samples.append((curr.y - prev.y) / dt)

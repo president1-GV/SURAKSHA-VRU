@@ -14,6 +14,7 @@ export default function HealthPage() {
     { name: 'Next.js API (/api/health)', status: 'CHECKING', detail: 'Checking…' },
     { name: 'Supabase Auth Session', status: 'CHECKING', detail: 'Checking…' },
     { name: 'Supabase PostgreSQL (RLS)', status: 'CHECKING', detail: 'Checking…' },
+    { name: 'Supabase Edge Functions (/functions/v1/health)', status: 'CHECKING', detail: 'Checking…' },
     { name: 'Python CV Service', status: 'NOT_CONFIGURED', detail: 'Set NEXT_PUBLIC_CV_SERVICE_URL when running cv-engine FastAPI.' },
     { name: 'Alert Hardware Beacon', status: 'NOT_CONFIGURED', detail: 'No physical beacon connected or verified.' },
   ])
@@ -47,6 +48,30 @@ export default function HealthPage() {
         detail: dbErr ? dbErr.message : 'Connected and RLS query succeeded',
       })
 
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+      if (supabaseUrl) {
+        try {
+          const edgeRes = await fetch(`${supabaseUrl.replace(/\/$/, '')}/functions/v1/health`)
+          next.push({
+            name: 'Supabase Edge Functions (/functions/v1/health)',
+            status: edgeRes.ok ? 'OK' : 'ERROR',
+            detail: `HTTP ${edgeRes.status}`,
+          })
+        } catch {
+          next.push({
+            name: 'Supabase Edge Functions (/functions/v1/health)',
+            status: 'ERROR',
+            detail: 'Edge health probe failed',
+          })
+        }
+      } else {
+        next.push({
+          name: 'Supabase Edge Functions (/functions/v1/health)',
+          status: 'NOT_CONFIGURED',
+          detail: 'NEXT_PUBLIC_SUPABASE_URL is not configured.',
+        })
+      }
+
       const cvUrl = process.env.NEXT_PUBLIC_CV_SERVICE_URL
       if (cvUrl) {
         try {
@@ -74,7 +99,7 @@ export default function HealthPage() {
       })
       setChecks(next)
     }
-    run()
+    void run()
   }, [])
 
   return (

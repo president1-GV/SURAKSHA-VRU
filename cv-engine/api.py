@@ -30,6 +30,7 @@ from cv_engine import (
     TrackObservation,
     check_runtime_capabilities,
 )
+from cv_engine.demo_scenarios import SCENARIO_CATALOG, run_demo_scenario
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("suraksha.cv_api")
@@ -204,4 +205,59 @@ def analyze_tracks(req: AnalyzeRequest):
         "processing_mode": req.processing_mode,
         "unmapped_labels": unmapped_labels,
         "assessments": assessments,
+    }
+
+
+@app.get("/api/demo/scenarios")
+def list_demo_scenarios():
+    return {"processing_mode": "DEMO", "scenarios": SCENARIO_CATALOG}
+
+
+class DemoRunRequest(BaseModel):
+    scenario_id: str = Field(default="demo_4_critical", min_length=1, max_length=64)
+
+
+@app.post("/api/demo/run")
+def run_demo(req: DemoRunRequest):
+    try:
+        return run_demo_scenario(req.scenario_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/models")
+def list_models():
+    caps = check_runtime_capabilities()
+    return {
+        "models": [
+            {
+                "name": "RoadSafetyOrchestrator + TTC/PET Risk Engine",
+                "version": "1.1.0-draft",
+                "status": "ONLINE",
+                "license": "Project source",
+                "metrics": {
+                    "precision": "NOT YET EVALUATED",
+                    "recall": "NOT YET EVALUATED",
+                    "f1": "NOT YET EVALUATED",
+                    "mAP@50": "NOT YET EVALUATED",
+                    "IDF1": "NOT YET EVALUATED",
+                    "HOTA": "NOT YET EVALUATED",
+                    "ADE": "NOT YET EVALUATED",
+                    "FDE": "NOT YET EVALUATED",
+                    "false_alert_rate": "NOT YET EVALUATED",
+                },
+            },
+            {
+                "name": "YOLO Object Detector (configurable)",
+                "version": "NOT_CONFIGURED",
+                "status": "ONLINE" if caps["video_inference_ready"] else "NOT CONFIGURED",
+                "license": "Verify ITD v1.2 (CC BY-NC 4.0) / Ultralytics (AGPL-3.0 or commercial)",
+                "metrics": {
+                    "precision": "NOT YET EVALUATED",
+                    "recall": "NOT YET EVALUATED",
+                    "mAP@50": "NOT YET EVALUATED",
+                },
+            },
+        ],
+        "runtime_capabilities": caps,
     }
