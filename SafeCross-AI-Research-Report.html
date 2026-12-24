@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeCross AI - Research Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #192b3d;
+            line-height: 1.7;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #10243d, #1b526c);
+            color: white;
+            padding: 75px 8%;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 58px;
+            margin: 15px 0;
+        }
+
+        .hero h2 {
+            font-size: 23px;
+            font-weight: 400;
+        }
+
+        .hero p {
+            max-width: 750px;
+            margin: 18px auto;
+            color: #d5e3ed;
+        }
+
+        .tag,
+        .section-tag {
+            color: #16a69b;
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-size: 12px;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            background: #16a69b;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 17px;
+            box-shadow: 0 3px 12px #00000012;
+            z-index: 10;
+        }
+
+        .navbar a {
+            color: #28465d;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .navbar a:hover,
+        .navbar a.active,
+        .references a:hover {
+            color: #07988c;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        section {
+            background: white;
+            padding: 35px;
+            margin-bottom: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #10243d0a;
+            scroll-margin-top: 85px;
+        }
+
+        section h2 {
+            font-size: 29px;
+            margin: 10px 0 20px;
+        }
+
+        section h3 {
+            margin: 20px 0 10px;
+            color: #174a64;
+        }
+
+        section p {
+            margin: 12px 0;
+        }
+
+        section ul,
+        section ol {
+            padding-left: 25px;
+        }
+
+        section li {
+            margin: 7px 0;
+        }
+
+        .verdict {
+            background: #fff7e9;
+            border-left: 5px solid #e0a13b;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .verdict h3 {
+            color: #946000;
+        }
+
+        .warning {
+            background: #fff4e5;
+            border-left: 4px solid #e3a13a;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat {
+            background: #edf6f7;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat h3 {
+            font-size: 30px;
+            color: #087e78;
+            margin: 0;
+        }
+
+        .stat p {
+            font-size: 13px;
+        }
+
+        .flow {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        .flow div {
+            background: #eaf3f8;
+            padding: 15px;
+            border: 1px solid #cbdde8;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .flow span {
+            color: #07867e;
+            font-size: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid #e3eaf0;
+            padding: 13px;
+            text-align: left;
+        }
+
+        th {
+            background: #edf4f7;
+            color: #26475c;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .cards div {
+            background: #edf5f8;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .cards h3 {
+            margin-top: 0;
+        }
+
+        .references a {
+            color: #087e78;
+            font-weight: bold;
+        }
+
+        .references li {
+            padding: 6px 0;
+        }
+
+        details {
+            padding: 15px;
+            border: 1px solid #e2eaf0;
+            border-radius: 8px;
+            margin: 12px 0;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: bold;
+            color: #174a64;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #738394;
+            font-size: 13px;
+        }
+
+        @media(max-width: 750px) {
+            .hero h1 {
+                font-size: 40px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            section {
+                padding: 22px;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 7mm 9mm;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                background: #f3f6fa;
+                line-height: 1.35;
+                font-size: 9.8px;
+            }
+
+            .hero {
+                padding: 20px 22px;
+                border-radius: 10px;
+                margin-bottom: 10px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+                margin: 4px 0;
+            }
+
+            .hero h2 {
+                font-size: 14.5px;
+            }
+
+            .hero p {
+                margin: 6px auto 0;
+                font-size: 10.5px;
+            }
+
+            .hero-btn,
+            .navbar {
+                display: none !important;
+            }
+
+            main {
+                max-width: 100%;
+                margin: 0 auto;
+                padding: 0;
+            }
+
+            section {
+                padding: 12px 15px;
+                margin-bottom: 9px;
+                border-radius: 9px;
+                box-shadow: none;
+                border: 1px solid #e1e8f0;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            #sources {
+                break-inside: auto;
+                page-break-inside: auto;
+            }
+
+            section h2 {
+                font-size: 16px;
+                margin: 2px 0 6px;
+                break-after: avoid;
+                page-break-after: avoid;
+            }
+
+            section h3 {
+                font-size: 11px;
+                margin: 7px 0 3px;
+                break-after: avoid;
+                page-break-after: avoid;
+            }
+
+            section p {
+                margin: 4px 0;
+            }
+
+            section ul,
+            section ol {
+                padding-left: 18px;
+            }
+
+            section li {
+                margin: 2px 0;
+            }
+
+            .verdict {
+                padding: 9px 12px;
+                margin: 6px 0;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .verdict h3 {
+                margin: 0 0 2px;
+            }
+
+            .warning {
+                padding: 7px 11px;
+                margin: 6px 0;
+                font-size: 9.5px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .stats {
+                gap: 8px;
+                margin: 8px 0;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .stat {
+                padding: 8px 6px;
+                border-radius: 7px;
+            }
+
+            .stat h3 {
+                font-size: 18px;
+            }
+
+            .stat p {
+                font-size: 9px;
+                margin: 1px 0 0;
+            }
+
+            .flow {
+                gap: 4px;
+                margin: 8px 0;
+                flex-wrap: nowrap;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .flow div {
+                padding: 6px 7px;
+                font-size: 9px;
+                border-radius: 6px;
+            }
+
+            .flow span {
+                font-size: 13px;
+            }
+
+            table {
+                margin: 6px 0;
+                font-size: 9.5px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            th,
+            td {
+                padding: 4.5px 8px;
+            }
+
+            .cards {
+                gap: 8px;
+                margin: 8px 0;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            #ai .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cards div {
+                padding: 8px 10px;
+                border-radius: 7px;
+            }
+
+            .references li {
+                padding: 2px 0;
+                font-size: 9.5px;
+            }
+
+            details {
+                padding: 6px 10px;
+                margin: 4px 0;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            details > p {
+                margin: 3px 0 0;
+            }
+
+            footer {
+                padding: 10px;
+                font-size: 9.5px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="hero">
+    <p class="tag">ROAD SAFETY HACKATHON | THEME 1</p>
+    <h1>SafeCross AI</h1>
+    <h2>Predictive Pedestrian–Two-Wheeler Conflict Warning System</h2>
+    <p>
+        A detailed technical, research, feasibility and evaluator
+        analysis for an AI-powered road safety solution.
+    </p>
+    <a href="#executive" class="hero-btn">Explore Report</a>
+</header>
+
+<nav class="navbar">
+    <a href="#executive">Overview</a>
+    <a href="#problem">Problem</a>
+    <a href="#solution">Solution</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#feasibility">Feasibility</a>
+    <a href="#impact">Impact</a>
+    <a href="#competitors">Competitors</a>
+    <a href="#data">Datasets</a>
+    <a href="#risks">Risks</a>
+    <a href="#evaluation">Evaluation</a>
+    <a href="#sources">References</a>
+</nav>
+
+<main>
+
+<section id="executive">
+    <p class="section-tag">01 / EXECUTIVE SUMMARY</p>
+    <h2>Executive Verdict</h2>
+
+    <div class="verdict">
+        <h3>YELLOW LIGHT — PROMISING, BUT EVIDENCE-DEPENDENT</h3>
+        <p>
+            SafeCross AI has potential because it focuses on predicting
+            possible pedestrian and two-wheeler path conflicts rather
+            than simply detecting traffic violations.
+        </p>
+    </div>
+
+    <p>
+        The proposed system uses roadside cameras, computer vision,
+        object tracking, trajectory estimation and a risk engine to
+        identify potential conflicts in a defined crossing area.
+        It then activates a warning indicator.
+    </p>
+
+    <h3>Core objective</h3>
+    <p>
+        Detect pedestrians and approaching two-wheelers, estimate
+        their movement, identify potential trajectory intersections
+        and provide an early warning.
+    </p>
+
+    <h3>What the solution does not claim</h3>
+    <ul>
+        <li>It does not predict every road accident.</li>
+        <li>It does not guarantee collision prevention.</li>
+        <li>It does not replace traffic police or road infrastructure.</li>
+        <li>It does not automatically issue traffic challans.</li>
+    </ul>
+</section>
+
+<section id="problem">
+    <p class="section-tag">02 / PROBLEM ANALYSIS</p>
+    <h2>Road Safety Problem in India</h2>
+
+    <p>
+        Road accidents involving pedestrians and two-wheelers are
+        significant road-safety concerns in India.
+    </p>
+
+    <div class="stats">
+        <div class="stat">
+            <h3>46.2%</h3>
+            <p>Two-wheeler occupants/riders</p>
+        </div>
+        <div class="stat">
+            <h3>20.6%</h3>
+            <p>Pedestrians</p>
+        </div>
+        <div class="stat">
+            <h3>66.8%</h3>
+            <p>Combined share in the cited summary</p>
+        </div>
+        <div class="stat">
+            <h3>66.1%</h3>
+            <p>18–45 age group in a cited secondary summary</p>
+        </div>
+    </div>
+
+    <p class="warning">
+        Important: These figures are source-specific summaries.
+        Always verify the original tables and denominators before
+        presenting them as official statistics.
+    </p>
+
+    <h3>Major pain points</h3>
+    <ul>
+        <li>Mixed traffic and unpredictable road-user movement.</li>
+        <li>Pedestrians crossing outside designated areas.</li>
+        <li>Unsafe overtaking and speeding.</li>
+        <li>Vehicle and pedestrian occlusion.</li>
+        <li>Poor visibility during night-time and adverse weather.</li>
+        <li>Insufficient warning before a potential conflict.</li>
+    </ul>
+
+    <h3>Initial deployment target</h3>
+    <p>
+        Begin with one selected crossing or junction approach where
+        a fixed camera can observe the conflict area reliably.
+    </p>
+</section>
+
+<section id="solution">
+    <p class="section-tag">03 / PROPOSED SOLUTION</p>
+    <h2>SafeCross AI System</h2>
+
+    <div class="flow">
+        <div>Roadside Camera</div>
+        <span>→</span>
+        <div>Object Detection</div>
+        <span>→</span>
+        <div>Object Tracking</div>
+        <span>→</span>
+        <div>Trajectory Analysis</div>
+        <span>→</span>
+        <div>Risk Engine</div>
+        <span>→</span>
+        <div>Warning Beacon</div>
+    </div>
+
+    <h3>How it works</h3>
+    <ol>
+        <li>Capture live video from an approved camera.</li>
+        <li>Detect pedestrians and two-wheelers.</li>
+        <li>Track detected objects across consecutive frames.</li>
+        <li>Calibrate the camera view to a ground-plane coordinate system.</li>
+        <li>Define a pedestrian–vehicle conflict zone.</li>
+        <li>Estimate movement direction and possible trajectories.</li>
+        <li>Calculate risk using predicted intersection, timing and confidence.</li>
+        <li>Trigger an appropriate warning when validated thresholds are met.</li>
+    </ol>
+
+    <div class="warning">
+        A simple distance divided by closing speed is only a rough
+        one-dimensional time-to-collision estimate. Intersecting paths
+        require calibrated geometry and trajectory analysis.
+    </div>
+
+    <h3>Recommended MVP features</h3>
+    <ul>
+        <li>One fixed camera.</li>
+        <li>One defined crossing zone.</li>
+        <li>Person and two-wheeler detection.</li>
+        <li>Object tracking.</li>
+        <li>Risk classification.</li>
+        <li>Warning display.</li>
+        <li>Event logging dashboard.</li>
+    </ul>
+
+    <h3>Features to postpone</h3>
+    <ul>
+        <li>Face recognition.</li>
+        <li>Automatic traffic challans.</li>
+        <li>Blockchain integration.</li>
+        <li>Automatic vehicle braking.</li>
+        <li>Unnecessary chatbot features.</li>
+        <li>City-wide deployment in the first prototype.</li>
+    </ul>
+</section>
+
+<section id="architecture">
+    <p class="section-tag">04 / TECHNICAL DESIGN</p>
+    <h2>Technical Architecture</h2>
+
+    <table>
+        <tr><th>Layer</th><th>Technology / Function</th></tr>
+        <tr><td>Frontend</td><td>HTML, CSS, JavaScript</td></tr>
+        <tr><td>Camera</td><td>Webcam or fixed roadside camera</td></tr>
+        <tr><td>AI detection</td><td>TensorFlow.js or an integrated computer-vision model</td></tr>
+        <tr><td>Tracking</td><td>Multi-object tracking algorithm</td></tr>
+        <tr><td>Risk engine</td><td>Trajectory estimation and conflict-zone analysis</td></tr>
+        <tr><td>Backend</td><td>Node.js or Python API, if required</td></tr>
+        <tr><td>Database</td><td>Event records and system health logs</td></tr>
+        <tr><td>Hardware</td><td>LED beacon, optional radar and edge computer</td></tr>
+    </table>
+
+    <h3>Important implementation requirements</h3>
+    <ul>
+        <li>Camera calibration and ground-plane mapping.</li>
+        <li>Stable object IDs across video frames.</li>
+        <li>Measured detection and tracking accuracy.</li>
+        <li>Latency measurement from detection to alert.</li>
+        <li>Fail-safe handling when camera or processing fails.</li>
+    </ul>
+</section>
+
+<section id="feasibility">
+    <p class="section-tag">05 / FEASIBILITY</p>
+    <h2>Hackathon Feasibility</h2>
+
+    <table>
+        <tr><th>Component</th><th>Feasibility</th></tr>
+        <tr><td>Dashboard</td><td>High</td></tr>
+        <tr><td>Webcam access</td><td>High</td></tr>
+        <tr><td>Object detection integration</td><td>Medium</td></tr>
+        <tr><td>Multi-object tracking</td><td>Medium</td></tr>
+        <tr><td>Camera calibration</td><td>Medium to low</td></tr>
+        <tr><td>Reliable trajectory prediction</td><td>Medium to low</td></tr>
+        <tr><td>Real roadside deployment</td><td>Low within a short hackathon</td></tr>
+    </table>
+
+    <p>
+        A credible prototype should demonstrate camera input,
+        detection, tracking, conflict-zone analysis, a risk state
+        and an event log. A static dashboard or animated bounding
+        boxes alone are insufficient.
+    </p>
+</section>
+
+<section id="impact">
+    <p class="section-tag">06 / EXPECTED IMPACT</p>
+    <h2>Impact Measurement</h2>
+
+    <div class="cards">
+        <div><h3>Detection</h3><p>Precision, recall and class-wise accuracy.</p></div>
+        <div><h3>Reliability</h3><p>False warnings and missed conflicts.</p></div>
+        <div><h3>Timing</h3><p>Warning lead time and processing latency.</p></div>
+        <div><h3>Robustness</h3><p>Night, rain, glare and occlusion performance.</p></div>
+        <div><h3>Behaviour</h3><p>Yielding rate and speed changes.</p></div>
+        <div><h3>Safety proxy</h3><p>Near-miss events per 1,000 interactions.</p></div>
+    </div>
+
+    <p>
+        These metrics can support an early pilot evaluation.
+        A short hackathon demonstration cannot establish a reduction
+        in fatalities or crashes.
+    </p>
+</section>
+
+<section id="competitors">
+    <p class="section-tag">07 / COMPETITOR ANALYSIS</p>
+    <h2>Existing Solutions</h2>
+
+    <table>
+        <tr><th>Company / Product</th><th>Relevant capabilities</th></tr>
+        <tr><td>Vehant OKEAN TrafficMon</td><td>Traffic monitoring and violation analytics.</td></tr>
+        <tr><td>Vehant VIDES</td><td>Video incident detection and enforcement.</td></tr>
+        <tr><td>SafeHalo</td><td>Traffic analytics, speed and helmet-related monitoring.</td></tr>
+        <tr><td>COS AI</td><td>No-helmet detection product.</td></tr>
+    </table>
+
+    <h3>Potential differentiation</h3>
+    <p>
+        SafeCross should differentiate through calibrated,
+        pre-conflict trajectory warnings and measured road-user
+        response rather than simply counting violations.
+    </p>
+
+    <p class="warning">
+        This is a positioning hypothesis, not proof of patent-level
+        novelty. Conduct a full product and prior-art review.
+    </p>
+</section>
+
+<section id="data">
+    <p class="section-tag">08 / DATA STRATEGY</p>
+    <h2>Datasets and Research Data</h2>
+
+    <ul>
+        <li><b>MoRTH:</b> national accident statistics.</li>
+        <li><b>NCRB:</b> complementary accident-related tables.</li>
+        <li><b>RASSI:</b> Indian road accident research data, subject to access conditions.</li>
+        <li><b>Cityscapes:</b> urban scene dataset.</li>
+        <li><b>BDD100K:</b> driving-scene dataset.</li>
+        <li><b>COCO:</b> general object-detection dataset.</li>
+        <li><b>Local footage:</b> permissioned and carefully annotated Indian traffic footage.</li>
+    </ul>
+
+    <p class="warning">
+        Cityscapes, BDD100K and COCO are not substitutes for
+        validation on Indian mixed-traffic scenes. Synthetic
+        scenarios must not be presented as real-world validation.
+    </p>
+</section>
+
+<section id="risks">
+    <p class="section-tag">09 / TECHNICAL RISKS</p>
+    <h2>Failure Modes and Mitigation</h2>
+
+    <table>
+        <tr><th>Risk</th><th>Mitigation</th></tr>
+        <tr><td>Occlusion</td><td>Test dense traffic and mark low-confidence states.</td></tr>
+        <tr><td>Night / rain</td><td>Condition-specific testing and robust sensor evaluation.</td></tr>
+        <tr><td>False alarms</td><td>Persistence thresholds and alert-rate measurement.</td></tr>
+        <tr><td>Missed conflicts</td><td>Do not imply guaranteed safety; use health monitoring.</td></tr>
+        <tr><td>Bad calibration</td><td>Ground-plane calibration and geometric error testing.</td></tr>
+        <tr><td>Privacy</td><td>Edge processing, minimised retention and access controls.</td></tr>
+        <tr><td>Hardware failure</td><td>Watchdog, self-test and fail-safe state.</td></tr>
+    </table>
+</section>
+
+<section id="team">
+    <p class="section-tag">10 / TEAM EXECUTION</p>
+    <h2>Six-Person Team Allocation</h2>
+
+    <table>
+        <tr><th>Member role</th><th>Responsibility</th></tr>
+        <tr><td>CV Developer</td><td>Object detection and model integration.</td></tr>
+        <tr><td>Tracking / Geometry Developer</td><td>Tracking, calibration and trajectory estimation.</td></tr>
+        <tr><td>Backend Developer</td><td>Risk engine, APIs and event records.</td></tr>
+        <tr><td>Hardware Developer</td><td>Beacon, power and fail-safe integration.</td></tr>
+        <tr><td>Frontend Developer</td><td>Dashboard and operator interface.</td></tr>
+        <tr><td>Research / Validation Lead</td><td>Sources, testing, privacy and presentation.</td></tr>
+    </table>
+</section>
+
+<section id="ai">
+    <p class="section-tag">11 / AI DEVELOPMENT REALITY</p>
+    <h2>AI-Assisted Development: 20/80</h2>
+
+    <div class="cards">
+        <div>
+            <h3>20% AI assistance</h3>
+            <ul>
+                <li>Code scaffolding.</li>
+                <li>Dashboard components.</li>
+                <li>API boilerplate.</li>
+                <li>Documentation.</li>
+                <li>Testing scripts.</li>
+            </ul>
+        </div>
+        <div>
+            <h3>80% Human engineering</h3>
+            <ul>
+                <li>Camera calibration.</li>
+                <li>Local traffic validation.</li>
+                <li>Risk logic and thresholds.</li>
+                <li>False-alarm reduction.</li>
+                <li>Hardware safety and deployment.</li>
+            </ul>
+        </div>
+    </div>
+
+    <p>
+        The 20/80 split is a planning estimate, not a measured
+        universal ratio. AI tools cannot certify road safety.
+    </p>
+</section>
+
+<section id="evaluation">
+    <p class="section-tag">12 / STRICT EVALUATOR SCORECARD</p>
+    <h2>Provisional Evaluation</h2>
+
+    <p>
+        This is an internal mock evaluation, not an official
+        hackathon score. It assumes a credible single-site
+        prototype with measured results.
+    </p>
+
+    <table>
+        <tr><th>Criterion</th><th>Weight</th><th>Score</th></tr>
+        <tr><td>Impact</td><td>25</td><td>19/25</td></tr>
+        <tr><td>Proof of concept</td><td>20</td><td>15/20</td></tr>
+        <tr><td>Novelty</td><td>10</td><td>7/10</td></tr>
+        <tr><td>Technical soundness</td><td>10</td><td>8/10</td></tr>
+        <tr><td>Problem evidence</td><td>10</td><td>9/10</td></tr>
+        <tr><td>Feasibility</td><td>10</td><td>7/10</td></tr>
+        <tr><td>Demo quality</td><td>10</td><td>6/10</td></tr>
+    </table>
+
+    <h3>Mock score: 71 / 95</h3>
+    <p>
+        The supplied rubric's scalability/cost weight needs
+        confirmation. Therefore, this is not a complete official
+        total or a ranking.
+    </p>
+
+    <h3>Questions a strict evaluator may ask</h3>
+    <ul>
+        <li>Why is this better than existing CCTV analytics?</li>
+        <li>How do you calculate real-world distance?</li>
+        <li>What happens when a pedestrian is occluded?</li>
+        <li>How many false alerts occur per hour?</li>
+        <li>How will you prove behaviour changes?</li>
+        <li>Who pays for installation and maintenance?</li>
+    </ul>
+</section>
+
+<section id="qa">
+    <p class="section-tag">13 / JUDGE QUESTIONS</p>
+    <h2>Defensible Answers</h2>
+
+    <details open>
+        <summary>Does SafeCross predict accidents?</summary>
+        <p>
+            No. It estimates potential path conflicts within a
+            defined zone and warning horizon. It is not a universal
+            crash predictor.
+        </p>
+    </details>
+
+    <details open>
+        <summary>Why not use existing CCTV?</summary>
+        <p>
+            Existing systems may detect violations and incidents.
+            Our proposed differentiator is a calibrated pre-conflict
+            warning loop with measured lead time and false-alert rate.
+        </p>
+    </details>
+
+    <details open>
+        <summary>How will you work at night?</summary>
+        <p>
+            Night performance must be measured separately.
+            We will not claim robustness until validated.
+        </p>
+    </details>
+
+    <details open>
+        <summary>How will you prove impact?</summary>
+        <p>
+            We will measure yielding behaviour, approach speed,
+            near-miss rate, false alerts and warning lead time.
+        </p>
+    </details>
+
+    <details open>
+        <summary>Who could be the customer?</summary>
+        <p>
+            Potential stakeholders include municipal road agencies,
+            smart-city operators and road authorities. Procurement
+            and maintenance assumptions require validation.
+        </p>
+    </details>
+</section>
+
+<section id="roadmap">
+    <p class="section-tag">14 / IMPLEMENTATION ROADMAP</p>
+    <h2>Development Stages</h2>
+
+    <ol>
+        <li>Select one suitable crossing and define its conflict zone.</li>
+        <li>Build the dashboard and webcam input.</li>
+        <li>Integrate a genuine detector and tracker.</li>
+        <li>Calibrate the camera and estimate trajectories.</li>
+        <li>Test day, night, glare, occlusion and mixed traffic.</li>
+        <li>Bench-test a physical warning beacon.</li>
+        <li>Prepare a permissioned pilot and independent evaluation.</li>
+    </ol>
+
+    <h3>Indicative prototype budget</h3>
+    <p>
+        Earlier planning estimate: ₹22,000–₹58,000 for a basic
+        camera, edge computer, optional radar, beacon, enclosure,
+        power and cabling. This excludes labour, permissions,
+        installation, maintenance and industrial-grade equipment.
+        These are assumptions, not vendor quotations.
+    </p>
+</section>
+
+<section id="sources">
+    <p class="section-tag">15 / RESEARCH REFERENCES</p>
+    <h2>Clickable Research Links</h2>
+
+    <ol class="references">
+        <li>
+            <a href="https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf" target="_blank" rel="noopener noreferrer">
+                MoRTH — Road Accidents in India 2024
+            </a>
+        </li>
+        <li>
+            <a href="https://irc.nic.in/admnis/admin/showimg.aspx?ID=3490" target="_blank" rel="noopener noreferrer">
+                WRI / Indian Roads Congress — Road safety summary
+            </a>
+        </li>
+        <li>
+            <a href="https://socialwelfare.vikaspedia.in/viewcontent/social-welfare/road-accidents-in-india?lgn=en" target="_blank" rel="noopener noreferrer">
+                Vikaspedia — Road Accidents in India
+            </a>
+        </li>
+        <li>
+            <a href="https://www.ncrb.mha.gov.in/uploads/files/Table1A3allindia2.pdf" target="_blank" rel="noopener noreferrer">
+                NCRB — All-India accident table
+            </a>
+        </li>
+        <li>
+            <a href="https://saemobilus.sae.org/papers/pre-crash-characteristics-motorized-two-wheeler-crashes-indian-roads-2026-26-0034" target="_blank" rel="noopener noreferrer">
+                SAE — Pre-Crash Characteristics of Motorized Two-Wheeler Crashes
+            </a>
+        </li>
+        <li>
+            <a href="https://saemobilus.sae.org/papers/modelling-evaluation-pedestrian-active-safety-system-based-accidents-india-2024-26-0013" target="_blank" rel="noopener noreferrer">
+                SAE — Pedestrian Active Safety System Research
+            </a>
+        </li>
+        <li>
+            <a href="https://www.sciencedirect.com/science/article/pii/S0925753521004446" target="_blank" rel="noopener noreferrer">
+                ScienceDirect — Pedestrian conflicts at Indian intersections
+            </a>
+        </li>
+        <li>
+            <a href="https://nhai.gov.in/nhai/sites/default/files/2019-02/Road_Safety_Audit_Manual.pdf" target="_blank" rel="noopener noreferrer">
+                NHAI — Road Safety Audit Manual
+            </a>
+        </li>
+        <li>
+            <a href="https://api.sci.gov.in/supremecourt/2012/20376/20376_2012_8_1503_64828_FinalOrder_07-Oct-2025.pdf" target="_blank" rel="noopener noreferrer">
+                Supreme Court of India — Road Safety Directions, 2025
+            </a>
+        </li>
+        <li>
+            <a href="https://indiacode.ecourtsindia.com/rules/gsr-634-e-23-06-2017-rules-of-road-regualations-63c23f9f/" target="_blank" rel="noopener noreferrer">
+                Rules of the Road Regulations, 2017
+            </a>
+        </li>
+        <li>
+            <a href="https://www.vehant.com/solutions/intelligent-traffic-monitoring-solution/" target="_blank" rel="noopener noreferrer">
+                Vehant — OKEAN TrafficMon
+            </a>
+        </li>
+        <li>
+            <a href="https://www.vehant.com/solutions/vides-video-incident-detection-enforcement-system/" target="_blank" rel="noopener noreferrer">
+                Vehant — VIDES
+            </a>
+        </li>
+        <li>
+            <a href="https://safehalo.in/traffic_safety" target="_blank" rel="noopener noreferrer">
+                SafeHalo — Traffic Safety
+            </a>
+        </li>
+        <li>
+            <a href="https://www.cosai.in/NO_HELMET.php" target="_blank" rel="noopener noreferrer">
+                COS AI — No Helmet Detection
+            </a>
+        </li>
+        <li>
+            <a href="https://www.cityscapes-dataset.com/" target="_blank" rel="noopener noreferrer">
+                Cityscapes Dataset
+            </a>
+        </li>
+        <li>
+            <a href="https://bdd-data.berkeley.edu/" target="_blank" rel="noopener noreferrer">
+                BDD100K Dataset
+            </a>
+        </li>
+        <li>
+            <a href="https://cocodataset.org/" target="_blank" rel="noopener noreferrer">
+                COCO Dataset
+            </a>
+        </li>
+        <li>
+            <a href="https://highwaypolice.maharashtra.gov.in/" target="_blank" rel="noopener noreferrer">
+                Maharashtra Highway Police
+            </a>
+        </li>
+        <li>
+            <a href="https://www.traffic.delhipolice.gov.in/sites/default/files/uploads/2021/LITERATURE/NEW-ROAD-SIGNS.pdf" target="_blank" rel="noopener noreferrer">
+                Delhi Traffic Police — Road Signs
+            </a>
+        </li>
+        <li>
+            <a href="https://www.cag.org.in/blogs/what-does-latest-ministry-road-transport-highways-morth-report-road-accidents-india-2024" target="_blank" rel="noopener noreferrer">
+                CAG — Analysis of MoRTH 2024 Road Accident Report
+            </a>
+        </li>
+    </ol>
+
+    <h3>Visual reference links</h3>
+    <ul>
+        <li><a href="https://www.deccanherald.com/" target="_blank" rel="noopener noreferrer">Deccan Herald — Urban crossing image source</a></li>
+        <li><a href="https://d3qe71uytubmmx.cloudfront.net/optimized/2X/4/43cc14aafd8f869ca727050d744f09eca92c6a78_2_690x394.jpeg" target="_blank" rel="noopener noreferrer">AI object detection concept image</a></li>
+        <li><a href="https://static.wixstatic.com/media/266c70_064ec3ff128c44848ba8c8b34d484611~mv2.png/v1/fill/w_1000%2Ch_1000%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01/266c70_064ec3ff128c44848ba8c8b34d484611~mv2.png" target="_blank" rel="noopener noreferrer">Reflective rider jacket image</a></li>
+        <li><a href="https://timesofindia.indiatimes.com/" target="_blank" rel="noopener noreferrer">Times of India — Chennai crossing image source</a></li>
+    </ul>
+
+    <p class="warning">
+        The original photo files are not embedded in this code.
+        These are clickable source links. Verify image rights and
+        source availability before reusing images in a submission.
+    </p>
+</section>
+
+</main>
+
+<footer>
+    <p>SafeCross AI | Research and concept report</p>
+    <p>Not a certified road-safety product or deployment approval.</p>
+</footer>
+
+<script>
+    // Highlight the navigation link for the current section.
+    const navigationLinks = document.querySelectorAll(".navbar a");
+
+    const reportSections = [...navigationLinks]
+        .map(link => document.querySelector(link.getAttribute("href")))
+        .filter(Boolean);
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navigationLinks.forEach(link => {
+                    link.classList.toggle(
+                        "active",
+                        link.getAttribute("href") === "#" + entry.target.id
+                    );
+                });
+            }
+        });
+    }, {
+        rootMargin: "-25% 0px -65% 0px"
+    });
+
+    reportSections.forEach(section => {
+        observer.observe(section);
+    });
+
+    // Print the research report or save it as PDF.
+    document.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p") {
+            window.print();
+        }
+    });
+
+    // Ensure all Q&A answers are expanded when printing.
+    window.addEventListener("beforeprint", () => {
+        document.querySelectorAll("details").forEach(d => d.open = true);
+    });
+</script>
+</body>
+</html>
