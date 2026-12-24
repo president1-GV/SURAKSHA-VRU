@@ -140,6 +140,20 @@
       "limitations": "Aggregated numerical counts only — NOT raw video or pedestrian conflict ground truth.",
       "download_status": "NOT_DOWNLOADED",
       "integration_status": "CATALOGED_ONLY"
+    },
+    {
+      "id": "indian_road_dataset_hf",
+      "name": "Indian Road Driving Dataset (Hugging Face)",
+      "institution": "thirdeyelabs (Hugging Face)",
+      "url": "https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset",
+      "source_category": "RESEARCH_DATASET",
+      "viewpoint": "Road / driving footage",
+      "primary_application": "Pedestrians, riders, motorcycles, auto-rickshaws, day/night/rain footage",
+      "formats": "Annotated frames/video (verify HF dataset card)",
+      "license_status": "Verify dataset card license before training or redistribution",
+      "limitations": "Machine-generated labels REQUIRE independent human validation before treating as ground truth.",
+      "download_status": "NOT_DOWNLOADED",
+      "integration_status": "CATALOGED_ONLY"
     }
   ]
 }
