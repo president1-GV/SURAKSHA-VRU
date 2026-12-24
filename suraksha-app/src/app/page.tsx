@@ -121,6 +121,27 @@ export default function HomePage() {
                 )
               })}
             </div>
+
+            <div className="mt-10 rounded-2xl border border-slate-800 bg-slate-950 p-6 text-slate-100">
+              <div className="text-xs font-semibold uppercase tracking-wide text-teal-300">
+                Core Reference Architecture
+              </div>
+              <div className="mt-4 grid gap-2 text-center text-xs sm:grid-cols-6">
+                {[
+                  ['1. Footage', 'Authorized real-time Indian road footage'],
+                  ['2. Detection', 'YOLO + ByteTrack movement tracking'],
+                  ['3. Trajectory', 'TTC + PET + calibrated conflict analysis'],
+                  ['4. Risk Engine', 'Explainable AI preventive warning'],
+                  ['5. Supabase', 'Real-time dashboard, alerts & review'],
+                  ['6. Improvement', 'Human-reviewed validated datasets'],
+                ].map(([title, sub]) => (
+                  <div key={title} className="rounded-lg border border-slate-700 bg-slate-900 p-3">
+                    <div className="font-semibold text-white">{title}</div>
+                    <div className="mt-1 text-[11px] text-slate-400">{sub}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
