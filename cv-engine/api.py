@@ -1,15 +1,26 @@
 """Optional FastAPI service exposing the SURAKSHA-VRU risk engine.
 
 Run: uvicorn api:app --host 0.0.0.0 --port 8000
+
+Environment variables (all optional):
+- CV_API_KEY: if set, POST /analyze-tracks requires matching `X-API-Key` header.
+- CV_CORS_ORIGINS: comma-separated list of allowed browser origins
+  (default: https://suraksha-vru.vercel.app,http://localhost:3000,http://127.0.0.1:3000).
 """
 
 from __future__ import annotations
 
+import hmac
+import logging
+import math
+import os
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import List, Literal, Optional
 
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field, field_validator
 
 from cv_engine import (
     ConflictZoneEvent,
@@ -20,9 +31,40 @@ from cv_engine import (
     check_runtime_capabilities,
 )
 
-app = FastAPI(title="SURAKSHA-VRU CV & Risk Engine API", version="1.0.0")
-config = PipelineConfig()
-engine = RiskEngine(config)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+logger = logging.getLogger("suraksha.cv_api")
+
+app = FastAPI(title="SURAKSHA-VRU CV & Risk Engine API", version="1.1.0")
+base_config = PipelineConfig()
+
+_DEFAULT_ORIGINS = "https://suraksha-vru.vercel.app,http://localhost:3000,http://127.0.0.1:3000"
+_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CV_CORS_ORIGINS", _DEFAULT_ORIGINS).split(",")
+    if origin.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_ALLOWED_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-API-Key"],
+)
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSONResponse:
+    logger.exception("Unhandled error in CV API: %s", type(exc).__name__)
+    return JSONResponse(status_code=500, content={"error": "Internal server error"})
+
+
+def verify_api_key(x_api_key: Optional[str] = Header(default=None, alias="X-API-Key")) -> None:
+    expected = os.getenv("CV_API_KEY", "").strip()
+    if not expected:
+        return
+    if not x_api_key or not hmac.compare_digest(x_api_key, expected):
+        raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key header")
 
 
 class ObservationIn(BaseModel):
@@ -30,22 +72,43 @@ class ObservationIn(BaseModel):
     x: float
     y: float
     confidence: float = Field(ge=0.0, le=1.0)
-    units: str = "meters"
-    calibration_status: str = "CALIBRATED"
+    units: Literal["meters", "pixels"] = "meters"
+    calibration_status: Literal["CALIBRATED", "PARTIAL", "UNCALIBRATED_IMAGE_SPACE"] = "CALIBRATED"
+
+    @field_validator("timestamp_s", "x", "y")
+    @classmethod
+    def must_be_finite(cls, v: float) -> float:
+        if not math.isfinite(v):
+            raise ValueError("Numeric coordinate/timestamp must be finite")
+        return v
 
 
 class TrackIn(BaseModel):
-    track_id: str
-    raw_label: str
-    observations: List[ObservationIn]
+    track_id: str = Field(min_length=1, max_length=64)
+    raw_label: str = Field(min_length=1, max_length=64)
+    observations: List[ObservationIn] = Field(max_length=120)
     zone_entered_at_s: Optional[float] = None
     zone_exited_at_s: Optional[float] = None
+
+    @field_validator("zone_entered_at_s", "zone_exited_at_s")
+    @classmethod
+    def optional_must_be_finite(cls, v: Optional[float]) -> Optional[float]:
+        if v is not None and not math.isfinite(v):
+            raise ValueError("Zone timestamp must be finite")
+        return v
 
 
 class AnalyzeRequest(BaseModel):
     now_s: float
-    processing_mode: str = "SIMULATED"
-    tracks: List[TrackIn]
+    processing_mode: Literal["REAL", "SIMULATED", "DEMO"] = "SIMULATED"
+    tracks: List[TrackIn] = Field(max_length=100)
+
+    @field_validator("now_s")
+    @classmethod
+    def now_must_be_finite(cls, v: float) -> float:
+        if not math.isfinite(v):
+            raise ValueError("now_s must be finite")
+        return v
 
 
 @app.get("/health")
@@ -53,6 +116,7 @@ def health():
     return {
         "status": "ok",
         "service": "suraksha-vru-cv-engine",
+        "auth_key_enabled": bool(os.getenv("CV_API_KEY", "").strip()),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -71,19 +135,27 @@ def list_classes():
             "collision_radius_m": c.collision_radius_m,
             "is_vru": c.is_vru,
         }
-        for name, c in config.classes.items()
+        for name, c in base_config.classes.items()
     }
 
 
-@app.post("/analyze-tracks")
+@app.post("/analyze-tracks", dependencies=[Depends(verify_api_key)])
 def analyze_tracks(req: AnalyzeRequest):
-    engine.config.processing_mode = req.processing_mode
+    # Use a per-request PipelineConfig & RiskEngine instance to avoid cross-request mutation
+    req_config = PipelineConfig(
+        classes=dict(base_config.classes),
+        thresholds=base_config.thresholds,
+        processing_mode=req.processing_mode,
+        active_pair_categories=set(base_config.active_pair_categories),
+    )
+    req_engine = RiskEngine(req_config)
+
     states = []
     zone_events = {}
     unmapped_labels = []
 
     for item in req.tracks:
-        cls_cfg = config.resolve_canonical_class(item.raw_label)
+        cls_cfg = req_config.resolve_canonical_class(item.raw_label)
         if cls_cfg is None:
             unmapped_labels.append(item.raw_label)
             continue
@@ -101,7 +173,7 @@ def analyze_tracks(req: AnalyzeRequest):
                     y=obs.y,
                     confidence=obs.confidence,
                     units=obs.units,
-                    calibration_status=obs.calibration_status,  # type: ignore[arg-type]
+                    calibration_status=obs.calibration_status,
                 )
             )
         st = tr.estimate_state(req.now_s)
@@ -117,7 +189,7 @@ def analyze_tracks(req: AnalyzeRequest):
     assessments = []
     for i in range(len(states)):
         for j in range(i + 1, len(states)):
-            res = engine.assess_pair(
+            res = req_engine.assess_pair(
                 states[i],
                 states[j],
                 now_s=req.now_s,
@@ -129,6 +201,7 @@ def analyze_tracks(req: AnalyzeRequest):
 
     return {
         "evaluated_tracks": len(states),
+        "processing_mode": req.processing_mode,
         "unmapped_labels": unmapped_labels,
         "assessments": assessments,
     }

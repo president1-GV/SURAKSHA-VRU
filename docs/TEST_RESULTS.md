@@ -4,18 +4,15 @@
 
 | Suite | Command / Check | Result | Actual Evidence |
 |---|---|---|---|
-| Python CV, TTC/PET, Conflict Zone, Security & Bridge unit tests | `cd cv-engine && python -m unittest discover -s tests -v` | **PASS (17/17)** | `Ran 17 tests in 0.003s — OK` |
-| Python offline reproducible `SIMULATED` demo | `cd cv-engine && python run_demo.py` | **PASS** | `total_compute_ms: 0.547`, converging crossing `ttc_seconds=0.312`, `pet_seconds=0.9`, `risk_score=96.1`, `HIGH` |
+| Python CV, TTC/PET, Conflict Zone, Video Quality, Orchestrator, 10 DEMO Scenarios & Security tests | `cd cv-engine && python -m unittest discover -s tests -v` | **PASS (21/21)** | `Ran 21 tests in 0.316s — OK` (caught & fixed `INSUFFICIENT_DATA` fallback bug in `orchestrator.py`) |
+| Real OpenCV RANSAC homography calibration | `RoadPlaneCalibrator.from_correspondences(...)` (`opencv-python-headless 5.1.0.95`) | **PASS** | `CALIBRATED`, `reprojection_error_m = 0.0`, `(300, 400)` → `(5.0, 0.0, 'meters')` |
+| Python FastAPI route check | `cv-engine/api.py` | **PASS** | `['/health', '/status', '/config/classes', '/analyze-tracks', '/api/demo/scenarios', '/api/demo/run', '/api/models']` |
 | Next.js `npm audit --audit-level=high` | `cd suraksha-app && npm audit --audit-level=high` | **PASS** | `found 0 vulnerabilities` |
 | Next.js ESLint | `cd suraksha-app && npm run lint` | **PASS** | `LINT_EXIT=0` (0 errors, 0 warnings) |
-| Next.js 16 production build & TS check | `cd suraksha-app && npm run build` | **PASS** | `BUILD_EXIT=0` — 26 routes compiled cleanly with security headers |
-| Live local server HTTP & security headers smoke test | `next start -p 3011` → `GET /, /technology, /research, /privacy, /terms, /auth/login, /api/health` | **PASS** | All returned `200`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`; `/api/health` returned `supabase_configured: true, cv_service_configured: false` |
-| Unauthenticated `/dashboard` redirect guard | `next start -p 3011` → `GET /dashboard` | **PASS** | `HTTP 307 Location: /auth/login?next=%2Fdashboard` |
-| Live Supabase Auth health | `GET /auth/v1/health` (`vajbplvyvnimwnbwcpyr`) | **PASS** | `HTTP 200` (`GoTrue v2.200.0`) |
-| Live Supabase anonymous REST block (RLS check) | `GET /rest/v1/cameras?select=*` (no JWT) | **PASS** | `HTTP 401` (anonymous read blocked cleanly) |
-| Supabase migrations & advisors | `npx supabase db push --remote` + `db advisors --remote` | **PASS** | 3 migrations applied, 13 RLS tables, 0 warnings on our tables/policies/views (2 pre-existing platform WARNs on `public.rls_auto_enable()`) |
-| Edge Function live invocation tests | — | **NOT RUN** | Remote deploy awaiting `--yes` confirmation |
-| Live YOLO + ByteTrack video inference | — | **NOT RUN** | Optional OpenCV/Ultralytics + licensed weights missing |
-| Authenticated E2E browser login/upload flow | — | **NOT RUN** | Requires seeded test user & deployed HTTPS URL |
+| Next.js 16 production build & TS check | `cd suraksha-app && npm run build` | **PASS** | `BUILD_EXIT=0` — **29 routes** compiled cleanly (added `/dashboard/demo`, `/dashboard/impact`, `/dashboard/models`) |
+| Live Vercel HTTPS production (`https://suraksha-vru.vercel.app`) | `GET /, /technology, /research, /privacy, /terms, /auth/login, /api/health, /dashboard` | **PASS** | Public routes `200` (`XFO=DENY`, `XCTO=nosniff`); `/dashboard` → `307 /auth/login?next=%2Fdashboard` |
+| Live Supabase Auth, RLS & Edge Functions (`vajbplvyvnimwnbwcpyr`) | Auth health, anon REST, 3 Edge Functions | **PASS** | Auth `200`, anon `/rest/v1/cameras` `401`, `health` `200`, unauth `ingest-risk-event` `401`, unauth `review-incident` `401`, Auth URLs set to `https://suraksha-vru.vercel.app` |
+| Live YOLO + ByteTrack video inference | — | **NOT RUN** | Requires installing `ultralytics` + licensed YOLO weights |
+| Authenticated E2E browser login/upload flow | — | **NOT RUN** | Requires seeded test user |
 | Physical warning beacon delivery test | — | **NOT RUN** | No hardware connected |
 | Real-world field evaluation | — | **NOT RUN** | Requires written site permission & exposure study |
