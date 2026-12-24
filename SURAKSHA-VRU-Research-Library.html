@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SURAKSHA-VRU India road safety research references, datasets and technical papers.">
+  <title>SURAKSHA-VRU | Research & Dataset Library</title>
+
+  <style>
+    :root {
+      --primary: #12345a;
+      --secondary: #1769aa;
+      --background: #f4f7fb;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --border: #dce4ee;
+      --green: #16845b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(120deg, #102b4c, #1769aa);
+      color: white;
+      padding: 55px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      max-width: 750px;
+      margin: 8px auto;
+      color: #e5efff;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 6px 13px;
+      border: 1px solid #a9c9ef;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .notice {
+      background: #fff8e8;
+      border-left: 4px solid #e5a000;
+      border-radius: 7px;
+      padding: 17px;
+      margin-bottom: 25px;
+      color: #654b13;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    #searchInput {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      outline-color: var(--secondary);
+    }
+
+    .section {
+      margin-bottom: 35px;
+    }
+
+    .section h2 {
+      color: var(--primary);
+      font-size: 22px;
+      margin-bottom: 15px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .section-intro {
+      color: var(--muted);
+      margin-bottom: 15px;
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 17px;
+    }
+
+    .resource-card {
+      background: var(--surface);
+      padding: 21px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      box-shadow: 0 3px 12px rgba(20, 45, 75, 0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .resource-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 22px rgba(20, 45, 75, 0.10);
+    }
+
+    .resource-card h3 {
+      color: var(--primary);
+      font-size: 17px;
+      line-height: 1.4;
+      margin-bottom: 9px;
+    }
+
+    .resource-card p {
+      font-size: 14px;
+      color: #536174;
+      margin-bottom: 15px;
+    }
+
+    .resource-type {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--green);
+      background: #e8f6ef;
+      padding: 4px 9px;
+      border-radius: 20px;
+      margin-bottom: 11px;
+    }
+
+    .source-link {
+      display: inline-block;
+      color: white;
+      background: var(--secondary);
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .source-link:hover {
+      background: var(--primary);
+    }
+
+    .empty-message {
+      display: none;
+      text-align: center;
+      padding: 25px;
+      color: var(--muted);
+    }
+
+    .method-box {
+      background: white;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+
+    .method-box ul {
+      padding-left: 22px;
+    }
+
+    .method-box li {
+      margin: 7px 0;
+    }
+
+    footer {
+      background: #102b4c;
+      color: #dce9f8;
+      text-align: center;
+      padding: 25px 15px;
+      margin-top: 45px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 38px 15px;
+      }
+
+      .container {
+        padding: 0 13px;
+      }
+
+      .section h2 {
+        font-size: 19px;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 8mm 10mm;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #ffffff;
+        line-height: 1.4;
+        font-size: 11px;
+      }
+
+      header {
+        padding: 18px 16px;
+        border-radius: 9px;
+        margin-bottom: 11px;
+      }
+
+      header h1 {
+        font-size: 26px;
+        margin-bottom: 4px;
+      }
+
+      header p {
+        font-size: 11.5px;
+        margin: 2px auto;
+      }
+
+      .tag {
+        margin-top: 7px;
+        font-size: 10px;
+        padding: 3px 10px;
+      }
+
+      .container {
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 0;
+      }
+
+      .notice {
+        padding: 9px 12px;
+        margin-bottom: 13px;
+        font-size: 11px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .toolbar,
+      .empty-message {
+        display: none !important;
+      }
+
+      .section {
+        margin-bottom: 14px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .section h2 {
+        font-size: 15px;
+        margin-bottom: 6px;
+        padding-bottom: 4px;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .section-intro {
+        font-size: 10.5px;
+        margin-bottom: 7px;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .resource-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 9px;
+      }
+
+      .resource-card {
+        padding: 10px 12px;
+        box-shadow: none;
+        border-radius: 8px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .resource-card h3 {
+        font-size: 12.5px;
+        line-height: 1.3;
+        margin-bottom: 4px;
+      }
+
+      .resource-card p {
+        font-size: 10.5px;
+        line-height: 1.4;
+        margin-bottom: 8px;
+        flex-grow: 1;
+      }
+
+      .resource-type {
+        font-size: 8.5px;
+        padding: 2px 7px;
+        margin-bottom: 5px;
+      }
+
+      .source-link {
+        padding: 5px 10px;
+        font-size: 10px;
+      }
+
+      .method-box {
+        padding: 12px 14px;
+        margin-top: 6px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        font-size: 11px;
+      }
+
+      .method-box li {
+        margin: 4px 0;
+      }
+
+      footer {
+        padding: 14px 14px;
+        margin-top: 16px;
+        border-radius: 8px;
+        font-size: 10.5px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>SURAKSHA-VRU</h1>
+  <p>AI-Powered Vulnerable Road User Collision Prevention System</p>
+  <p>Detailed Research References, Indian Traffic Datasets and Technical Resources</p>
+  <span class="tag">INDIA-FOCUSED ROAD SAFETY RESEARCH</span>
+</header>
+
+<main class="container">
+
+  <div class="notice">
+    <strong>Research integrity:</strong>
+    These resources support research and prototype development.
+    Published benchmark results belong to their original studies.
+    Do not present them as performance results of SURAKSHA-VRU.
+  </div>
+
+  <div class="toolbar">
+    <input
+      type="search"
+      id="searchInput"
+      placeholder="Search reports, datasets, research papers..."
+      aria-label="Search research references"
+    >
+  </div>
+
+  <!-- SECTION 1 -->
+  <section class="section">
+    <h2>1. Official Indian Road Safety Reports</h2>
+    <p class="section-intro">
+      Primary sources for understanding India's road accident,
+      fatality, injury and vulnerable road-user statistics.
+    </p>
+
+    <div class="resource-grid">
+
+      <article class="resource-card">
+        <span class="resource-type">OFFICIAL GOVERNMENT REPORT</span>
+        <h3>Road Accidents in India 2024 — MoRTH</h3>
+        <p>
+          Ministry of Road Transport and Highways report.
+          Contains national accident totals, fatalities, injuries,
+          road-user categories, road types and state-level analysis.
+        </p>
+        <a class="source-link"
+           href="https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf"
+           target="_blank" rel="noopener noreferrer">
+          Open Official Report ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">OFFICIAL DATA DIRECTORY</span>
+        <h3>MoRTH Road Accident Report Directory</h3>
+        <p>
+          Official Ministry page for locating annual Indian road
+          accident reports and related publications.
+        </p>
+        <a class="source-link"
+           href="https://morth.nic.in/road-accident-in-india"
+           target="_blank" rel="noopener noreferrer">
+          Visit MoRTH ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">GOVERNMENT DATA COMPENDIUM</span>
+        <h3>MoSPI — Compendium of Datasets and Registries 2024</h3>
+        <p>
+          Government documentation describing the road accident
+          dataset, its source, coverage and annual availability.
+        </p>
+        <a class="source-link"
+           href="https://mospi.gov.in/sites/default/files/publication_reports/Compendium_of_Datasets_and_Registries_in_India_2024_0.pdf"
+           target="_blank" rel="noopener noreferrer">
+          Open MoSPI PDF ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">STRUCTURED DATA RESOURCE</span>
+        <h3>OpenCity — Road Accidents in India 2024</h3>
+        <p>
+          Dataset directory providing report-related resources
+          and CSV-format data extracts. Cross-check figures with
+          the official MoRTH report.
+        </p>
+        <a class="source-link"
+           href="https://data.opencity.in/dataset/road-accidents-in-india-2024"
+           target="_blank" rel="noopener noreferrer">
+          Explore Dataset ↗
+        </a>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section class="section">
+    <h2>2. Indian Traffic Computer Vision Datasets</h2>
+    <p class="section-intro">
+      Candidate datasets for detecting pedestrians, two-wheelers
+      and other road users in Indian traffic conditions.
+    </p>
+
+    <div class="resource-grid">
+
+      <article class="resource-card">
+        <span class="resource-type">PRIMARY DATASET CANDIDATE</span>
+        <h3>ITD — Indian Traffic Dataset v1.2</h3>
+        <p>
+          Indian traffic imagery with road-user categories such as
+          two-wheelers, pedestrians, cars, buses, trucks,
+          bicycles and auto-rickshaws.
+          Review access and licensing before use.
+        </p>
+        <a class="source-link"
+           href="https://github.com/tsim-iitr/ITD-Indian-traffic-dataset"
+           target="_blank" rel="noopener noreferrer">
+          Open ITD Repository ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">DATASET DOCUMENTATION</span>
+        <h3>ITD — README and Dataset Details</h3>
+        <p>
+          Review dataset classes, collection coverage,
+          annotations, benchmark details and access instructions.
+        </p>
+        <a class="source-link"
+           href="https://github.com/tsim-iitr/ITD-Indian-traffic-dataset/blob/main/README.md"
+           target="_blank" rel="noopener noreferrer">
+          Read Documentation ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">INDIAN ROAD SCENE DATASET</span>
+        <h3>Indian Driving Dataset — IDD</h3>
+        <p>
+          Indian road-scene dataset for understanding complex,
+          unstructured traffic and road-user environments.
+        </p>
+        <a class="source-link"
+           href="https://idd.insaan.iiit.ac.in/"
+           target="_blank" rel="noopener noreferrer">
+          Open IDD Website ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">RESEARCH PUBLICATION</span>
+        <h3>Indian Driving Dataset — Research Paper</h3>
+        <p>
+          Research publication describing IDD and the challenges
+          of road-scene understanding in Indian driving conditions.
+        </p>
+        <a class="source-link"
+           href="https://arxiv.org/abs/1909.07638"
+           target="_blank" rel="noopener noreferrer">
+          Read Research Paper ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">SUPPLEMENTARY DATASET</span>
+        <h3>Fatal Road Traffic Crash Attributes — India</h3>
+        <p>
+          Published research dataset derived from online media
+          reports using natural-language processing.
+          Useful as supplementary crash-context research,
+          not as a substitute for official accident records.
+        </p>
+        <a class="source-link"
+           href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12098169/"
+           target="_blank" rel="noopener noreferrer">
+          Open Dataset Publication ↗
+        </a>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section class="section">
+    <h2>3. Research Papers — Pedestrian and Vehicle Safety</h2>
+    <p class="section-intro">
+      Research relevant to pedestrian movement, vehicle interaction,
+      collision-risk estimation and proactive road safety.
+    </p>
+
+    <div class="resource-grid">
+
+      <article class="resource-card">
+        <span class="resource-type">2024 RESEARCH PAPER</span>
+        <h3>Integrated VISSIM-SSAM Approach for Pedestrian Safety</h3>
+        <p>
+          Studies pedestrian-vehicle conflicts at urban crossings.
+          Uses TTC and PET to analyse interactions and evaluate
+          simulated safety interventions.
+        </p>
+        <a class="source-link"
+           href="https://www.sciencedirect.com/science/article/pii/S2213624X24000087"
+           target="_blank" rel="noopener noreferrer">
+          Open ScienceDirect ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">PEDESTRIAN INTERACTION RESEARCH</span>
+        <h3>Pedestrian-Vehicle Interaction at Unsignalized Intersections</h3>
+        <p>
+          Research on pedestrian interaction patterns, speed,
+          gaps and proactive safety analysis at Indian intersections.
+        </p>
+        <a class="source-link"
+           href="https://pubmed.ncbi.nlm.nih.gov/31677475/"
+           target="_blank" rel="noopener noreferrer">
+          Open PubMed ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">COMSNETS 2024</span>
+        <h3>ITD: Indian Traffic Dataset for Intelligent Transportation Systems</h3>
+        <p>
+          Dataset research publication by Agarwal, Thombre,
+          Kedia and Ghosh.
+        </p>
+        <a class="source-link"
+           href="https://doi.org/10.1109/COMSNETS59351.2024.10427394"
+           target="_blank" rel="noopener noreferrer">
+          Open DOI ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">PEDESTRIAN MOVEMENT RESEARCH</span>
+        <h3>Pedestrian Movement Prediction Research</h3>
+        <p>
+          Related COMSNETS research reference concerning
+          pedestrian movement prediction at unsignalized crossings.
+          Verify bibliographic details on the publisher page.
+        </p>
+        <a class="source-link"
+           href="https://doi.org/10.1109/COMSNETS59351.2024.10427345"
+           target="_blank" rel="noopener noreferrer">
+          Open DOI ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">CONFLICT MEASUREMENT</span>
+        <h3>Post-Encroachment Time Threshold Research</h3>
+        <p>
+          Research concerning PET thresholds at unsignalized
+          intersections under mixed traffic conditions.
+        </p>
+        <a class="source-link"
+           href="https://doi.org/10.1080/17457300.2019.1696666"
+           target="_blank" rel="noopener noreferrer">
+          Open Research ↗
+        </a>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section class="section">
+    <h2>4. Technical Documentation and AI Methods</h2>
+
+    <div class="resource-grid">
+
+      <article class="resource-card">
+        <span class="resource-type">SAFETY METHODOLOGY</span>
+        <h3>FHWA — Surrogate Safety Assessment Model</h3>
+        <p>
+          Technical reference for traffic conflict analysis
+          and surrogate safety measures such as TTC.
+        </p>
+        <a class="source-link"
+           href="https://www.fhwa.dot.gov/publications/research/safety/08051/"
+           target="_blank" rel="noopener noreferrer">
+          Open FHWA Research ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">OBJECT DETECTION</span>
+        <h3>Ultralytics YOLO Documentation</h3>
+        <p>
+          Documentation for object detection, model training
+          and inference workflows.
+        </p>
+        <a class="source-link"
+           href="https://docs.ultralytics.com/"
+           target="_blank" rel="noopener noreferrer">
+          Open YOLO Docs ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">MULTI-OBJECT TRACKING</span>
+        <h3>ByteTrack Research Paper</h3>
+        <p>
+          Multi-object tracking research relevant to maintaining
+          road-user identities across video frames.
+        </p>
+        <a class="source-link"
+           href="https://arxiv.org/abs/2110.06864"
+           target="_blank" rel="noopener noreferrer">
+          Open ByteTrack ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">COMPUTER VISION</span>
+        <h3>OpenCV Documentation</h3>
+        <p>
+          Video processing, camera calibration,
+          image processing and geometric transformations.
+        </p>
+        <a class="source-link"
+           href="https://docs.opencv.org/"
+           target="_blank" rel="noopener noreferrer">
+          Open OpenCV ↗
+        </a>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section class="section">
+    <h2>5. Existing Industry Solutions and Competitor Research</h2>
+
+    <div class="resource-grid">
+
+      <article class="resource-card">
+        <span class="resource-type">INDUSTRY COMPETITOR</span>
+        <h3>Vehant — Video Incident Detection and Enforcement System</h3>
+        <p>
+          Commercial traffic-video analytics and enforcement system.
+          Study its capabilities to identify where your preventive
+          pedestrian-two-wheeler conflict approach can differentiate.
+        </p>
+        <a class="source-link"
+           href="https://www.vehant.com/solutions/vides-video-incident-detection-enforcement-system/"
+           target="_blank" rel="noopener noreferrer">
+          Open VIDES ↗
+        </a>
+      </article>
+
+      <article class="resource-card">
+        <span class="resource-type">TRAFFIC AI</span>
+        <h3>Vehant — Traffic AI</h3>
+        <p>
+          Broader industry reference for AI-powered traffic
+          monitoring and enforcement technologies.
+        </p>
+        <a class="source-link"
+           href="https://www.vehant.com/traffic-ai/"
+           target="_blank" rel="noopener noreferrer">
+          Explore Traffic AI ↗
+        </a>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section class="section">
+    <h2>6. Recommended Research and Dataset Usage</h2>
+
+    <div class="method-box">
+      <ul>
+        <li>
+          <strong>National road safety evidence:</strong>
+          Use MoRTH annual reports for accident and fatality statistics.
+        </li>
+        <li>
+          <strong>Road-user detection:</strong>
+          Investigate ITD and IDD for Indian traffic imagery.
+        </li>
+        <li>
+          <strong>Pedestrian movement:</strong>
+          Use IDD and relevant pedestrian interaction research.
+        </li>
+        <li>
+          <strong>Object tracking:</strong>
+          Evaluate ByteTrack or another suitable multi-object tracker.
+        </li>
+        <li>
+          <strong>Collision-risk estimation:</strong>
+          Study TTC and PET, with camera calibration and
+          manually reviewed trajectory labels.
+        </li>
+        <li>
+          <strong>Prototype validation:</strong>
+          Collect permissioned video from a controlled test site.
+          Measure false alerts, tracking errors and alert latency.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section class="section">
+    <h2>7. Important Research Limitations</h2>
+
+    <div class="method-box">
+      <ul>
+        <li>
+          Detection datasets do not automatically provide
+          collision-risk ground truth.
+        </li>
+        <li>
+          TTC and PET are surrogate safety measures;
+          they do not prove that a crash will occur.
+        </li>
+        <li>
+          Camera calibration is required before converting
+          image movement into meaningful real-world distances.
+        </li>
+        <li>
+          Test separately for night conditions, rain,
+          occlusion and dense mixed traffic.
+        </li>
+        <li>
+          Check each dataset and model licence before
+          research redistribution or commercial deployment.
+        </li>
+        <li>
+          Obtain permission before recording real-world road users.
+          Minimise retained video and protect personal information.
+        </li>
+        <li>
+          Do not claim reduced fatalities from a short prototype test.
+          First measure detection, risk-estimation and behaviour indicators.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="empty-message" id="emptyMessage">
+    No matching research references found.
+  </p>
+
+</main>
+
+<footer>
+  <p><strong>SURAKSHA-VRU</strong></p>
+  <p>India-focused AI Road Safety Research Directory</p>
+  <p>Research references are provided for educational and prototype development purposes.</p>
+  <p id="footerYear"></p>
+</footer>
+
+<script>
+  // Live search across research reference cards
+  const searchInput = document.getElementById("searchInput");
+  const cards = document.querySelectorAll(".resource-card");
+  const emptyMessage = document.getElementById("emptyMessage");
+
+  searchInput.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+    let visibleCount = 0;
+
+    cards.forEach(function (card) {
+      const content = card.textContent.toLowerCase();
+      const matches = content.includes(query);
+
+      card.style.display = matches ? "" : "none";
+
+      if (matches) {
+        visibleCount++;
+      }
+    });
+
+    emptyMessage.style.display =
+      visibleCount === 0 ? "block" : "none";
+  });
+
+  // Dynamic footer year
+  document.getElementById("footerYear").textContent =
+    "© " + new Date().getFullYear() + " | SURAKSHA-VRU";
+</script>
+
+</body>
+</html>
