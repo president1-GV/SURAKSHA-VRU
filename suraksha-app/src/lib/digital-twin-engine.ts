@@ -698,8 +698,6 @@ export function evaluateSimulationTimeline(
   runId: string,
   prevEvents: SimEvent[]
 ): SimFrameTelemetry {
-  const isClient = typeof window !== 'undefined'
-  const t0 = isClient && stepCount > 0 ? performance.now() : 0
   const spec = SIM_SCENARIOS.find((s) => s.scenarioId === params.scenarioId) ?? SIM_SCENARIOS[3]
   const rng = seededRand(params.randomSeed)
   const dt = 0.2
@@ -920,7 +918,7 @@ export function evaluateSimulationTimeline(
       : riskState === 'DEGRADED'
         ? spec.description
         : 'No imminent collision rule triggered at current step.',
-    latencyMs: isClient && stepCount > 0 ? Number((performance.now() - t0).toFixed(2)) : 0,
+    latencyMs: 0,
     signalState: { ewPhase, nsPhase, timeRemainingS: Number(Math.max(0, 8 - (simTimeS % 8)).toFixed(1)) },
     occlusionEnabled: spec.occlusionEnabled,
     crossingXM: spec.crossingXM,

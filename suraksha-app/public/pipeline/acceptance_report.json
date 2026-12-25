@@ -1,19 +1,19 @@
 {
-  "run_id": "accept_20261225T043156Z",
-  "generated_at": "2026-12-25T04:32:08.140801+00:00",
-  "duration_s": 11.84,
-  "git_commit": "1e5d20f",
+  "run_id": "accept_20261225T060716Z",
+  "generated_at": "2026-12-25T06:07:27.517833+00:00",
+  "duration_s": 10.707,
+  "git_commit": "776d28b",
   "hardware": {
     "python": "3.14.3",
     "platform": "Windows-11-10.0.26300-SP0",
     "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
   },
   "test_summary": {
-    "total_tests": 52,
-    "passed": 52,
+    "total_tests": 53,
+    "passed": 53,
     "failed": 0,
     "skipped": 0,
-    "duration_s": 9.749
+    "duration_s": 9.373
   },
   "sumo_run": {
     "executed": true,
@@ -24,7 +24,7 @@
     "frames_captured": 50,
     "unique_tracks": 13,
     "conflict_events_detected": 9,
-    "wall_time_s": 1.088
+    "wall_time_s": 0.805
   },
   "reproducibility": {
     "scenario_id": "S04",
@@ -79,17 +79,17 @@
     "status": "EVALUATED",
     "message": "Evaluated predicted conflict events against labelled ground truth (1:1 matching, cooldown deduplicated).",
     "ground_truth_count": 9,
-    "predicted_high_risk_count": 12,
+    "predicted_high_risk_count": 14,
     "tp": 9,
-    "fp": 3,
+    "fp": 5,
     "fn": 0,
-    "precision": 0.75,
+    "precision": 0.6429,
     "recall": 1.0,
-    "f1": 0.8571,
+    "f1": 0.7826,
     "missed_incident_rate": 0.0,
-    "false_alerts_per_hour": 64.09,
+    "false_alerts_per_hour": 86.12,
     "avg_detection_lead_time_s": 3.2,
-    "exposure_duration_s": 168.5,
+    "exposure_duration_s": 209.0,
     "time_tolerance_s": 2.0,
     "spatial_tolerance_m": null,
     "per_scenario": {
@@ -175,6 +175,20 @@
         "predicted_alerts": 1,
         "tp": 1,
         "fp": 0,
+        "fn": 0
+      },
+      "S23": {
+        "gt_conflicts": 0,
+        "predicted_alerts": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "S24": {
+        "gt_conflicts": 0,
+        "predicted_alerts": 1,
+        "tp": 0,
+        "fp": 1,
         "fn": 0
       }
     },
@@ -301,7 +315,9 @@
     "unmatched_predictions": [
       "pred_S02_8",
       "pred_S13_4",
-      "pred_S17_4"
+      "pred_S17_4",
+      "pred_S23_3",
+      "pred_S24_3"
     ]
   },
   "real_world_conflict_evaluation": {
@@ -332,32 +348,32 @@
     "trained_weights_sha256": "ddd5f3c6e4cf259e903105eb42ccb2e1d0c4d6b1b9ec281ea1f0e49cfb74c56c",
     "motor_video_present": true,
     "annotated_demo_mp4_present": true,
-    "idd_unique_valid_images": 1049,
-    "idd_total_valid_bboxes": 12636,
+    "idd_unique_valid_images": 1755,
+    "idd_total_valid_bboxes": 20313,
     "leakage_check_passed": true,
     "finetuned_test_metrics": {
-      "precision_micro": 0.738,
-      "recall_micro": 0.2032,
-      "f1_micro": 0.3187,
-      "mAP50_native": 0.2186,
-      "mAP50_95_native": 0.1305,
-      "tp": 431,
-      "fp": 153,
-      "fn": 1690,
-      "avg_latency_ms": 35.49,
-      "fps": 28.17
+      "precision_micro": 0.734,
+      "recall_micro": 0.3463,
+      "f1_micro": 0.4706,
+      "mAP50_native": 0.389,
+      "mAP50_95_native": 0.2396,
+      "tp": 2299,
+      "fp": 833,
+      "fn": 4339,
+      "avg_latency_ms": 33.12,
+      "fps": 30.19
     },
     "baseline_test_metrics": {
-      "precision_micro": 0.5931,
-      "recall_micro": 0.1457,
-      "f1_micro": 0.2339,
+      "precision_micro": 0.6132,
+      "recall_micro": 0.1922,
+      "f1_micro": 0.2927,
       "mAP50_native": null,
       "mAP50_95_native": null,
-      "tp": 309,
-      "fp": 212,
-      "fn": 1812,
-      "avg_latency_ms": 36.78,
-      "fps": 27.19
+      "tp": 1276,
+      "fp": 805,
+      "fn": 5362,
+      "avg_latency_ms": 36.04,
+      "fps": 27.75
     },
     "field_camera_calibrated": false,
     "note": "Real IDD images (1,049) & MOTOR video (1080p@30fps) verified; roadside homography calibration & labelled real-world conflict GT pending."
@@ -385,7 +401,7 @@
       "id": "Test D",
       "name": "Real Indian traffic footage & model",
       "status": "PASSED",
-      "detail": "IDD=1049 imgs, MOTOR=1080p@30fps, fine-tuned YOLOv8n F1=0.3187"
+      "detail": "IDD=1755 imgs, MOTOR=1080p@30fps, fine-tuned YOLOv8n F1=0.4706"
     },
     {
       "id": "Test E",
@@ -397,13 +413,13 @@
       "id": "Test F",
       "name": "False-positive evaluation (safe set)",
       "status": "FAILED",
-      "detail": "Safe scenarios FP=3"
+      "detail": "Safe scenarios FP=5"
     },
     {
       "id": "Test G",
       "name": "Missed-incident evaluation (SIM GT)",
       "status": "PASSED",
-      "detail": "TP=9, FP=3, FN=0, Recall=1.0"
+      "detail": "TP=9, FP=5, FN=0, Recall=1.0"
     },
     {
       "id": "Test H",
@@ -439,7 +455,7 @@
       "id": "Test M",
       "name": "Evidence bundle export",
       "status": "PASSED",
-      "detail": "Generated JSON, CSV, HTML, config snapshot & SHA-256 under evidence/runs/accept_20261225T043156Z/"
+      "detail": "Generated JSON, CSV, HTML, config snapshot & SHA-256 under evidence/runs/accept_20261225T060716Z/"
     }
   ],
   "acceptance_questions": [
@@ -461,7 +477,7 @@
       "status": "VERIFIED",
       "evidence_summary": "Every HIGH_RISK assessment matched its numerical evidence (summary, threshold_version, evidence TTC/PET, limitations disclaimer); zero LLM-invented explanations.",
       "metrics": {
-        "scenarios_checked": 20,
+        "scenarios_checked": 25,
         "all_consistent": true
       },
       "limitations": "Heuristic score is NOT a calibrated collision probability."
@@ -472,7 +488,7 @@
       "status": "VERIFIED",
       "evidence_summary": "Safe/yielding/staggered scenarios (S01, S03, S14, S19, S20) produced 0 false HIGH_RISK alerts while S04 triggered HIGH_RISK.",
       "metrics": {
-        "safe_false_positives": 3,
+        "safe_false_positives": 5,
         "s14_alert_suppressed": true,
         "s19_alert_suppressed": true,
         "s20_alert_suppressed": true
@@ -483,18 +499,18 @@
       "id": "Q4",
       "question": "Can it operate with real Indian traffic footage?",
       "status": "IMPLEMENTED_UNVERIFIED",
-      "evidence_summary": "Real IDD (1049 imgs, 12636 boxes) trained fine-tuned YOLOv8n (held-out F1=0.3187, mAP50=0.2186); MOTOR 1080p@30fps replay generated. Marked IMPLEMENTED_UNVERIFIED for live field TTC because roadside camera calibration is pending.",
+      "evidence_summary": "Real IDD (1755 imgs, 20313 boxes) trained fine-tuned YOLOv8n (held-out F1=0.4706, mAP50=0.389); MOTOR 1080p@30fps replay generated. Marked IMPLEMENTED_UNVERIFIED for live field TTC because roadside camera calibration is pending.",
       "metrics": {
-        "precision_micro": 0.738,
-        "recall_micro": 0.2032,
-        "f1_micro": 0.3187,
-        "mAP50_native": 0.2186,
-        "mAP50_95_native": 0.1305,
-        "tp": 431,
-        "fp": 153,
-        "fn": 1690,
-        "avg_latency_ms": 35.49,
-        "fps": 28.17
+        "precision_micro": 0.734,
+        "recall_micro": 0.3463,
+        "f1_micro": 0.4706,
+        "mAP50_native": 0.389,
+        "mAP50_95_native": 0.2396,
+        "tp": 2299,
+        "fp": 833,
+        "fn": 4339,
+        "avg_latency_ms": 33.12,
+        "fps": 30.19
       },
       "limitations": "Low recall at imgsz=320 CPU prototype; needs GPU training at higher resolution + site homography calibration for metric field TTC."
     },
@@ -506,7 +522,7 @@
       "metrics": {
         "sumo_executed": true,
         "identical_seed_match": true,
-        "scenarios_count": 20
+        "scenarios_count": 25
       },
       "limitations": "SUMO lane-based physics approximates India's unstructured lateral mixing; weather degradation is simulated confidence gating."
     },
@@ -514,14 +530,14 @@
       "id": "Q6",
       "question": "Can it measure missed incidents and false alarms?",
       "status": "IMPLEMENTED_UNVERIFIED",
-      "evidence_summary": "Conflict evaluator verified on SIMULATION GT (TP=9, FP=3, FN=0, P=0.75, R=1.0, F1=0.8571); real-world conflict GT honestly reports: 'NOT EVALUABLE \u2014 Ground-truth annotations required.'.",
+      "evidence_summary": "Conflict evaluator verified on SIMULATION GT (TP=9, FP=5, FN=0, P=0.6429, R=1.0, F1=0.7826); real-world conflict GT honestly reports: 'NOT EVALUABLE \u2014 Ground-truth annotations required.'.",
       "metrics": {
         "sim_tp": 9,
-        "sim_fp": 3,
+        "sim_fp": 5,
         "sim_fn": 0,
-        "sim_precision": 0.75,
+        "sim_precision": 0.6429,
         "sim_recall": 1.0,
-        "sim_f1": 0.8571,
+        "sim_f1": 0.7826,
         "real_gt_status": "NOT_EVALUABLE"
       },
       "limitations": "Real-world Indian near-miss conflict ground truth is NOT available yet; simulation metrics must NOT be cited as real-world accuracy."
@@ -530,11 +546,11 @@
       "id": "Q7",
       "question": "Can it produce evidence from an actual execution?",
       "status": "VERIFIED",
-      "evidence_summary": "Generated JSON, CSV, HTML, config snapshot, and SHA-256 checksums for run accept_20261225T043156Z; linked from /dashboard/acceptance.",
+      "evidence_summary": "Generated JSON, CSV, HTML, config snapshot, and SHA-256 checksums for run accept_20261225T060716Z; linked from /dashboard/acceptance.",
       "metrics": {
-        "run_id": "accept_20261225T043156Z",
-        "tests_passed": 52,
-        "tests_total": 52
+        "run_id": "accept_20261225T060716Z",
+        "tests_passed": 53,
+        "tests_total": 53
       },
       "limitations": "Local artifact store mirrored to public/pipeline for demo UI; production private footage belongs in Supabase private Storage."
     }
@@ -960,10 +976,115 @@
       "explanation_consistency_ok": null,
       "explanation_checks_count": 0,
       "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S21",
+      "title": "S21 \u2014 Calibration drift",
+      "seed": 42,
+      "expected_risk_state": "DEGRADED",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "DEGRADED",
+      "saw_high_risk": false,
+      "min_ttc_s": null,
+      "first_alert_time_s": null,
+      "duration_s": 8.0,
+      "alert_statuses_seen": [
+        "Suppressed"
+      ],
+      "reason_codes": [],
+      "explanation_consistency_ok": null,
+      "explanation_checks_count": 0,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S22",
+      "title": "S22 \u2014 Camera movement / vibration",
+      "seed": 42,
+      "expected_risk_state": "DEGRADED",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "DEGRADED",
+      "saw_high_risk": false,
+      "min_ttc_s": null,
+      "first_alert_time_s": null,
+      "duration_s": 7.0,
+      "alert_statuses_seen": [
+        "Suppressed"
+      ],
+      "reason_codes": [
+        "CAMERA_FEED_LOST"
+      ],
+      "explanation_consistency_ok": null,
+      "explanation_checks_count": 0,
+      "final_sim_time_s": 7.0
+    },
+    {
+      "scenario_id": "S23",
+      "title": "S23 \u2014 Sudden braking near crossing",
+      "seed": 42,
+      "expected_risk_state": "CAUTION",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.803,
+      "first_alert_time_s": 0.6,
+      "duration_s": 9.0,
+      "alert_statuses_seen": [
+        "Generated",
+        "Suppressed"
+      ],
+      "reason_codes": [
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 13,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S24",
+      "title": "S24 \u2014 Multiple simultaneous conflicts",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Generated",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.6,
+      "duration_s": 9.0,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 115,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S25",
+      "title": "S25 \u2014 Delayed or missing telemetry",
+      "seed": 42,
+      "expected_risk_state": "DEGRADED",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "DEGRADED",
+      "saw_high_risk": false,
+      "min_ttc_s": null,
+      "first_alert_time_s": null,
+      "duration_s": 7.5,
+      "alert_statuses_seen": [
+        "Suppressed"
+      ],
+      "reason_codes": [
+        "NETWORK_BACKHAUL_OFFLINE_QUEUED"
+      ],
+      "explanation_consistency_ok": null,
+      "explanation_checks_count": 0,
+      "final_sim_time_s": 7.4
     }
   ],
   "artifacts": {
-    "evidence_dir": "evidence/runs/accept_20261225T043156Z",
+    "evidence_dir": "evidence/runs/accept_20261225T060716Z",
     "json_url": "/pipeline/acceptance_report.json",
     "csv_url": "/pipeline/acceptance_metrics.csv",
     "html_url": "/pipeline/acceptance_report.html",
