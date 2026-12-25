@@ -49,3 +49,28 @@ Signed in legitimately as owner (`president110561@gmail.com`, role `VIEWER`) and
 - **`/dashboard/testing`**: HTTP 200, **0 console errors**, **0 404s**, **52/52 PASSED**, suite filter working.
 - **`/technology`**: **Bugs caught & fixed:** mobile `390×844` horizontal table overflow + literal backticks around `` `cv-engine/` `` (`AUDIT-D03`).
 - **`/` & `/research` & `/auth/login`**: HTTP 200, **0 console errors**, **0 broken images**.
+
+### Full 18-Route Follow-Up Live Verification (2026-12-25)
+All 18 remaining authenticated routes verified live (`HTTP 200`, **0 console errors**, **0 HTTP `>=400` errors**, **0 broken images**):
+| Route | Live Result | Notes |
+|---|---|---|
+| `/dashboard` | **200** · `Realtime: SUBSCRIBED`, 4 KPI cards (`0`), honest empty state | Clean |
+| `/dashboard/live` | **200** · `DEGRADED / NO CAMERA FEED`, mode switch works | Honest disconnected status |
+| `/dashboard/risk-events` | **200** · Empty state + working severity filter | Clean |
+| `/dashboard/incidents` | **200** · Empty state + review form (`Submit review` disabled w/o event) | Clean |
+| `/dashboard/analytics` | **200** · `0` events + mode selector works | Clean |
+| `/dashboard/cameras` | **200** · Empty state + registration form | Clean |
+| `/dashboard/calibration` | **200** · Static 4-point homography docs | Informational only |
+| `/dashboard/ai-demo` | **200** · 2 images `200`, telemetry toggle works | Minor `suraksha_vru_yolo...` ellipsis truncation |
+| `/dashboard/annotate` | **200** · Video player (`0:10`), `+0.2s` & `Mark Start` (`0.20`), `NOT_EVALUABLE` panel | Clean |
+| `/dashboard/videos` | **200** · Upload form + honest empty state | Clean |
+| `/dashboard/hotspots` | **200** · Leaflet India map (`12/12` OSM tiles `200`), zoom works | Clean |
+| `/dashboard/devices` | **200** · Registration form + honest empty states | Clean |
+| `/dashboard/reports` | **200** · `0` events, mode filter works, `Export CSV (0)` disabled | Clean |
+| `/dashboard/demo` | **200** · 10 synthetic scenarios + SVG trajectories update cleanly | Clean |
+| `/dashboard/impact` | **200** · 7 inputs recalculate live (`5→10` sites: `₹62k→₹1,24k`) | Clean |
+| `/dashboard/models` | **200** · 2 PNG charts `200`, `PENDING_HUMAN_REVIEW`, SHA-256 shown | Minor `suraksha_vru_yolo...` ellipsis truncation |
+| `/dashboard/health` | **200** · `/api/health`, Auth, Postgres RLS, Edge Function `OK`; CV & Beacon `NOT_CONFIGURED` | Truthful live status |
+| `/dashboard/settings` | **200** · Profile (`VIEWER`) + password form enabled | Clean |
+
+> **Total live coverage:** **23 authenticated dashboard routes + 4 public/auth routes + `/api/health` = 28 live routes inspected**; only `/dashboard/simulation` had a console error (React hydration `#418`), already fixed in `AUDIT-D04` (PR #14).
