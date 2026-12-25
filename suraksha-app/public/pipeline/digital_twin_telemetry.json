@@ -1,0 +1,5885 @@
+{
+  "engine_backend": "SUMO_TRACI",
+  "processing_mode": "SIMULATION",
+  "data_source": "SUMO simulation (TraCI)",
+  "sumo_version": "Eclipse SUMO sumo 1.29.0",
+  "traci_version": "1.29.0",
+  "sumocfg_file": "C:\\Users\\VarunHarvard 1\\Downloads\\Road safety protecting Billion-dollar project\\cv-engine\\simulation\\sumo\\crossing.sumocfg",
+  "seed": 42,
+  "duration_s": 14.0,
+  "dt_s": 0.2,
+  "wall_time_s": 0.787,
+  "frames_captured": 70,
+  "unique_tracks": 13,
+  "conflict_events_detected": 12,
+  "events": [
+    {
+      "sim_time_s": 2.8,
+      "risk_level": "HIGH",
+      "ttc_seconds": 2.0,
+      "pet_seconds": null,
+      "involved_track_ids": [
+        "car_east_1",
+        "moto_conflict_1"
+      ],
+      "object_classes": [
+        "car",
+        "two_wheeler"
+      ],
+      "explanation": "High-risk converging interaction detected between car and two_wheeler."
+    },
+    {
+      "sim_time_s": 5.4,
+      "risk_level": "HIGH",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "involved_track_ids": [
+        "auto_1",
+        "moto_conflict_1"
+      ],
+      "object_classes": [
+        "auto_rickshaw",
+        "two_wheeler"
+      ],
+      "explanation": "High-risk converging interaction detected between auto_rickshaw and two_wheeler."
+    },
+    {
+      "sim_time_s": 5.6,
+      "risk_level": "HIGH",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "involved_track_ids": [
+        "bus_1",
+        "moto_conflict_1"
+      ],
+      "object_classes": [
+        "bus",
+        "two_wheeler"
+      ],
+      "explanation": "High-risk converging interaction detected between bus and two_wheeler."
+    },
+    {
+      "sim_time_s": 5.8,
+      "risk_level": "HIGH",
+      "ttc_seconds": null,
+      "pet_seconds": 0.2,
+      "involved_track_ids": [
+        "car_east_1",
+        "moto_conflict_1"
+      ],
+      "object_classes": [
+        "car",
+        "two_wheeler"
+      ],
+      "explanation": "High-risk converging interaction detected between car and two_wheeler."
+    },
+    {
+      "sim_time_s": 6.0,
+      "risk_level": "HIGH",
+      "ttc_seconds": 1.954,
+      "pet_seconds": null,
+      "involved_track_ids": [
+        "ped_3",
+        "moto_2"
+      ],
+      "object_classes": [
+        "pedestrian",
+        "two_wheeler"
+      ],
+      "explanation": "High-risk converging interaction detected between pedestrian and two_wheeler."
+    },
+    {
+      "sim_time_s": 8.4,
+      "risk_level": "HIGH",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "involved_track_ids": [
+        "auto_1",
+        "moto_conflict_1"
+      ],
+      "object_classes": [
+        "auto_rickshaw",
+        "two_wheeler"
+      ],
+      "explanation": "High-risk converging interaction detected between auto_rickshaw and two_wheeler."
+    },
+    {
+      "sim_time_s": 8.4,
+      "risk_level": "HIGH",
+      "ttc_seconds": null,
+      "pet_seconds": 0.2,
+      "involved_track_ids": [
+        "car_west_2",
+        "moto_2"
+      ],
+      "object_classes": [
+        "car",
+        "two_wheeler"
+      ],
+      "explanation": "High-risk converging interaction detected between car and two_wheeler."
+    },
+    {
+      "sim_time_s": 8.6,
+      "risk_level": "HIGH",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "involved_track_ids": [
+        "bus_1",
+        "moto_conflict_1"
+      ],
+      "object_classes": [
+        "bus",
+        "two_wheeler"
+      ],
+      "explanation": "High-risk converging interaction detected between bus and two_wheeler."
+    },
+    {
+      "sim_time_s": 9.4,
+      "risk_level": "HIGH",
+      "ttc_seconds": 1.928,
+      "pet_seconds": null,
+      "involved_track_ids": [
+        "ped_4",
+        "car_3"
+      ],
+      "object_classes": [
+        "pedestrian",
+        "car"
+      ],
+      "explanation": "High-risk converging interaction detected between pedestrian and car."
+    },
+    {
+      "sim_time_s": 10.6,
+      "risk_level": "HIGH",
+      "ttc_seconds": null,
+      "pet_seconds": 1.4,
+      "involved_track_ids": [
+        "bicycle_1",
+        "car_west_2"
+      ],
+      "object_classes": [
+        "bicycle",
+        "car"
+      ],
+      "explanation": "High-risk converging interaction detected between bicycle and car."
+    },
+    {
+      "sim_time_s": 11.4,
+      "risk_level": "HIGH",
+      "ttc_seconds": null,
+      "pet_seconds": 0.2,
+      "involved_track_ids": [
+        "car_west_2",
+        "moto_2"
+      ],
+      "object_classes": [
+        "car",
+        "two_wheeler"
+      ],
+      "explanation": "High-risk converging interaction detected between car and two_wheeler."
+    },
+    {
+      "sim_time_s": 12.6,
+      "risk_level": "HIGH",
+      "ttc_seconds": null,
+      "pet_seconds": 0.6,
+      "involved_track_ids": [
+        "bicycle_1",
+        "car_3"
+      ],
+      "object_classes": [
+        "bicycle",
+        "car"
+      ],
+      "explanation": "High-risk converging interaction detected between bicycle and car."
+    }
+  ],
+  "frames": [
+    {
+      "step": 1,
+      "sim_time_s": 0.2,
+      "actor_count": 1,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -15.7,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "sim_time_s": 0.4,
+      "actor_count": 2,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 2.8,
+          "y": -4.8,
+          "speed_mps": 6.5,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -15.4,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "sim_time_s": 0.6,
+      "actor_count": 3,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 4.179,
+          "y": -4.8,
+          "speed_mps": 6.89,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -16.719,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -15.1,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "sim_time_s": 0.8,
+      "actor_count": 4,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 5.616,
+          "y": -4.8,
+          "speed_mps": 7.18,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 75.5,
+          "y": 1.6,
+          "speed_mps": 8.0,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -16.438,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -14.8,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "sim_time_s": 1.0,
+      "actor_count": 5,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 7.113,
+          "y": -4.8,
+          "speed_mps": 7.49,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 73.848,
+          "y": 1.6,
+          "speed_mps": 8.26,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -16.157,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 15.72,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -14.5,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "sim_time_s": 1.2,
+      "actor_count": 6,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 8.672,
+          "y": -4.8,
+          "speed_mps": 7.79,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 69.7,
+          "y": 4.8,
+          "speed_mps": 5.5,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 72.139,
+          "y": 1.6,
+          "speed_mps": 8.55,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -15.876,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 15.44,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -14.2,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "sim_time_s": 1.4,
+      "actor_count": 6,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 10.277,
+          "y": -4.8,
+          "speed_mps": 8.02,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 68.557,
+          "y": 4.8,
+          "speed_mps": 5.71,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 70.342,
+          "y": 1.6,
+          "speed_mps": 8.99,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -15.595,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 15.16,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.9,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "sim_time_s": 1.6,
+      "actor_count": 7,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 11.943,
+          "y": -4.8,
+          "speed_mps": 8.33,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 1.9,
+          "y": -4.8,
+          "speed_mps": 4.0,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 67.385,
+          "y": 4.8,
+          "speed_mps": 5.86,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 68.479,
+          "y": 1.6,
+          "speed_mps": 9.31,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -15.314,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 14.88,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.6,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "sim_time_s": 1.8,
+      "actor_count": 7,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 13.674,
+          "y": -4.8,
+          "speed_mps": 8.65,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 2.731,
+          "y": -4.8,
+          "speed_mps": 4.15,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 66.172,
+          "y": 4.8,
+          "speed_mps": 6.07,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 66.562,
+          "y": 1.6,
+          "speed_mps": 9.59,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -15.033,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 14.6,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.3,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "sim_time_s": 2.0,
+      "actor_count": 8,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 15.459,
+          "y": -4.8,
+          "speed_mps": 8.93,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 3.589,
+          "y": -4.8,
+          "speed_mps": 4.29,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 64.93,
+          "y": 4.8,
+          "speed_mps": 6.21,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 64.596,
+          "y": 1.6,
+          "speed_mps": 9.83,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 2.2,
+          "y": -1.6,
+          "speed_mps": 10.0,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -14.752,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 14.32,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.0,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "sim_time_s": 2.2,
+      "actor_count": 9,
+      "risk_state": "CAUTION",
+      "incident_type": "No active conflict",
+      "ttc_seconds": 3.893,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 17.312,
+          "y": -4.8,
+          "speed_mps": 9.27,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 4.488,
+          "y": -4.8,
+          "speed_mps": 4.49,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 63.649,
+          "y": 4.8,
+          "speed_mps": 6.41,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 62.537,
+          "y": 1.6,
+          "speed_mps": 10.29,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 4.293,
+          "y": -1.6,
+          "speed_mps": 10.46,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -14.471,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 14.04,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -17.728,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -12.7,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "sim_time_s": 2.4,
+      "actor_count": 9,
+      "risk_state": "CAUTION",
+      "incident_type": "No active conflict",
+      "ttc_seconds": 2.564,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 19.191,
+          "y": -4.8,
+          "speed_mps": 9.39,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 5.422,
+          "y": -4.8,
+          "speed_mps": 4.67,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 62.341,
+          "y": 4.8,
+          "speed_mps": 6.54,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 60.402,
+          "y": 1.6,
+          "speed_mps": 10.68,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 6.482,
+          "y": -1.6,
+          "speed_mps": 10.95,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -14.19,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 13.76,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -17.455,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -12.4,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 13,
+      "sim_time_s": 2.6,
+      "actor_count": 9,
+      "risk_state": "CAUTION",
+      "incident_type": "No active conflict",
+      "ttc_seconds": 2.281,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 21.081,
+          "y": -4.8,
+          "speed_mps": 9.45,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 6.372,
+          "y": -4.8,
+          "speed_mps": 4.75,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 60.983,
+          "y": 4.8,
+          "speed_mps": 6.79,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 58.199,
+          "y": 1.6,
+          "speed_mps": 11.02,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 8.774,
+          "y": -1.6,
+          "speed_mps": 11.46,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.909,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 13.48,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -17.183,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -12.1,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 14,
+      "sim_time_s": 2.8,
+      "actor_count": 9,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": 2.0,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 22.972,
+          "y": -4.8,
+          "speed_mps": 9.45,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 7.332,
+          "y": -4.8,
+          "speed_mps": 4.8,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 59.598,
+          "y": 4.8,
+          "speed_mps": 6.92,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 55.933,
+          "y": 1.6,
+          "speed_mps": 11.33,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 11.193,
+          "y": -1.6,
+          "speed_mps": 12.09,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.628,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 13.2,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -16.91,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -11.8,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 15,
+      "sim_time_s": 3.0,
+      "actor_count": 9,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": 1.723,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 24.834,
+          "y": -4.8,
+          "speed_mps": 9.31,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 8.291,
+          "y": -4.8,
+          "speed_mps": 4.8,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 58.175,
+          "y": 4.8,
+          "speed_mps": 7.11,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 53.584,
+          "y": 1.6,
+          "speed_mps": 11.74,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 13.737,
+          "y": -1.6,
+          "speed_mps": 12.72,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.347,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 12.92,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -16.638,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -11.5,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 16,
+      "sim_time_s": 3.2,
+      "actor_count": 9,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": 1.44,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 26.708,
+          "y": -4.8,
+          "speed_mps": 9.37,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 9.229,
+          "y": -4.8,
+          "speed_mps": 4.69,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 56.715,
+          "y": 4.8,
+          "speed_mps": 7.3,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 51.185,
+          "y": 1.6,
+          "speed_mps": 12.0,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 16.404,
+          "y": -1.6,
+          "speed_mps": 13.34,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.065,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 12.64,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -16.365,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -11.2,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 17,
+      "sim_time_s": 3.4,
+      "actor_count": 9,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": 1.183,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 28.607,
+          "y": -4.8,
+          "speed_mps": 9.5,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 10.175,
+          "y": -4.8,
+          "speed_mps": 4.73,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 55.211,
+          "y": 4.8,
+          "speed_mps": 7.52,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 48.749,
+          "y": 1.6,
+          "speed_mps": 12.18,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 19.07,
+          "y": -1.6,
+          "speed_mps": 13.33,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -12.784,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 12.36,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -16.093,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -10.9,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 18,
+      "sim_time_s": 3.6,
+      "actor_count": 9,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": 0.95,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 30.467,
+          "y": -4.8,
+          "speed_mps": 9.3,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 11.131,
+          "y": -4.8,
+          "speed_mps": 4.78,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 53.66,
+          "y": 4.8,
+          "speed_mps": 7.76,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 46.311,
+          "y": 1.6,
+          "speed_mps": 12.19,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 21.718,
+          "y": -1.6,
+          "speed_mps": 13.24,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -12.503,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 12.08,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -15.82,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -10.6,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 19,
+      "sim_time_s": 3.8,
+      "actor_count": 10,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": 0.732,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 32.338,
+          "y": -4.8,
+          "speed_mps": 9.35,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 12.09,
+          "y": -4.8,
+          "speed_mps": 4.79,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 52.064,
+          "y": 4.8,
+          "speed_mps": 7.98,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 43.89,
+          "y": 1.6,
+          "speed_mps": 12.1,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 4.5,
+          "y": -1.6,
+          "speed_mps": 7.5,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 24.408,
+          "y": -1.6,
+          "speed_mps": 13.45,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -12.222,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 11.8,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -15.548,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -10.3,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 20,
+      "sim_time_s": 4.0,
+      "actor_count": 10,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": 0.526,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 34.209,
+          "y": -4.8,
+          "speed_mps": 9.36,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 13.029,
+          "y": -4.8,
+          "speed_mps": 4.7,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 50.439,
+          "y": 4.8,
+          "speed_mps": 8.12,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 41.447,
+          "y": 1.6,
+          "speed_mps": 12.21,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 6.072,
+          "y": -1.6,
+          "speed_mps": 7.86,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 27.06,
+          "y": -1.6,
+          "speed_mps": 13.26,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -11.941,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 11.52,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -15.275,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -10.0,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 21,
+      "sim_time_s": 4.2,
+      "actor_count": 10,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": 0.327,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 36.093,
+          "y": -4.8,
+          "speed_mps": 9.42,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 13.973,
+          "y": -4.8,
+          "speed_mps": 4.72,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 48.772,
+          "y": 4.8,
+          "speed_mps": 8.34,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 39.023,
+          "y": 1.6,
+          "speed_mps": 12.12,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 7.728,
+          "y": -1.6,
+          "speed_mps": 8.28,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 29.71,
+          "y": -1.6,
+          "speed_mps": 13.25,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -11.66,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 11.24,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -15.003,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -9.7,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 22,
+      "sim_time_s": 4.4,
+      "actor_count": 11,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": 0.128,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 37.959,
+          "y": -4.8,
+          "speed_mps": 9.33,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 14.928,
+          "y": -4.8,
+          "speed_mps": 4.78,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 47.062,
+          "y": 4.8,
+          "speed_mps": 8.55,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 36.605,
+          "y": 1.6,
+          "speed_mps": 12.09,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 9.453,
+          "y": -1.6,
+          "speed_mps": 8.63,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 77.8,
+          "y": 4.8,
+          "speed_mps": 8.5,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 32.362,
+          "y": -1.6,
+          "speed_mps": 13.26,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -11.379,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 10.96,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -14.731,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -9.4,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 23,
+      "sim_time_s": 4.6,
+      "actor_count": 11,
+      "risk_state": "CAUTION",
+      "incident_type": "No active conflict",
+      "ttc_seconds": 3.412,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 39.842,
+          "y": -4.8,
+          "speed_mps": 9.41,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 15.876,
+          "y": -4.8,
+          "speed_mps": 4.74,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 45.321,
+          "y": 4.8,
+          "speed_mps": 8.7,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 34.162,
+          "y": 1.6,
+          "speed_mps": 12.22,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 11.249,
+          "y": -1.6,
+          "speed_mps": 8.98,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 75.986,
+          "y": 4.8,
+          "speed_mps": 9.07,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 35.015,
+          "y": -1.6,
+          "speed_mps": 13.26,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -11.098,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 10.68,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -14.458,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -9.1,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 24,
+      "sim_time_s": 4.8,
+      "actor_count": 12,
+      "risk_state": "CAUTION",
+      "incident_type": "No active conflict",
+      "ttc_seconds": 3.139,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 41.738,
+          "y": -4.8,
+          "speed_mps": 9.48,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 16.813,
+          "y": -4.8,
+          "speed_mps": 4.68,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 43.554,
+          "y": 4.8,
+          "speed_mps": 8.84,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 31.718,
+          "y": 1.6,
+          "speed_mps": 12.22,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 13.129,
+          "y": -1.6,
+          "speed_mps": 9.4,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 74.069,
+          "y": 4.8,
+          "speed_mps": 9.58,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 37.657,
+          "y": -1.6,
+          "speed_mps": 13.21,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -10.817,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 10.4,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -14.186,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 15.7,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -8.8,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 25,
+      "sim_time_s": 5.0,
+      "actor_count": 12,
+      "risk_state": "CAUTION",
+      "incident_type": "No active conflict",
+      "ttc_seconds": 2.824,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 43.636,
+          "y": -4.8,
+          "speed_mps": 9.49,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 17.76,
+          "y": -4.8,
+          "speed_mps": 4.73,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 41.763,
+          "y": 4.8,
+          "speed_mps": 8.95,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 29.299,
+          "y": 1.6,
+          "speed_mps": 12.09,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 15.097,
+          "y": -1.6,
+          "speed_mps": 9.84,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 72.075,
+          "y": 4.8,
+          "speed_mps": 9.97,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 40.294,
+          "y": -1.6,
+          "speed_mps": 13.18,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -10.536,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 10.12,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.913,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 15.4,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -8.5,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 26,
+      "sim_time_s": 5.2,
+      "actor_count": 12,
+      "risk_state": "CAUTION",
+      "incident_type": "No active conflict",
+      "ttc_seconds": 2.535,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 45.507,
+          "y": -4.8,
+          "speed_mps": 9.35,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 18.714,
+          "y": -4.8,
+          "speed_mps": 4.77,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 39.984,
+          "y": 4.8,
+          "speed_mps": 8.9,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 26.862,
+          "y": 1.6,
+          "speed_mps": 12.18,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 17.156,
+          "y": -1.6,
+          "speed_mps": 10.3,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 70.01,
+          "y": 4.8,
+          "speed_mps": 10.32,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 42.974,
+          "y": -1.6,
+          "speed_mps": 13.4,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -10.255,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 9.84,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.641,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 15.1,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -8.2,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 27,
+      "sim_time_s": 5.4,
+      "actor_count": 12,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 47.374,
+          "y": -4.8,
+          "speed_mps": 9.34,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 19.665,
+          "y": -4.8,
+          "speed_mps": 4.75,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 38.209,
+          "y": 4.8,
+          "speed_mps": 8.88,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 24.446,
+          "y": 1.6,
+          "speed_mps": 12.08,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 19.308,
+          "y": -1.6,
+          "speed_mps": 10.76,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 67.841,
+          "y": 4.8,
+          "speed_mps": 10.84,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 45.639,
+          "y": -1.6,
+          "speed_mps": 13.32,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -9.974,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 9.56,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.368,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 14.8,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -7.9,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 28,
+      "sim_time_s": 5.6,
+      "actor_count": 12,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 49.241,
+          "y": -4.8,
+          "speed_mps": 9.34,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 20.624,
+          "y": -4.8,
+          "speed_mps": 4.79,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 36.413,
+          "y": 4.8,
+          "speed_mps": 8.98,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 22.018,
+          "y": 1.6,
+          "speed_mps": 12.14,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 21.533,
+          "y": -1.6,
+          "speed_mps": 11.13,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 65.616,
+          "y": 4.8,
+          "speed_mps": 11.13,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 48.285,
+          "y": -1.6,
+          "speed_mps": 13.23,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -9.693,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 9.28,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -13.096,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 14.5,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 8.19,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 29,
+      "sim_time_s": 5.8,
+      "actor_count": 12,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 51.14,
+          "y": -4.8,
+          "speed_mps": 9.49,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 21.579,
+          "y": -4.8,
+          "speed_mps": 4.78,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 34.633,
+          "y": 4.8,
+          "speed_mps": 8.9,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 19.616,
+          "y": 1.6,
+          "speed_mps": 12.01,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 23.833,
+          "y": -1.6,
+          "speed_mps": 11.5,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 63.356,
+          "y": 4.8,
+          "speed_mps": 11.3,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 50.942,
+          "y": -1.6,
+          "speed_mps": 13.28,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -9.412,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 9.0,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -12.823,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 14.2,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 8.481,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 30,
+      "sim_time_s": 6.0,
+      "actor_count": 12,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": 1.954,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 53.034,
+          "y": -4.8,
+          "speed_mps": 9.47,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 22.518,
+          "y": -4.8,
+          "speed_mps": 4.69,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 32.858,
+          "y": 4.8,
+          "speed_mps": 8.87,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 17.183,
+          "y": 1.6,
+          "speed_mps": 12.17,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 26.192,
+          "y": -1.6,
+          "speed_mps": 11.79,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 61.176,
+          "y": 4.8,
+          "speed_mps": 10.9,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 53.606,
+          "y": -1.6,
+          "speed_mps": 13.32,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -9.131,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 8.72,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -12.551,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 13.9,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 8.771,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 31,
+      "sim_time_s": 6.2,
+      "actor_count": 13,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": 1.739,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 54.925,
+          "y": -4.8,
+          "speed_mps": 9.46,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 23.461,
+          "y": -4.8,
+          "speed_mps": 4.71,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 31.061,
+          "y": 4.8,
+          "speed_mps": 8.99,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 4.5,
+          "y": -4.8,
+          "speed_mps": 8.0,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 14.769,
+          "y": 1.6,
+          "speed_mps": 12.07,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 28.6,
+          "y": -1.6,
+          "speed_mps": 12.04,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 59.004,
+          "y": 4.8,
+          "speed_mps": 10.86,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 56.252,
+          "y": -1.6,
+          "speed_mps": 13.23,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -8.85,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 8.44,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -12.278,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 13.6,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 9.062,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 32,
+      "sim_time_s": 6.4,
+      "actor_count": 13,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": 1.539,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 56.809,
+          "y": -4.8,
+          "speed_mps": 9.42,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 24.399,
+          "y": -4.8,
+          "speed_mps": 4.69,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 29.269,
+          "y": 4.8,
+          "speed_mps": 8.96,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 6.173,
+          "y": -4.8,
+          "speed_mps": 8.36,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 12.348,
+          "y": 1.6,
+          "speed_mps": 12.1,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 31.019,
+          "y": -1.6,
+          "speed_mps": 12.09,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 56.826,
+          "y": 4.8,
+          "speed_mps": 10.89,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 58.922,
+          "y": -1.6,
+          "speed_mps": 13.35,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -8.569,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 8.16,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -12.006,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 13.3,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 9.352,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 33,
+      "sim_time_s": 6.6,
+      "actor_count": 13,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 58.684,
+          "y": -4.8,
+          "speed_mps": 9.38,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 25.336,
+          "y": -4.8,
+          "speed_mps": 4.68,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 27.491,
+          "y": 4.8,
+          "speed_mps": 8.89,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 7.836,
+          "y": -4.8,
+          "speed_mps": 8.32,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 9.939,
+          "y": 1.6,
+          "speed_mps": 12.05,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 33.445,
+          "y": -1.6,
+          "speed_mps": 12.13,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 54.704,
+          "y": 4.8,
+          "speed_mps": 10.61,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 61.62,
+          "y": -1.6,
+          "speed_mps": 13.49,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -8.288,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -8.181,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -11.733,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 13.0,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 9.642,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 34,
+      "sim_time_s": 6.8,
+      "actor_count": 13,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 60.551,
+          "y": -4.8,
+          "speed_mps": 9.33,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 26.281,
+          "y": -4.8,
+          "speed_mps": 4.73,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 25.708,
+          "y": 4.8,
+          "speed_mps": 8.91,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 9.441,
+          "y": -4.8,
+          "speed_mps": 8.03,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 7.517,
+          "y": 1.6,
+          "speed_mps": 12.11,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 35.855,
+          "y": -1.6,
+          "speed_mps": 12.05,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 52.618,
+          "y": 4.8,
+          "speed_mps": 10.43,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 64.298,
+          "y": -1.6,
+          "speed_mps": 13.39,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -8.007,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -8.462,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -11.461,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 12.7,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 9.933,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 35,
+      "sim_time_s": 7.0,
+      "actor_count": 13,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 62.447,
+          "y": -4.8,
+          "speed_mps": 9.48,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 27.218,
+          "y": -4.8,
+          "speed_mps": 4.68,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 23.919,
+          "y": 4.8,
+          "speed_mps": 8.95,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 10.978,
+          "y": -4.8,
+          "speed_mps": 7.68,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 5.114,
+          "y": 1.6,
+          "speed_mps": 12.01,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 38.275,
+          "y": -1.6,
+          "speed_mps": 12.1,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 50.51,
+          "y": 4.8,
+          "speed_mps": 10.54,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 66.948,
+          "y": -1.6,
+          "speed_mps": 13.25,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 8.181,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -8.743,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -11.189,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 12.4,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 10.223,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 36,
+      "sim_time_s": 7.2,
+      "actor_count": 13,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 64.321,
+          "y": -4.8,
+          "speed_mps": 9.37,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 28.168,
+          "y": -4.8,
+          "speed_mps": 4.75,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 22.124,
+          "y": 4.8,
+          "speed_mps": 8.97,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 12.501,
+          "y": -4.8,
+          "speed_mps": 7.61,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 2.705,
+          "y": 1.6,
+          "speed_mps": 12.05,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 40.713,
+          "y": -1.6,
+          "speed_mps": 12.19,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 48.439,
+          "y": 4.8,
+          "speed_mps": 10.36,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 69.611,
+          "y": -1.6,
+          "speed_mps": 13.31,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 8.462,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -9.024,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -10.916,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 12.1,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 10.514,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 37,
+      "sim_time_s": 7.4,
+      "actor_count": 13,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 66.197,
+          "y": -4.8,
+          "speed_mps": 9.38,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 29.124,
+          "y": -4.8,
+          "speed_mps": 4.78,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 20.34,
+          "y": 4.8,
+          "speed_mps": 8.92,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 13.982,
+          "y": -4.8,
+          "speed_mps": 7.41,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_east_1",
+          "class_name": "car",
+          "x": 0.28,
+          "y": 1.6,
+          "speed_mps": 12.12,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 43.144,
+          "y": -1.6,
+          "speed_mps": 12.16,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 46.384,
+          "y": 4.8,
+          "speed_mps": 10.27,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 72.264,
+          "y": -1.6,
+          "speed_mps": 13.27,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 8.743,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -9.305,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -10.644,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 11.8,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 10.804,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 38,
+      "sim_time_s": 7.6,
+      "actor_count": 12,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 68.078,
+          "y": -4.8,
+          "speed_mps": 9.41,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 30.07,
+          "y": -4.8,
+          "speed_mps": 4.73,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 18.549,
+          "y": 4.8,
+          "speed_mps": 8.95,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 15.414,
+          "y": -4.8,
+          "speed_mps": 7.16,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 45.592,
+          "y": -1.6,
+          "speed_mps": 12.24,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 44.332,
+          "y": 4.8,
+          "speed_mps": 10.26,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 74.93,
+          "y": -1.6,
+          "speed_mps": 13.33,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 9.024,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -9.586,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -10.371,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 11.5,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 11.094,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 39,
+      "sim_time_s": 7.8,
+      "actor_count": 12,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 69.976,
+          "y": -4.8,
+          "speed_mps": 9.49,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 31.021,
+          "y": -4.8,
+          "speed_mps": 4.75,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 16.754,
+          "y": 4.8,
+          "speed_mps": 8.98,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 16.829,
+          "y": -4.8,
+          "speed_mps": 7.07,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 48.004,
+          "y": -1.6,
+          "speed_mps": 12.06,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 42.321,
+          "y": 4.8,
+          "speed_mps": 10.06,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "moto_conflict_1",
+          "class_name": "motorcycle",
+          "x": 77.601,
+          "y": -1.6,
+          "speed_mps": 13.36,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 9.305,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -9.867,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -10.099,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 11.2,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 11.385,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 40,
+      "sim_time_s": 8.0,
+      "actor_count": 11,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 71.842,
+          "y": -4.8,
+          "speed_mps": 9.33,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 31.974,
+          "y": -4.8,
+          "speed_mps": 4.76,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 14.975,
+          "y": 4.8,
+          "speed_mps": 8.89,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 18.207,
+          "y": -4.8,
+          "speed_mps": 6.89,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 50.443,
+          "y": -1.6,
+          "speed_mps": 12.19,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 40.309,
+          "y": 4.8,
+          "speed_mps": 10.06,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 9.586,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -10.148,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -9.826,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 10.9,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 11.675,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 41,
+      "sim_time_s": 8.2,
+      "actor_count": 11,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bus\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 73.704,
+          "y": -4.8,
+          "speed_mps": 9.31,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 32.933,
+          "y": -4.8,
+          "speed_mps": 4.8,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 13.182,
+          "y": 4.8,
+          "speed_mps": 8.97,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 19.524,
+          "y": -4.8,
+          "speed_mps": 6.58,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 52.853,
+          "y": -1.6,
+          "speed_mps": 12.05,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 38.321,
+          "y": 4.8,
+          "speed_mps": 9.94,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 9.867,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -10.429,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -9.554,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 10.6,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 11.965,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 42,
+      "sim_time_s": 8.4,
+      "actor_count": 11,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 75.602,
+          "y": -4.8,
+          "speed_mps": 9.49,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 33.882,
+          "y": -4.8,
+          "speed_mps": 4.74,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 11.388,
+          "y": 4.8,
+          "speed_mps": 8.97,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 20.819,
+          "y": -4.8,
+          "speed_mps": 6.47,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 55.281,
+          "y": -1.6,
+          "speed_mps": 12.14,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 36.309,
+          "y": 4.8,
+          "speed_mps": 10.06,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 10.148,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -10.71,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -9.281,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 10.3,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 12.256,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 43,
+      "sim_time_s": 8.6,
+      "actor_count": 11,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.0,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 77.463,
+          "y": -4.8,
+          "speed_mps": 9.3,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 34.82,
+          "y": -4.8,
+          "speed_mps": 4.69,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 9.613,
+          "y": 4.8,
+          "speed_mps": 8.88,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 22.098,
+          "y": -4.8,
+          "speed_mps": 6.4,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 57.697,
+          "y": -1.6,
+          "speed_mps": 12.08,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 34.328,
+          "y": 4.8,
+          "speed_mps": 9.9,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 10.429,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -10.991,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -9.009,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 10.0,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 12.546,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 44,
+      "sim_time_s": 8.8,
+      "actor_count": 11,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.2,
+      "actors": [
+        {
+          "track_id": "auto_1",
+          "class_name": "auto_rickshaw",
+          "x": 79.36,
+          "y": -4.8,
+          "speed_mps": 9.49,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 35.778,
+          "y": -4.8,
+          "speed_mps": 4.79,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 7.825,
+          "y": 4.8,
+          "speed_mps": 8.94,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 23.32,
+          "y": -4.8,
+          "speed_mps": 6.11,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 60.132,
+          "y": -1.6,
+          "speed_mps": 12.17,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 32.349,
+          "y": 4.8,
+          "speed_mps": 9.9,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 10.71,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -11.272,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -8.736,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 9.7,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 12.837,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 45,
+      "sim_time_s": 9.0,
+      "actor_count": 10,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.2,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 36.723,
+          "y": -4.8,
+          "speed_mps": 4.72,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 6.048,
+          "y": 4.8,
+          "speed_mps": 8.89,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 24.552,
+          "y": -4.8,
+          "speed_mps": 6.16,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 62.555,
+          "y": -1.6,
+          "speed_mps": 12.11,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 30.404,
+          "y": 4.8,
+          "speed_mps": 9.72,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 10.991,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -11.553,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -8.464,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 9.4,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 13.127,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 46,
+      "sim_time_s": 9.2,
+      "actor_count": 10,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.2,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 37.674,
+          "y": -4.8,
+          "speed_mps": 4.76,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 4.258,
+          "y": 4.8,
+          "speed_mps": 8.95,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 25.76,
+          "y": -4.8,
+          "speed_mps": 6.04,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 65.0,
+          "y": -1.6,
+          "speed_mps": 12.23,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 28.493,
+          "y": 4.8,
+          "speed_mps": 9.56,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 11.272,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -11.834,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -8.192,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 9.1,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 13.417,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 47,
+      "sim_time_s": 9.4,
+      "actor_count": 10,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": 1.928,
+      "pet_seconds": 0.2,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 38.63,
+          "y": -4.8,
+          "speed_mps": 4.78,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 2.467,
+          "y": 4.8,
+          "speed_mps": 8.96,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 26.958,
+          "y": -4.8,
+          "speed_mps": 5.99,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 67.409,
+          "y": -1.6,
+          "speed_mps": 12.05,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 26.575,
+          "y": 4.8,
+          "speed_mps": 9.59,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 11.553,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -12.115,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": -7.919,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 8.8,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 13.708,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 48,
+      "sim_time_s": 9.6,
+      "actor_count": 10,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.2,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 39.581,
+          "y": -4.8,
+          "speed_mps": 4.76,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "bus_1",
+          "class_name": "bus",
+          "x": 0.669,
+          "y": 4.8,
+          "speed_mps": 8.99,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 28.132,
+          "y": -4.8,
+          "speed_mps": 5.87,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 69.849,
+          "y": -1.6,
+          "speed_mps": 12.2,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 24.62,
+          "y": 4.8,
+          "speed_mps": 9.78,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 11.834,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -12.396,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 8.172,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 8.5,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 13.998,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 49,
+      "sim_time_s": 9.8,
+      "actor_count": 9,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.2,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 40.534,
+          "y": -4.8,
+          "speed_mps": 4.76,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 29.292,
+          "y": -4.8,
+          "speed_mps": 5.8,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 72.286,
+          "y": -1.6,
+          "speed_mps": 12.19,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 22.674,
+          "y": 4.8,
+          "speed_mps": 9.73,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 12.115,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -12.677,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 8.443,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 8.2,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 14.289,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 50,
+      "sim_time_s": 10.0,
+      "actor_count": 9,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.2,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 41.479,
+          "y": -4.8,
+          "speed_mps": 4.73,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 30.394,
+          "y": -4.8,
+          "speed_mps": 5.51,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 74.735,
+          "y": -1.6,
+          "speed_mps": 12.25,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 20.607,
+          "y": 4.8,
+          "speed_mps": 10.34,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 12.396,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -12.958,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 8.715,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": 7.9,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 14.579,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 51,
+      "sim_time_s": 10.2,
+      "actor_count": 9,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.2,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 42.433,
+          "y": -4.8,
+          "speed_mps": 4.77,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 31.482,
+          "y": -4.8,
+          "speed_mps": 5.44,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 77.186,
+          "y": -1.6,
+          "speed_mps": 12.26,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 18.414,
+          "y": 4.8,
+          "speed_mps": 10.97,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 12.677,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -13.239,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 8.986,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -8.19,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 14.869,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 52,
+      "sim_time_s": 10.4,
+      "actor_count": 9,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.2,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 43.384,
+          "y": -4.8,
+          "speed_mps": 4.75,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 32.598,
+          "y": -4.8,
+          "speed_mps": 5.58,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_west_2",
+          "class_name": "car",
+          "x": 79.619,
+          "y": -1.6,
+          "speed_mps": 12.16,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 16.133,
+          "y": 4.8,
+          "speed_mps": 11.4,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 12.958,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -13.52,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 9.258,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -8.481,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 15.16,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 53,
+      "sim_time_s": 10.6,
+      "actor_count": 8,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 1.4,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 44.328,
+          "y": -4.8,
+          "speed_mps": 4.72,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 33.677,
+          "y": -4.8,
+          "speed_mps": 5.4,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 13.831,
+          "y": 4.8,
+          "speed_mps": 11.51,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 13.239,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -13.801,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 9.53,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -8.771,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 15.45,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 54,
+      "sim_time_s": 10.8,
+      "actor_count": 8,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 1.4,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 45.278,
+          "y": -4.8,
+          "speed_mps": 4.75,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 34.753,
+          "y": -4.8,
+          "speed_mps": 5.38,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 11.519,
+          "y": 4.8,
+          "speed_mps": 11.56,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 13.52,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -14.082,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 9.801,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -9.062,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 15.741,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 55,
+      "sim_time_s": 11.0,
+      "actor_count": 8,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 1.4,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 46.233,
+          "y": -4.8,
+          "speed_mps": 4.77,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 35.825,
+          "y": -4.8,
+          "speed_mps": 5.36,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 9.226,
+          "y": 4.8,
+          "speed_mps": 11.47,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 13.801,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -14.363,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 10.073,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -9.352,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 16.031,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 56,
+      "sim_time_s": 11.2,
+      "actor_count": 8,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 1.4,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 47.177,
+          "y": -4.8,
+          "speed_mps": 4.72,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 36.888,
+          "y": -4.8,
+          "speed_mps": 5.31,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 6.933,
+          "y": 4.8,
+          "speed_mps": 11.46,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 14.082,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -14.644,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 10.344,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -9.642,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 16.321,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 57,
+      "sim_time_s": 11.4,
+      "actor_count": 8,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "car\u2013two_wheeler conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 1.4,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 48.121,
+          "y": -4.8,
+          "speed_mps": 4.72,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 37.924,
+          "y": -4.8,
+          "speed_mps": 5.18,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 4.645,
+          "y": 4.8,
+          "speed_mps": 11.44,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 14.363,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -14.925,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 10.616,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -9.933,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 16.612,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 58,
+      "sim_time_s": 11.6,
+      "actor_count": 8,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 49.062,
+          "y": -4.8,
+          "speed_mps": 4.71,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 38.932,
+          "y": -4.8,
+          "speed_mps": 5.04,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "moto_2",
+          "class_name": "motorcycle",
+          "x": 2.315,
+          "y": 4.8,
+          "speed_mps": 11.65,
+          "angle_deg": 270.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 14.644,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -15.206,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 10.888,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -10.223,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_conflict_1",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 16.902,
+          "speed_mps": 1.5,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "step": 59,
+      "sim_time_s": 11.8,
+      "actor_count": 6,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 50.021,
+          "y": -4.8,
+          "speed_mps": 4.79,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 39.943,
+          "y": -4.8,
+          "speed_mps": 5.06,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 14.925,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -15.487,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 11.159,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -10.514,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    },
+    {
+      "step": 60,
+      "sim_time_s": 12.0,
+      "actor_count": 6,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 50.962,
+          "y": -4.8,
+          "speed_mps": 4.71,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 40.981,
+          "y": -4.8,
+          "speed_mps": 5.19,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 15.206,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -15.768,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 11.431,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -10.804,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    },
+    {
+      "step": 61,
+      "sim_time_s": 12.2,
+      "actor_count": 6,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 51.906,
+          "y": -4.8,
+          "speed_mps": 4.72,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 41.967,
+          "y": -4.8,
+          "speed_mps": 4.93,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 15.487,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -16.049,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 11.703,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -11.094,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    },
+    {
+      "step": 62,
+      "sim_time_s": 12.4,
+      "actor_count": 6,
+      "risk_state": "NORMAL",
+      "incident_type": "No active conflict",
+      "ttc_seconds": null,
+      "pet_seconds": null,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 52.856,
+          "y": -4.8,
+          "speed_mps": 4.75,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 42.965,
+          "y": -4.8,
+          "speed_mps": 4.99,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 15.768,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -16.33,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 11.974,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -11.385,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    },
+    {
+      "step": 63,
+      "sim_time_s": 12.6,
+      "actor_count": 6,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bicycle\u2013car conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.6,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 53.804,
+          "y": -4.8,
+          "speed_mps": 4.74,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 43.971,
+          "y": -4.8,
+          "speed_mps": 5.03,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 16.049,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -16.611,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 12.246,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -11.675,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    },
+    {
+      "step": 64,
+      "sim_time_s": 12.8,
+      "actor_count": 6,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bicycle\u2013car conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.6,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 54.746,
+          "y": -4.8,
+          "speed_mps": 4.71,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 44.953,
+          "y": -4.8,
+          "speed_mps": 4.91,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 16.33,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -16.892,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 12.517,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -11.965,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    },
+    {
+      "step": 65,
+      "sim_time_s": 13.0,
+      "actor_count": 6,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bicycle\u2013car conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.6,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 55.694,
+          "y": -4.8,
+          "speed_mps": 4.74,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 45.948,
+          "y": -4.8,
+          "speed_mps": 4.97,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 16.611,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_3",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -17.173,
+          "speed_mps": 1.45,
+          "angle_deg": 180.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 12.789,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -12.256,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    },
+    {
+      "step": 66,
+      "sim_time_s": 13.2,
+      "actor_count": 5,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bicycle\u2013car conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.6,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 56.644,
+          "y": -4.8,
+          "speed_mps": 4.75,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 46.916,
+          "y": -4.8,
+          "speed_mps": 4.84,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_2",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 16.892,
+          "speed_mps": 1.45,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 13.061,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -12.546,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    },
+    {
+      "step": 67,
+      "sim_time_s": 13.4,
+      "actor_count": 4,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bicycle\u2013car conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.6,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 57.597,
+          "y": -4.8,
+          "speed_mps": 4.77,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 47.896,
+          "y": -4.8,
+          "speed_mps": 4.9,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 13.332,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -12.837,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    },
+    {
+      "step": 68,
+      "sim_time_s": 13.6,
+      "actor_count": 4,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bicycle\u2013car conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.6,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 58.546,
+          "y": -4.8,
+          "speed_mps": 4.74,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 48.89,
+          "y": -4.8,
+          "speed_mps": 4.97,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 13.604,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -13.127,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    },
+    {
+      "step": 69,
+      "sim_time_s": 13.8,
+      "actor_count": 4,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bicycle\u2013car conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.6,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 59.498,
+          "y": -4.8,
+          "speed_mps": 4.76,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 49.854,
+          "y": -4.8,
+          "speed_mps": 4.82,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 13.875,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -13.417,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    },
+    {
+      "step": 70,
+      "sim_time_s": 14.0,
+      "actor_count": 4,
+      "risk_state": "HIGH_RISK",
+      "incident_type": "bicycle\u2013car conflict",
+      "ttc_seconds": null,
+      "pet_seconds": 0.6,
+      "actors": [
+        {
+          "track_id": "bicycle_1",
+          "class_name": "bicycle",
+          "x": 60.45,
+          "y": -4.8,
+          "speed_mps": 4.76,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "car_3",
+          "class_name": "car",
+          "x": 50.842,
+          "y": -4.8,
+          "speed_mps": 4.94,
+          "angle_deg": 90.0
+        },
+        {
+          "track_id": "ped_4",
+          "class_name": "pedestrian",
+          "x": 41.6,
+          "y": 14.147,
+          "speed_mps": 1.4,
+          "angle_deg": 0.0
+        },
+        {
+          "track_id": "ped_5",
+          "class_name": "pedestrian",
+          "x": 38.4,
+          "y": -13.708,
+          "speed_mps": 1.5,
+          "angle_deg": 180.0
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "SUMO lane-based car-following approximates India's unstructured lateral mixing.",
+    "SIMULATION ONLY \u2014 not live CCTV or real-world crash data."
+  ]
+}

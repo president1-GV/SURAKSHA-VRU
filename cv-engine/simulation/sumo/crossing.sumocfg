@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <input>
+        <net-file value="crossing.net.xml"/>
+        <route-files value="crossing.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="18"/>
+        <step-length value="0.2"/>
+    </time>
+    <processing>
+        <pedestrian.model value="nonInteracting"/>
+        <collision.action value="warn"/>
+    </processing>
+</configuration>

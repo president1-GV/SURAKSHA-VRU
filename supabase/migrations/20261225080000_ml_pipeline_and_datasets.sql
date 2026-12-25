@@ -28,6 +28,7 @@ create table if not exists public.datasets (
   updated_at timestamptz not null default timezone('utc', now())
 );
 
+drop trigger if exists trg_datasets_updated_at on public.datasets;
 create trigger trg_datasets_updated_at
   before update on public.datasets
   for each row execute function suraksha_private.touch_updated_at();
@@ -84,6 +85,7 @@ create table if not exists public.model_versions (
 
 create index if not exists idx_model_versions_dataset_version_id on public.model_versions(dataset_version_id);
 
+drop trigger if exists trg_model_versions_updated_at on public.model_versions;
 create trigger trg_model_versions_updated_at
   before update on public.model_versions
   for each row execute function suraksha_private.touch_updated_at();
@@ -176,6 +178,27 @@ alter table public.model_evaluations enable row level security;
 alter table public.system_health enable row level security;
 
 -- Authenticated read access; admin/officer write access (single policy per action)
+drop policy if exists "datasets_select_auth" on public.datasets;
+drop policy if exists "datasets_write_admin" on public.datasets;
+drop policy if exists "datasets_update_admin" on public.datasets;
+drop policy if exists "datasets_delete_admin" on public.datasets;
+drop policy if exists "dataset_versions_select_auth" on public.dataset_versions;
+drop policy if exists "dataset_versions_insert_admin" on public.dataset_versions;
+drop policy if exists "dataset_download_jobs_select_auth" on public.dataset_download_jobs;
+drop policy if exists "dataset_download_jobs_insert_ops" on public.dataset_download_jobs;
+drop policy if exists "model_versions_select_auth" on public.model_versions;
+drop policy if exists "model_versions_insert_admin" on public.model_versions;
+drop policy if exists "model_versions_update_admin" on public.model_versions;
+drop policy if exists "training_jobs_select_auth" on public.training_jobs;
+drop policy if exists "training_jobs_insert_admin" on public.training_jobs;
+drop policy if exists "training_jobs_update_admin" on public.training_jobs;
+drop policy if exists "training_metrics_select_auth" on public.training_metrics;
+drop policy if exists "training_metrics_insert_admin" on public.training_metrics;
+drop policy if exists "model_evaluations_select_auth" on public.model_evaluations;
+drop policy if exists "model_evaluations_insert_admin" on public.model_evaluations;
+drop policy if exists "system_health_select_auth" on public.system_health;
+drop policy if exists "system_health_insert_admin" on public.system_health;
+
 create policy "datasets_select_auth" on public.datasets for select to authenticated using ((select auth.uid()) is not null);
 create policy "datasets_write_admin" on public.datasets for insert to authenticated with check (suraksha_private.is_admin());
 create policy "datasets_update_admin" on public.datasets for update to authenticated using (suraksha_private.is_admin()) with check (suraksha_private.is_admin());
