@@ -19,3 +19,8 @@ S17,DEGRADED,HIGH_RISK,True,0.0,0.8,Generated;Suppressed
 S18,HIGH_RISK,HIGH_RISK,True,0.0,0.8,Generated
 S19,NORMAL,NORMAL,False,,,Suppressed
 S20,NORMAL,NORMAL,False,,,
+S21,DEGRADED,DEGRADED,False,,,Suppressed
+S22,DEGRADED,DEGRADED,False,,,Suppressed
+S23,CAUTION,HIGH_RISK,True,0.803,0.6,Generated;Suppressed
+S24,HIGH_RISK,HIGH_RISK,True,0.0,0.6,Generated
+S25,DEGRADED,DEGRADED,False,,,Suppressed
