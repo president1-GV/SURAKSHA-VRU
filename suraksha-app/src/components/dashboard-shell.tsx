@@ -191,7 +191,8 @@ export function DashboardShell({
       (r) =>
         r.label.toLowerCase().includes(q) ||
         r.description.toLowerCase().includes(q) ||
-        r.groupLabel.toLowerCase().includes(q)
+        r.groupLabel.toLowerCase().includes(q) ||
+        r.href.toLowerCase().includes(q)
     )
   }, [allRoutes, quickQuery])
 
