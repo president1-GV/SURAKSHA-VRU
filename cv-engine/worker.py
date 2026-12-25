@@ -155,6 +155,7 @@ def run_worker(
     max_frames: int = 300,
     push_supabase: bool = False,
     sample_every_n: int = 1,
+    calibration_json: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Run real frame-by-frame YOLO + ByteTrack -> RiskEngine -> Supabase ingestion."""
     check = validate_stream_source(source, allow_local=allow_local)
@@ -182,7 +183,14 @@ def run_worker(
         camera_id=camera_id,
         source_id=source_id,
     )
-    calibrator = RoadPlaneCalibrator()  # Defaults to UNCALIBRATED_IMAGE_SPACE until homography is supplied
+    # Optionally load site-specific ground-plane homography calibration JSON
+    calibrator = RoadPlaneCalibrator()
+    if calibration_json and Path(calibration_json).is_file():
+        cal_cfg = json.loads(Path(calibration_json).read_text(encoding="utf-8"))
+        img_pts = cal_cfg.get("image_points_px") or []
+        wld_pts = cal_cfg.get("world_points_m") or []
+        if len(img_pts) >= 4 and len(img_pts) == len(wld_pts):
+            calibrator = RoadPlaneCalibrator.from_correspondences(img_pts, wld_pts)
     engine = RiskEngine(cfg)
     bridge = SupabaseIngestClient()
     tracks: Dict[str, ObjectTrack] = {}
@@ -301,6 +309,7 @@ if __name__ == "__main__":
     parser.add_argument("--allow-local", action="store_true", help="Explicitly allow webcam index or private LAN CCTV")
     parser.add_argument("--max-frames", type=int, default=60)
     parser.add_argument("--sample-every-n", type=int, default=1)
+    parser.add_argument("--calibration-json", default=None, help="Optional site-specific 4-point homography calibration JSON")
     parser.add_argument("--push-supabase", action="store_true")
     args = parser.parse_args()
 
@@ -313,6 +322,7 @@ if __name__ == "__main__":
         max_frames=args.max_frames,
         push_supabase=args.push_supabase,
         sample_every_n=args.sample_every_n,
+        calibration_json=args.calibration_json,
     )
     print(json.dumps(out, indent=2))
     sys.exit(0 if out.get("ok") else 2)

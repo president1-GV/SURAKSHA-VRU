@@ -18,6 +18,7 @@ desktop.ini
 __pycache__/
 *.py[cod]
 .venv/
+.venv-gpu/
 venv/
 node_modules/
 dist/

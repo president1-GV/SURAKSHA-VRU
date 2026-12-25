@@ -66,7 +66,10 @@ def main() -> int:
         return 2
 
     dl = json.loads((ROOT / "datasets" / "manifests" / "download_manifest.json").read_text(encoding="utf-8"))
-    ver = json.loads((ROOT / "datasets" / "manifests" / "dataset_version_v1.json").read_text(encoding="utf-8"))
+    ver_path = ROOT / "datasets" / "manifests" / "dataset_version_v2.json"
+    if not ver_path.is_file():
+        ver_path = ROOT / "datasets" / "manifests" / "dataset_version_v1.json"
+    ver = json.loads(ver_path.read_text(encoding="utf-8"))
     split = json.loads((ROOT / "datasets" / "manifests" / "dataset_split_manifest.json").read_text(encoding="utf-8"))
     exp = json.loads((ROOT / "training" / "experiments" / "latest_experiment.json").read_text(encoding="utf-8"))
     cmp_data = json.loads((ROOT / "training" / "evaluation" / "model_comparison.json").read_text(encoding="utf-8"))

@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-24T23:04:15.268830+00:00",
+  "generated_at": "2026-12-25T04:32:13.908398+00:00",
   "source_stats": {
     "IDD": {
-      "accepted_samples": 1062,
-      "ignored_classes": 1030,
-      "empty_after_mapping": 38
+      "accepted_samples": 1778,
+      "ignored_classes": 1700,
+      "empty_after_mapping": 63
     },
     "INDIAN_ROAD": {
       "accepted_samples": 299,
@@ -15,31 +15,31 @@
     }
   },
   "quality_checks": {
-    "raw_candidates": 1062,
+    "raw_candidates": 1778,
     "corrupt_images_removed": 0,
     "exact_sha256_duplicates_removed": 0,
-    "near_duplicates_dhash_removed": 13,
-    "unique_valid_images": 1049,
-    "total_valid_bboxes": 12636,
+    "near_duplicates_dhash_removed": 23,
+    "unique_valid_images": 1755,
+    "total_valid_bboxes": 20313,
     "leakage_check_passed": true,
     "top_resolutions": {
-      "1920x1080": 897,
-      "1280x964": 110,
-      "1921x1080": 23,
-      "1280x720": 19
+      "1920x1080": 1492,
+      "1280x964": 182,
+      "1921x1080": 47,
+      "1280x720": 34
     },
     "environmental_conditions": {
-      "unknown": 1049
+      "unknown": 1755
     }
   },
   "class_totals": {
-    "bus": 543,
-    "auto_rickshaw": 884,
-    "car": 2654,
-    "motorcycle": 2812,
-    "two_wheeler_rider": 2766,
-    "pedestrian": 2211,
-    "truck": 766
+    "bus": 881,
+    "auto_rickshaw": 1487,
+    "car": 4300,
+    "motorcycle": 4481,
+    "two_wheeler_rider": 4364,
+    "pedestrian": 3575,
+    "truck": 1225
   },
   "videos": [
     {
@@ -88,10 +88,10 @@
     }
   ],
   "storage_mb": {
-    "raw": 1382.09,
-    "extracted": 649.82,
-    "training_ready": 461.21,
-    "total": 2493.11
+    "raw": 1490.62,
+    "extracted": 976.48,
+    "training_ready": 774.48,
+    "total": 3241.58
   },
   "preview_assets": {
     "annotations_grid": "datasets/reports/real_annotations_preview.jpg",

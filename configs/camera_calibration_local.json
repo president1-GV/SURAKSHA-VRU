@@ -1,0 +1,10 @@
+{
+  "camera_name": "Local Pilot Camera (Webcam 0)",
+  "source": "0",
+  "source_type": "LIVE_CAMERA",
+  "calibration_version": "uncalibrated-v1",
+  "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+  "note": "Measure 4 real-world ground-plane reference points (in meters) at the installed crossing before switching status to CALIBRATED. Never fabricate meter distances.",
+  "image_points_px": [],
+  "world_points_m": []
+}

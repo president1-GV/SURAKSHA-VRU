@@ -77,7 +77,7 @@ def load_bdd_gt_normalized(json_path: Path, w: int, h: int) -> List[Dict[str, An
 
 def predict_normalized(model, img_path: Path, img_w: int, img_h: int, coco_map: Dict[str, int] | None = None, class_names: Dict[int, str] | None = None, conf: float = 0.22):
     t0 = time.perf_counter()
-    res = model.predict(str(img_path), imgsz=320, conf=conf, verbose=False)
+    res = model.predict(str(img_path), imgsz=512, conf=conf, verbose=False)
     lat_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     preds = []
     if res and res[0].boxes is not None:
@@ -114,7 +114,9 @@ def main() -> int:
     class_names = {int(k): str(v) for k, v in cmap["classes"].items()}
     coco_map = {str(k).lower(): int(v) for k, v in cmap["source_mappings"]["coco_pretrained"].items()}
 
-    ft_weights = ROOT / "models" / "trained" / "suraksha_vru_yolov8n.pt"
+    ft_weights = ROOT / "models" / "trained" / "suraksha_vru_yolov8n_50ep_gpu.pt"
+    if not ft_weights.is_file():
+        ft_weights = ROOT / "models" / "trained" / "suraksha_vru_yolov8n.pt"
     base_weights = ROOT / "models" / "pretrained" / "yolov8n.pt"
     ft_model = YOLO(str(ft_weights))
     base_model = YOLO(str(base_weights))

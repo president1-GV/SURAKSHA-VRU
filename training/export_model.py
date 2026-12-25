@@ -39,13 +39,15 @@ def main() -> int:
     registry_path = ROOT / "training" / "evaluation" / "model_registry.json"
     registry_path.parent.mkdir(parents=True, exist_ok=True)
 
+    weights_abs = args.weights.resolve()
+    exported_abs = exported_path.resolve()
     entry = {
-        "model_name": args.weights.stem,
-        "source_weights": str(args.weights.relative_to(ROOT)),
-        "source_sha256": sha256_file(args.weights),
+        "model_name": weights_abs.stem,
+        "source_weights": str(weights_abs.relative_to(ROOT)) if weights_abs.is_relative_to(ROOT) else str(weights_abs),
+        "source_sha256": sha256_file(weights_abs),
         "exported_format": args.format,
-        "exported_path": str(exported_path.relative_to(ROOT)) if exported_path.is_relative_to(ROOT) else str(exported_path),
-        "exported_size_mb": round(exported_path.stat().st_size / 1e6, 2) if exported_path.is_file() else None,
+        "exported_path": str(exported_abs.relative_to(ROOT)) if exported_abs.is_relative_to(ROOT) else str(exported_abs),
+        "exported_size_mb": round(exported_abs.stat().st_size / 1e6, 2) if exported_abs.is_file() else None,
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "approval_status": "PENDING_HUMAN_REVIEW",
     }

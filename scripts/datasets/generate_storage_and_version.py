@@ -61,7 +61,7 @@ def main() -> int:
     out_storage.parent.mkdir(parents=True, exist_ok=True)
     out_storage.write_text(json.dumps(storage_report, indent=2), encoding="utf-8")
 
-    # Immutable dataset version record (INDIAN-VRU-v1)
+    # Immutable dataset version record (INDIAN-VRU-v2 — full extracted free IDD shards)
     split_manifest_path = DATASETS / "manifests" / "dataset_split_manifest.json"
     split_hash = None
     split_data: Dict[str, Any] = {}
@@ -71,10 +71,10 @@ def main() -> int:
         split_data = json.loads(raw_b.decode("utf-8"))
 
     version_record = {
-        "version_id": "INDIAN-VRU-v1",
-        "parent_version": None,
+        "version_id": "INDIAN-VRU-v2",
+        "parent_version": "INDIAN-VRU-v1",
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "source_datasets": ["IDD (izzako/IDD_Detection_CPPE5)"],
+        "source_datasets": ["IDD (izzako/IDD_Detection_CPPE5 — free open-access shards)"],
         "quarantined_datasets": [
             {
                 "dataset": "INDIAN_ROAD (addu1209/indian-road-dataset)",
@@ -96,7 +96,7 @@ def main() -> int:
         "license_restrictions": "Research / non-commercial verification required before commercial redistribution (IIIT-H IDD terms).",
         "status": "TRAINING_READY",
     }
-    out_ver = DATASETS / "manifests" / "dataset_version_v1.json"
+    out_ver = DATASETS / "manifests" / "dataset_version_v2.json"
     out_ver.write_text(json.dumps(version_record, indent=2), encoding="utf-8")
 
     print(f"Wrote storage report -> {out_storage} ({storage_report['project_managed_gb']} GB managed)")

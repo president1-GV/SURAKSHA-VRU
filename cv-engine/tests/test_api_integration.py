@@ -59,7 +59,7 @@ class TestCvApiIntegration(unittest.TestCase):
         r = self.client.post("/api/infer-image?conf=0.25", content=raw, headers={"Content-Type": "image/jpeg"})
         self.assertEqual(r.status_code, 200)
         body = r.json()
-        self.assertEqual(body["model_version"], "suraksha_vru_yolov8n.pt")
+        self.assertIn(body["model_version"], ("suraksha_vru_yolov8n_50ep_gpu.pt", "suraksha_vru_yolov8n.pt"))
         self.assertGreater(body["width"], 0)
         self.assertGreater(body["height"], 0)
         self.assertIsInstance(body["detections"], list)

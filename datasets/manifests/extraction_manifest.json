@@ -1,33 +1,33 @@
 {
   "schema_version": "1.0.0",
-  "extracted_at": "2026-12-24T23:03:32.272626+00:00",
+  "extracted_at": "2026-12-25T04:30:22.892895+00:00",
   "datasets": {
     "IDD": {
       "status": "EXTRACTED",
-      "images_extracted": 1100,
+      "images_extracted": 1841,
       "skipped_rows": 0,
       "shards": [
         {
           "shard": "train-00000-of-00034.parquet",
           "official_split": "train",
-          "extracted": 550
+          "extracted": 916
         },
         {
           "shard": "validation-00000-of-00011.parquet",
           "official_split": "val",
-          "extracted": 550
+          "extracted": 925
         }
       ],
       "class_counts_raw": {
-        "motorcycle": 2829,
-        "rider": 2778,
-        "car": 2660,
-        "person": 2220,
-        "traffic sign": 431,
-        "autorickshaw": 885,
-        "truck": 770,
-        "vehicle fallback": 599,
-        "bus": 548
+        "motorcycle": 4530,
+        "rider": 4402,
+        "car": 4337,
+        "person": 3608,
+        "traffic sign": 701,
+        "autorickshaw": 1503,
+        "truck": 1245,
+        "vehicle fallback": 999,
+        "bus": 897
       },
       "output_dir": "datasets\\extracted\\IDD"
     },

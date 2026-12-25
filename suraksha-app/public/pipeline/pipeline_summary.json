@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T05:26:15.949015+00:00",
+  "generated_at": "2026-12-25T05:30:30.988129+00:00",
   "assets": {
     "real_annotations_preview": "/pipeline/real_annotations_preview.jpg",
     "class_distribution": "/pipeline/class_distribution.png",
@@ -1318,97 +1318,97 @@
     "promotion_status": "PENDING_HUMAN_REVIEW"
   },
   "model_comparison": {
-    "evaluated_at": "2026-12-25T05:19:51.399087+00:00",
+    "evaluated_at": "2026-12-25T05:29:05.687463+00:00",
     "test_split": "datasets/testing/ (strictly held-out sequence groups)",
     "baseline": {
       "label": "Pretrained YOLOv8n (COCO baseline)",
       "model_path": "models\\pretrained\\yolov8n.pt",
       "model_size_mb": 6.55,
-      "test_images_evaluated": 517,
+      "test_images_evaluated": 200,
       "imgsz": 512,
       "conf_threshold": 0.25,
       "iou_threshold": 0.5,
       "overall": {
-        "precision_micro": 0.6132,
-        "recall_micro": 0.1922,
-        "f1_micro": 0.2927,
+        "precision_micro": 0.618,
+        "recall_micro": 0.1982,
+        "f1_micro": 0.3001,
         "mAP50_native": null,
         "mAP50_95_native": null,
-        "tp": 1276,
-        "fp": 805,
-        "fn": 5362,
-        "avg_latency_ms": 55.28,
-        "fps": 18.09
+        "tp": 589,
+        "fp": 364,
+        "fn": 2383,
+        "avg_latency_ms": 55.91,
+        "fps": 17.88
       },
       "per_class": {
         "pedestrian": {
-          "gt_count": 1149,
-          "tp": 252,
-          "fp": 388,
-          "fn": 897,
-          "precision": 0.3937,
-          "recall": 0.2193,
-          "f1": 0.2817
+          "gt_count": 509,
+          "tp": 114,
+          "fp": 197,
+          "fn": 395,
+          "precision": 0.3666,
+          "recall": 0.224,
+          "f1": 0.278
         },
         "motorcycle": {
-          "gt_count": 1383,
-          "tp": 255,
-          "fp": 36,
-          "fn": 1128,
-          "precision": 0.8763,
-          "recall": 0.1844,
-          "f1": 0.3047
+          "gt_count": 584,
+          "tp": 113,
+          "fp": 17,
+          "fn": 471,
+          "precision": 0.8692,
+          "recall": 0.1935,
+          "f1": 0.3165
         },
         "bicycle": {
           "gt_count": 0,
           "tp": 0,
-          "fp": 3,
+          "fp": 0,
           "fn": 0,
           "precision": 0.0,
           "recall": 0.0,
           "f1": 0.0
         },
         "auto_rickshaw": {
-          "gt_count": 408,
+          "gt_count": 165,
           "tp": 0,
           "fp": 0,
-          "fn": 408,
+          "fn": 165,
           "precision": 0.0,
           "recall": 0.0,
           "f1": 0.0
         },
         "car": {
-          "gt_count": 1549,
-          "tp": 596,
-          "fp": 179,
-          "fn": 953,
-          "precision": 0.769,
-          "recall": 0.3848,
-          "f1": 0.5129
+          "gt_count": 705,
+          "tp": 272,
+          "fp": 70,
+          "fn": 433,
+          "precision": 0.7953,
+          "recall": 0.3858,
+          "f1": 0.5196
         },
         "bus": {
-          "gt_count": 348,
-          "tp": 75,
-          "fp": 42,
-          "fn": 273,
-          "precision": 0.641,
-          "recall": 0.2155,
-          "f1": 0.3226
+          "gt_count": 183,
+          "tp": 42,
+          "fp": 19,
+          "fn": 141,
+          "precision": 0.6885,
+          "recall": 0.2295,
+          "f1": 0.3443
         },
         "truck": {
-          "gt_count": 464,
-          "tp": 98,
-          "fp": 157,
-          "fn": 366,
-          "precision": 0.3843,
-          "recall": 0.2112,
-          "f1": 0.2726
+          "gt_count": 222,
+          "tp": 48,
+          "fp": 61,
+          "fn": 174,
+          "precision": 0.4404,
+          "recall": 0.2162,
+          "f1": 0.29
         },
         "two_wheeler_rider": {
-          "gt_count": 1337,
+          "gt_count": 604,
           "tp": 0,
           "fp": 0,
-          "fn": 1337,
+          "fn": 604,
           "precision": 0.0,
           "recall": 0.0,
           "f1": 0.0
@@ -1417,42 +1417,42 @@
     },
     "finetuned": {
       "label": "Fine-Tuned SURAKSHA-VRU YOLOv8n",
-      "model_path": "training\\checkpoints\\suraksha_vru_yolov8n_50ep_gpu\\weights\\best.pt",
+      "model_path": "models\\trained\\suraksha_vru_yolov8n_50ep_gpu.pt",
       "model_size_mb": 6.48,
-      "test_images_evaluated": 517,
+      "test_images_evaluated": 200,
       "imgsz": 512,
       "conf_threshold": 0.25,
       "iou_threshold": 0.5,
       "overall": {
-        "precision_micro": 0.734,
-        "recall_micro": 0.3463,
-        "f1_micro": 0.4706,
+        "precision_micro": 0.7416,
+        "recall_micro": 0.3631,
+        "f1_micro": 0.4875,
         "mAP50_native": 0.389,
         "mAP50_95_native": 0.2396,
-        "tp": 2299,
-        "fp": 833,
-        "fn": 4339,
-        "avg_latency_ms": 31.4,
-        "fps": 31.84
+        "tp": 1079,
+        "fp": 376,
+        "fn": 1893,
+        "avg_latency_ms": 58.94,
+        "fps": 16.97
       },
       "per_class": {
         "pedestrian": {
-          "gt_count": 1149,
-          "tp": 239,
-          "fp": 64,
-          "fn": 910,
-          "precision": 0.7888,
-          "recall": 0.208,
-          "f1": 0.3292
+          "gt_count": 509,
+          "tp": 114,
+          "fp": 31,
+          "fn": 395,
+          "precision": 0.7862,
+          "recall": 0.224,
+          "f1": 0.3486
         },
         "motorcycle": {
-          "gt_count": 1383,
-          "tp": 547,
-          "fp": 152,
-          "fn": 836,
-          "precision": 0.7825,
-          "recall": 0.3955,
-          "f1": 0.5255
+          "gt_count": 584,
+          "tp": 249,
+          "fp": 73,
+          "fn": 335,
+          "precision": 0.7733,
+          "recall": 0.4264,
+          "f1": 0.5497
         },
         "bicycle": {
           "gt_count": 0,
@@ -1464,84 +1464,83 @@
           "f1": 0.0
         },
         "auto_rickshaw": {
-          "gt_count": 408,
-          "tp": 169,
-          "fp": 84,
-          "fn": 239,
-          "precision": 0.668,
-          "recall": 0.4142,
-          "f1": 0.5113
+          "gt_count": 165,
+          "tp": 69,
+          "fp": 32,
+          "fn": 96,
+          "precision": 0.6832,
+          "recall": 0.4182,
+          "f1": 0.5188
         },
         "car": {
-          "gt_count": 1549,
-          "tp": 671,
-          "fp": 236,
-          "fn": 878,
-          "precision": 0.7398,
-          "recall": 0.4332,
-          "f1": 0.5464
+          "gt_count": 705,
+          "tp": 304,
+          "fp": 95,
+          "fn": 401,
+          "precision": 0.7619,
+          "recall": 0.4312,
+          "f1": 0.5507
         },
         "bus": {
-          "gt_count": 348,
-          "tp": 124,
-          "fp": 73,
-          "fn": 224,
-          "precision": 0.6294,
-          "recall": 0.3563,
-          "f1": 0.455
+          "gt_count": 183,
+          "tp": 65,
+          "fp": 37,
+          "fn": 118,
+          "precision": 0.6373,
+          "recall": 0.3552,
+          "f1": 0.4561
         },
         "truck": {
-          "gt_count": 464,
-          "tp": 130,
-          "fp": 96,
-          "fn": 334,
-          "precision": 0.5752,
-          "recall": 0.2802,
-          "f1": 0.3768
+          "gt_count": 222,
+          "tp": 68,
+          "fp": 42,
+          "fn": 154,
+          "precision": 0.6182,
+          "recall": 0.3063,
+          "f1": 0.4096
         },
         "two_wheeler_rider": {
-          "gt_count": 1337,
-          "tp": 419,
-          "fp": 128,
-          "fn": 918,
-          "precision": 0.766,
-          "recall": 0.3134,
-          "f1": 0.4448
+          "gt_count": 604,
+          "tp": 210,
+          "fp": 66,
+          "fn": 394,
+          "precision": 0.7609,
+          "recall": 0.3477,
+          "f1": 0.4773
         }
       }
     },
     "delta": {
-      "precision_micro": 0.1208,
-      "recall_micro": 0.1541,
-      "f1_micro": 0.1779
+      "precision_micro": 0.1236,
+      "recall_micro": 0.1649,
+      "f1_micro": 0.1874
     },
     "comparison_chart": "training\\evaluation\\model_comparison.png"
   },
   "video_inference": {
-    "generated_at": "2026-12-24T23:10:52.739171+00:00",
+    "generated_at": "2026-12-25T05:29:58.413326+00:00",
     "source_category": "DATASET_REPLAY",
     "video_file": "datasets\\raw\\MOTOR\\videos\\10_074.mp4",
-    "model_version": "suraksha_vru_yolov8n.pt",
+    "model_version": "suraksha_vru_yolov8n_50ep_gpu.pt",
     "frames_processed": 120,
     "input_resolution": [
       1920,
       1080
     ],
     "input_fps": 30.0,
-    "avg_inference_latency_ms": 34.93,
-    "measured_processing_fps": 28.63,
-    "unique_track_ids": 18,
+    "avg_inference_latency_ms": 28.71,
+    "measured_processing_fps": 34.84,
+    "unique_track_ids": 31,
     "detections_by_class": {
-      "car": 80,
-      "two_wheeler_rider": 237,
-      "motorcycle": 182,
-      "auto_rickshaw": 93,
-      "truck": 11,
-      "bus": 2
+      "two_wheeler_rider": 270,
+      "motorcycle": 215,
+      "car": 91,
+      "auto_rickshaw": 200,
+      "truck": 15
     },
     "risk_state_frame_counts": {
-      "NORMAL": 64,
-      "DEGRADED": 56
+      "NORMAL": 54,
+      "DEGRADED": 66
     },
     "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
     "note": "Image-space analysis only. Metric TTC/PET require site-specific ground-plane homography calibration.",
@@ -1550,20 +1549,32 @@
         "frame": 3,
         "timestamp_s": 0.1,
         "involved": [
-          "motor_1",
+          "motor_2",
           "motor_3"
         ],
         "risk_level": "UNKNOWN",
         "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
         "ttc_seconds": null,
-        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
       },
       {
         "frame": 4,
         "timestamp_s": 0.13,
         "involved": [
-          "motor_1",
+          "motor_2",
           "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 4,
+        "timestamp_s": 0.13,
+        "involved": [
+          "motor_2",
+          "motor_4"
         ],
         "risk_level": "UNKNOWN",
         "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
@@ -1574,8 +1585,80 @@
         "frame": 5,
         "timestamp_s": 0.17,
         "involved": [
-          "motor_1",
+          "motor_2",
           "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 5,
+        "timestamp_s": 0.17,
+        "involved": [
+          "motor_2",
+          "motor_4"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 6,
+        "timestamp_s": 0.2,
+        "involved": [
+          "motor_2",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 7,
+        "timestamp_s": 0.23,
+        "involved": [
+          "motor_2",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 8,
+        "timestamp_s": 0.27,
+        "involved": [
+          "motor_2",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 9,
+        "timestamp_s": 0.3,
+        "involved": [
+          "motor_2",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 9,
+        "timestamp_s": 0.3,
+        "involved": [
+          "motor_2",
+          "motor_4"
         ],
         "risk_level": "UNKNOWN",
         "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
@@ -1586,8 +1669,68 @@
         "frame": 10,
         "timestamp_s": 0.33,
         "involved": [
-          "motor_1",
+          "motor_2",
           "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 10,
+        "timestamp_s": 0.33,
+        "involved": [
+          "motor_2",
+          "motor_11"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 10,
+        "timestamp_s": 0.33,
+        "involved": [
+          "motor_2",
+          "motor_4"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 10,
+        "timestamp_s": 0.33,
+        "involved": [
+          "motor_3",
+          "motor_10"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 10,
+        "timestamp_s": 0.33,
+        "involved": [
+          "motor_10",
+          "motor_11"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 10,
+        "timestamp_s": 0.33,
+        "involved": [
+          "motor_10",
+          "motor_4"
         ],
         "risk_level": "UNKNOWN",
         "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
@@ -1598,8 +1741,8 @@
         "frame": 11,
         "timestamp_s": 0.37,
         "involved": [
-          "motor_1",
-          "motor_9"
+          "motor_2",
+          "motor_3"
         ],
         "risk_level": "UNKNOWN",
         "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
@@ -1610,8 +1753,56 @@
         "frame": 11,
         "timestamp_s": 0.37,
         "involved": [
-          "motor_1",
-          "motor_3"
+          "motor_2",
+          "motor_11"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 11,
+        "timestamp_s": 0.37,
+        "involved": [
+          "motor_2",
+          "motor_4"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 11,
+        "timestamp_s": 0.37,
+        "involved": [
+          "motor_3",
+          "motor_10"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 11,
+        "timestamp_s": 0.37,
+        "involved": [
+          "motor_10",
+          "motor_11"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 11,
+        "timestamp_s": 0.37,
+        "involved": [
+          "motor_10",
+          "motor_4"
         ],
         "risk_level": "UNKNOWN",
         "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
@@ -1622,8 +1813,8 @@
         "frame": 12,
         "timestamp_s": 0.4,
         "involved": [
-          "motor_1",
-          "motor_9"
+          "motor_2",
+          "motor_3"
         ],
         "risk_level": "UNKNOWN",
         "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
@@ -1634,8 +1825,8 @@
         "frame": 12,
         "timestamp_s": 0.4,
         "involved": [
-          "motor_1",
-          "motor_3"
+          "motor_2",
+          "motor_11"
         ],
         "risk_level": "UNKNOWN",
         "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
@@ -1643,208 +1834,16 @@
         "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
       },
       {
-        "frame": 13,
-        "timestamp_s": 0.43,
+        "frame": 12,
+        "timestamp_s": 0.4,
         "involved": [
-          "motor_1",
-          "motor_9"
+          "motor_2",
+          "motor_4"
         ],
         "risk_level": "UNKNOWN",
         "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
         "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 13,
-        "timestamp_s": 0.43,
-        "involved": [
-          "motor_1",
-          "motor_3"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 14,
-        "timestamp_s": 0.47,
-        "involved": [
-          "motor_1",
-          "motor_9"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 14,
-        "timestamp_s": 0.47,
-        "involved": [
-          "motor_1",
-          "motor_3"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 15,
-        "timestamp_s": 0.5,
-        "involved": [
-          "motor_1",
-          "motor_9"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 15,
-        "timestamp_s": 0.5,
-        "involved": [
-          "motor_1",
-          "motor_3"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 16,
-        "timestamp_s": 0.53,
-        "involved": [
-          "motor_1",
-          "motor_9"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 16,
-        "timestamp_s": 0.53,
-        "involved": [
-          "motor_1",
-          "motor_3"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 17,
-        "timestamp_s": 0.57,
-        "involved": [
-          "motor_1",
-          "motor_9"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 17,
-        "timestamp_s": 0.57,
-        "involved": [
-          "motor_1",
-          "motor_3"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 18,
-        "timestamp_s": 0.6,
-        "involved": [
-          "motor_1",
-          "motor_9"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 18,
-        "timestamp_s": 0.6,
-        "involved": [
-          "motor_1",
-          "motor_3"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 19,
-        "timestamp_s": 0.63,
-        "involved": [
-          "motor_1",
-          "motor_9"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 19,
-        "timestamp_s": 0.63,
-        "involved": [
-          "motor_1",
-          "motor_3"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 20,
-        "timestamp_s": 0.67,
-        "involved": [
-          "motor_1",
-          "motor_9"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 20,
-        "timestamp_s": 0.67,
-        "involved": [
-          "motor_1",
-          "motor_3"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
-      },
-      {
-        "frame": 21,
-        "timestamp_s": 0.7,
-        "involved": [
-          "motor_1",
-          "motor_9"
-        ],
-        "risk_level": "UNKNOWN",
-        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
-        "ttc_seconds": null,
-        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
       }
     ],
     "outputs": {
@@ -1917,13 +1916,13 @@
     ]
   },
   "storage_report": {
-    "generated_at": "2026-12-25T04:03:29.449705+00:00",
+    "generated_at": "2026-12-25T05:30:30.829334+00:00",
     "storage_root": "C:\\Users\\VarunHarvard 1\\Downloads\\Road safety protecting Billion-dollar project",
     "disk_total_gb": 449.25,
-    "disk_used_gb": 184.46,
-    "disk_free_gb": 264.79,
-    "project_managed_mb": 2541.87,
-    "project_managed_gb": 2.367,
+    "disk_used_gb": 194.87,
+    "disk_free_gb": 254.37,
+    "project_managed_mb": 3219.49,
+    "project_managed_gb": 2.998,
     "breakdown": {
       "raw_ITD": {
         "exists": true,
@@ -1963,9 +1962,9 @@
       },
       "extracted_IDD": {
         "exists": true,
-        "files": 2200,
-        "bytes": 480942196,
-        "mb": 480.94
+        "files": 3682,
+        "bytes": 807601893,
+        "mb": 807.6
       },
       "extracted_INDIAN_ROAD": {
         "exists": true,
@@ -1975,27 +1974,27 @@
       },
       "split_training": {
         "exists": true,
-        "files": 886,
-        "bytes": 194266005,
-        "mb": 194.27
+        "files": 1466,
+        "bytes": 321323013,
+        "mb": 321.32
       },
       "split_validation": {
         "exists": true,
-        "files": 587,
-        "bytes": 126158618,
-        "mb": 126.16
+        "files": 1013,
+        "bytes": 221686576,
+        "mb": 221.69
       },
       "split_testing": {
         "exists": true,
-        "files": 629,
-        "bytes": 140993740,
-        "mb": 140.99
+        "files": 1035,
+        "bytes": 231875130,
+        "mb": 231.88
       },
       "demo_outputs": {
         "exists": true,
         "files": 1,
-        "bytes": 7057983,
-        "mb": 7.06
+        "bytes": 6934656,
+        "mb": 6.93
       },
       "models_pretrained": {
         "exists": true,
@@ -2005,24 +2004,24 @@
       },
       "models_trained": {
         "exists": true,
-        "files": 2,
-        "bytes": 19357448,
-        "mb": 19.36
+        "files": 4,
+        "bytes": 38783120,
+        "mb": 38.78
       },
       "training_checkpoints": {
         "exists": true,
-        "files": 21,
-        "bytes": 15578944,
-        "mb": 15.58
+        "files": 45,
+        "bytes": 33770047,
+        "mb": 33.77
       }
     }
   },
   "dataset_version": {
-    "version_id": "INDIAN-VRU-v1",
-    "parent_version": null,
-    "created_at": "2026-12-25T04:03:29.454235+00:00",
+    "version_id": "INDIAN-VRU-v2",
+    "parent_version": "INDIAN-VRU-v1",
+    "created_at": "2026-12-25T05:30:30.830507+00:00",
     "source_datasets": [
-      "IDD (izzako/IDD_Detection_CPPE5)"
+      "IDD (izzako/IDD_Detection_CPPE5 \u2014 free open-access shards)"
     ],
     "quarantined_datasets": [
       {
@@ -2035,14 +2034,14 @@
       "MOTOR (MP4 clips used for video replay & ByteTrack demo)",
       "MoRTH 2024 PDF (national accident statistics only)"
     ],
-    "split_manifest_sha256": "f67eb66b356a1d2ad0ea857a66a13147b9e9ee7c760020b0d2dc8c29cdfba8c2",
+    "split_manifest_sha256": "ff13185b8aff3f07c805b833edcaff315d9eb3d7758759c5064a3d5e8f8e1bed",
     "random_seed": 42,
-    "total_images": 1049,
-    "total_boxes": 12636,
+    "total_images": 1755,
+    "total_boxes": 20313,
     "split_counts": {
-      "train": 442,
-      "val": 293,
-      "test": 314
+      "train": 732,
+      "val": 506,
+      "test": 517
     },
     "leakage_check_passed": true,
     "classes": {
@@ -2059,13 +2058,13 @@
     "status": "TRAINING_READY"
   },
   "model_registry": {
-    "model_name": "suraksha_vru_yolov8n",
-    "source_weights": "models\\trained\\suraksha_vru_yolov8n.pt",
-    "source_sha256": "ddd5f3c6e4cf259e903105eb42ccb2e1d0c4d6b1b9ec281ea1f0e49cfb74c56c",
+    "model_name": "suraksha_vru_yolov8n_50ep_gpu",
+    "source_weights": "models\\trained\\suraksha_vru_yolov8n_50ep_gpu.pt",
+    "source_sha256": "ba040d25dc2ed1a50e145bb496133c583da9a7c083fb9e02e472644eee7660d5",
     "exported_format": "torchscript",
-    "exported_path": "models\\trained\\suraksha_vru_yolov8n.torchscript",
-    "exported_size_mb": 12.9,
-    "exported_at": "2026-12-25T04:03:23.070769+00:00",
+    "exported_path": "models\\trained\\suraksha_vru_yolov8n_50ep_gpu.torchscript",
+    "exported_size_mb": 12.94,
+    "exported_at": "2026-12-25T05:29:35.875765+00:00",
     "approval_status": "PENDING_HUMAN_REVIEW"
   }
 }

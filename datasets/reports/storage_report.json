@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-25T04:03:29.449705+00:00",
+  "generated_at": "2026-12-25T05:30:30.829334+00:00",
   "storage_root": "C:\\Users\\VarunHarvard 1\\Downloads\\Road safety protecting Billion-dollar project",
   "disk_total_gb": 449.25,
-  "disk_used_gb": 184.46,
-  "disk_free_gb": 264.79,
-  "project_managed_mb": 2541.87,
-  "project_managed_gb": 2.367,
+  "disk_used_gb": 194.87,
+  "disk_free_gb": 254.37,
+  "project_managed_mb": 3219.49,
+  "project_managed_gb": 2.998,
   "breakdown": {
     "raw_ITD": {
       "exists": true,
@@ -45,9 +45,9 @@
     },
     "extracted_IDD": {
       "exists": true,
-      "files": 2200,
-      "bytes": 480942196,
-      "mb": 480.94
+      "files": 3682,
+      "bytes": 807601893,
+      "mb": 807.6
     },
     "extracted_INDIAN_ROAD": {
       "exists": true,
@@ -57,27 +57,27 @@
     },
     "split_training": {
       "exists": true,
-      "files": 886,
-      "bytes": 194266005,
-      "mb": 194.27
+      "files": 1466,
+      "bytes": 321323013,
+      "mb": 321.32
     },
     "split_validation": {
       "exists": true,
-      "files": 587,
-      "bytes": 126158618,
-      "mb": 126.16
+      "files": 1013,
+      "bytes": 221686576,
+      "mb": 221.69
     },
     "split_testing": {
       "exists": true,
-      "files": 629,
-      "bytes": 140993740,
-      "mb": 140.99
+      "files": 1035,
+      "bytes": 231875130,
+      "mb": 231.88
     },
     "demo_outputs": {
       "exists": true,
       "files": 1,
-      "bytes": 7057983,
-      "mb": 7.06
+      "bytes": 6934656,
+      "mb": 6.93
     },
     "models_pretrained": {
       "exists": true,
@@ -87,15 +87,15 @@
     },
     "models_trained": {
       "exists": true,
-      "files": 2,
-      "bytes": 19357448,
-      "mb": 19.36
+      "files": 4,
+      "bytes": 38783120,
+      "mb": 38.78
     },
     "training_checkpoints": {
       "exists": true,
-      "files": 21,
-      "bytes": 15578944,
-      "mb": 15.58
+      "files": 45,
+      "bytes": 33770047,
+      "mb": 33.77
     }
   }
 }

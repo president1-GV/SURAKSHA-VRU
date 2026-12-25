@@ -67,7 +67,7 @@ def run_image_demo(model, img_path: Path, out_path: Path, conf: float = 0.25) ->
     h, w = frame.shape[:2]
 
     t0 = time.perf_counter()
-    res = model.predict(frame, imgsz=416, conf=conf, verbose=False)
+    res = model.predict(frame, imgsz=512, conf=conf, verbose=False)
     latency_ms = (time.perf_counter() - t0) * 1000.0
 
     annotated = frame.copy()
@@ -196,7 +196,7 @@ def run_video_demo(
         q = assess_frame_quality(frame)
 
         t0 = time.perf_counter()
-        results = model.track(frame, persist=True, tracker="bytetrack.yaml", imgsz=416, conf=conf, verbose=False)
+        results = model.track(frame, persist=True, tracker="bytetrack.yaml", imgsz=512, conf=conf, verbose=False)
         lat_ms = (time.perf_counter() - t0) * 1000.0
         latencies_ms.append(lat_ms)
 
@@ -385,7 +385,9 @@ def run_video_demo(
 def main() -> int:
     from ultralytics import YOLO  # type: ignore
 
-    weights = ROOT / "models" / "trained" / "suraksha_vru_yolov8n.pt"
+    weights = ROOT / "models" / "trained" / "suraksha_vru_yolov8n_50ep_gpu.pt"
+    if not weights.is_file():
+        weights = ROOT / "models" / "trained" / "suraksha_vru_yolov8n.pt"
     if not weights.is_file():
         weights = ROOT / "models" / "pretrained" / "yolov8n.pt"
     model = YOLO(str(weights))

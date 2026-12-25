@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "status": "COMPLETED",
+  "source_type": "LIVE_CAMERA",
+  "frames_processed": 30,
+  "frames_dropped": 0,
+  "measured_fps": 8.83,
+  "events_emitted": 0,
+  "calibration_status": "UNCALIBRATED_IMAGE_SPACE"
+}
