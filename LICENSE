@@ -1,0 +1,36 @@
+SURAKSHA-VRU — Copyright & Prototype Notice
+Copyright (c) 2026 SURAKSHA-VRU Project Authors. All rights reserved.
+
+This repository contains original source code, documentation, simulation
+configurations, and architecture materials developed as a research and Smart
+India Hackathon (SIH PS 2) prototype for vulnerable road user collision-risk
+prevention.
+
+No open-source license is granted by default for redistribution, commercial
+use, or production deployment of the original project code without written
+permission from the copyright holders. Read-only inspection for evaluation,
+academic review, and hackathon judging is permitted.
+
+Third-Party Components & Research Datasets
+------------------------------------------
+This repository references or integrates third-party open-source packages and
+research datasets that remain governed strictly by their respective original
+licenses and access terms, including (but not limited to):
+
+- Next.js, React, Tailwind CSS, Three.js, Leaflet, Lucide Icons
+- Supabase (@supabase/supabase-js, @supabase/ssr, @supabase/server)
+- Eclipse SUMO & TraCI (EPL-2.0)
+- OpenCV, NumPy, FastAPI, Pydantic
+- Ultralytics YOLOv8 (AGPL-3.0 or separate commercial license)
+- Research datasets (IDD, ITD v1.2, MOTOR, SIDDI, INDRA, EyeonTraffic,
+  TrafficCAM, IDS-JODHA, Pune Traffic Counts, Indian Road Dataset) — none of
+  which are redistributed here beyond documented metadata/small preview assets;
+  verify each dataset's official non-commercial/research license before use.
+- MoRTH "Road Accidents in India 2024" public government report (statistics
+  reference only).
+
+Disclaimer
+----------
+This software is an assistive research prototype. It is NOT certified for
+unattended public-road deployment, legal enforcement, or guaranteed crash
+prevention.
