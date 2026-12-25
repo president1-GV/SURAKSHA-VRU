@@ -383,77 +383,82 @@ export function DashboardShell({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Utility Header with Breadcrumbs + Quick Search */}
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-          <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        {/* Top Utility Header — Enterprise Navy-Slate ITS Command Bar */}
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+          <div className="flex h-16 items-center justify-between gap-3 bg-[#0f2437] px-4 text-white sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open navigation menu"
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 md:hidden"
+                className="rounded-lg border border-white/20 p-1.5 text-slate-100 hover:bg-white/10 md:hidden"
               >
                 <Menu className="h-4 w-4" />
               </button>
               <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-                <Link href={activeGroup.href} className="truncate font-medium text-slate-500 hover:text-slate-900">
+                <Link href={activeGroup.href} className="truncate font-medium text-slate-300 hover:text-white">
                   {activeGroup.label}
                 </Link>
                 {activeGroup.routes.length > 1 && (
                   <>
-                    <span className="text-slate-300">/</span>
-                    <span className="truncate font-semibold text-slate-900">{activeRoute.label}</span>
+                    <span className="text-slate-500">/</span>
+                    <span className="truncate font-semibold text-white">{activeRoute.label}</span>
                   </>
                 )}
               </nav>
             </div>
 
-            <div className="relative hidden w-64 sm:block lg:w-72">
-              <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs focus-within:border-teal-500 focus-within:bg-white">
-                <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                <input
-                  type="search"
-                  value={quickQuery}
-                  onChange={(e) => setQuickQuery(e.target.value)}
-                  onFocus={() => setSearchFocused(true)}
-                  onBlur={() => window.setTimeout(() => setSearchFocused(false), 150)}
-                  placeholder="Jump to any module (24 screens)…"
-                  aria-label="Quick navigate dashboard screens"
-                  className="w-full bg-transparent text-xs text-slate-800 placeholder:text-slate-400 outline-none"
-                />
-              </div>
-              {searchFocused && (
-                <div className="absolute right-0 mt-1.5 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-                  <div className="border-b border-slate-100 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                    {quickQuery ? 'Matching screens' : 'Quick jump'}
-                  </div>
-                  <div className="max-h-64 overflow-y-auto divide-y divide-slate-50">
-                    {searchResults.length === 0 ? (
-                      <div className="px-3 py-3 text-xs text-slate-500">No matching dashboard screen.</div>
-                    ) : (
-                      searchResults.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onMouseDown={(e) => {
-                            e.preventDefault()
-                            setQuickQuery('')
-                            setSearchFocused(false)
-                            router.push(item.href)
-                          }}
-                          className="block px-3 py-2 hover:bg-slate-50"
-                        >
-                          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-900">
-                            <span>{item.label}</span>
-                            <span className="font-mono text-[9px] text-teal-700">{item.groupLabel}</span>
-                          </div>
-                          <div className="truncate text-[11px] text-slate-500">{item.description}</div>
-                        </Link>
-                      ))
-                    )}
-                  </div>
+            <div className="flex items-center gap-3">
+              <span className="hidden rounded border border-white/15 bg-white/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-teal-200 lg:inline-flex">
+                {userRole}
+              </span>
+              <div className="relative hidden w-60 sm:block lg:w-72">
+                <div className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs focus-within:border-teal-300 focus-within:bg-white/15">
+                  <Search className="h-3.5 w-3.5 shrink-0 text-slate-300" />
+                  <input
+                    type="search"
+                    value={quickQuery}
+                    onChange={(e) => setQuickQuery(e.target.value)}
+                    onFocus={() => setSearchFocused(true)}
+                    onBlur={() => window.setTimeout(() => setSearchFocused(false), 150)}
+                    placeholder="Jump to any module (24 screens)…"
+                    aria-label="Quick navigate dashboard screens"
+                    className="w-full bg-transparent text-xs text-white placeholder:text-slate-300 outline-none"
+                  />
                 </div>
-              )}
+                {searchFocused && (
+                  <div className="absolute right-0 mt-1.5 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-lg">
+                    <div className="border-b border-slate-100 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                      {quickQuery ? 'Matching screens' : 'Quick jump'}
+                    </div>
+                    <div className="max-h-64 overflow-y-auto divide-y divide-slate-50">
+                      {searchResults.length === 0 ? (
+                        <div className="px-3 py-3 text-xs text-slate-500">No matching dashboard screen.</div>
+                      ) : (
+                        searchResults.map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onMouseDown={(e) => {
+                              e.preventDefault()
+                              setQuickQuery('')
+                              setSearchFocused(false)
+                              router.push(item.href)
+                            }}
+                            className="block px-3 py-2 hover:bg-slate-50"
+                          >
+                            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-900">
+                              <span>{item.label}</span>
+                              <span className="font-mono text-[9px] text-teal-700">{item.groupLabel}</span>
+                            </div>
+                            <div className="truncate text-[11px] text-slate-500">{item.description}</div>
+                          </Link>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 

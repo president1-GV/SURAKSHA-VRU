@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/client'
 import type { AlertRow, CameraRow, RiskEventRow } from '@/lib/types'
+import { IntersectionMovementDiagram } from '@/components/intersection-movement-diagram'
 
 type ModeFilter = 'ALL' | 'REAL' | 'SIMULATED_DEMO'
 
@@ -83,6 +84,22 @@ export default function AnalyticsPage() {
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <IntersectionMovementDiagram
+              modeLabel={modeFilter === 'ALL' ? 'All modes' : modeFilter}
+              counts={{
+                high: riskCounts.HIGH,
+                medium: riskCounts.MEDIUM,
+                low: riskCounts.LOW,
+                unknown: riskCounts.UNKNOWN,
+                realCount,
+                simCount,
+                cameraCount: cameras.length,
+                calibratedCount: cameras.filter((c) => c.calibration_status === 'CALIBRATED').length,
+              }}
+            />
+          </div>
+
           <div className="rounded-xl border border-slate-200 bg-white p-6">
             <h2 className="text-sm font-semibold text-slate-900">
               Risk-State Distribution ({filteredEvents.length} events · {modeFilter === 'ALL' ? 'All modes' : modeFilter})
