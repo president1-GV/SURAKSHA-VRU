@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T23:12:51.291187+00:00",
+  "generated_at": "2026-12-25T04:04:15.038398+00:00",
   "assets": {
     "real_annotations_preview": "/pipeline/real_annotations_preview.jpg",
     "class_distribution": "/pipeline/class_distribution.png",
@@ -1202,5 +1202,157 @@
         "status": "OK"
       }
     ]
+  },
+  "storage_report": {
+    "generated_at": "2026-12-25T04:03:29.449705+00:00",
+    "storage_root": "C:\\Users\\VarunHarvard 1\\Downloads\\Road safety protecting Billion-dollar project",
+    "disk_total_gb": 449.25,
+    "disk_used_gb": 184.46,
+    "disk_free_gb": 264.79,
+    "project_managed_mb": 2541.87,
+    "project_managed_gb": 2.367,
+    "breakdown": {
+      "raw_ITD": {
+        "exists": true,
+        "files": 51,
+        "bytes": 35778744,
+        "mb": 35.78
+      },
+      "raw_IDD": {
+        "exists": true,
+        "files": 3,
+        "bytes": 949527033,
+        "mb": 949.53
+      },
+      "raw_INDIAN_ROAD": {
+        "exists": true,
+        "files": 2,
+        "bytes": 298511236,
+        "mb": 298.51
+      },
+      "raw_MOTOR": {
+        "exists": true,
+        "files": 7,
+        "bytes": 12108889,
+        "mb": 12.11
+      },
+      "raw_MORTH": {
+        "exists": true,
+        "files": 1,
+        "bytes": 37592211,
+        "mb": 37.59
+      },
+      "raw_EOT": {
+        "exists": true,
+        "files": 49,
+        "bytes": 48571156,
+        "mb": 48.57
+      },
+      "extracted_IDD": {
+        "exists": true,
+        "files": 2200,
+        "bytes": 480942196,
+        "mb": 480.94
+      },
+      "extracted_INDIAN_ROAD": {
+        "exists": true,
+        "files": 1800,
+        "bytes": 168873366,
+        "mb": 168.87
+      },
+      "split_training": {
+        "exists": true,
+        "files": 886,
+        "bytes": 194266005,
+        "mb": 194.27
+      },
+      "split_validation": {
+        "exists": true,
+        "files": 587,
+        "bytes": 126158618,
+        "mb": 126.16
+      },
+      "split_testing": {
+        "exists": true,
+        "files": 629,
+        "bytes": 140993740,
+        "mb": 140.99
+      },
+      "demo_outputs": {
+        "exists": true,
+        "files": 1,
+        "bytes": 7057983,
+        "mb": 7.06
+      },
+      "models_pretrained": {
+        "exists": true,
+        "files": 1,
+        "bytes": 6549796,
+        "mb": 6.55
+      },
+      "models_trained": {
+        "exists": true,
+        "files": 2,
+        "bytes": 19357448,
+        "mb": 19.36
+      },
+      "training_checkpoints": {
+        "exists": true,
+        "files": 21,
+        "bytes": 15578944,
+        "mb": 15.58
+      }
+    }
+  },
+  "dataset_version": {
+    "version_id": "INDIAN-VRU-v1",
+    "parent_version": null,
+    "created_at": "2026-12-25T04:03:29.454235+00:00",
+    "source_datasets": [
+      "IDD (izzako/IDD_Detection_CPPE5)"
+    ],
+    "quarantined_datasets": [
+      {
+        "dataset": "INDIAN_ROAD (addu1209/indian-road-dataset)",
+        "reason": "Visual QA rejected noisy auto-labels (confidence ~0.65) placed on foliage/sky."
+      }
+    ],
+    "reference_only_datasets": [
+      "ITD v1.2 (sample repo only; full set requires author request)",
+      "MOTOR (MP4 clips used for video replay & ByteTrack demo)",
+      "MoRTH 2024 PDF (national accident statistics only)"
+    ],
+    "split_manifest_sha256": "f67eb66b356a1d2ad0ea857a66a13147b9e9ee7c760020b0d2dc8c29cdfba8c2",
+    "random_seed": 42,
+    "total_images": 1049,
+    "total_boxes": 12636,
+    "split_counts": {
+      "train": 442,
+      "val": 293,
+      "test": 314
+    },
+    "leakage_check_passed": true,
+    "classes": {
+      "0": "pedestrian",
+      "1": "motorcycle",
+      "2": "bicycle",
+      "3": "auto_rickshaw",
+      "4": "car",
+      "5": "bus",
+      "6": "truck",
+      "7": "two_wheeler_rider"
+    },
+    "license_restrictions": "Research / non-commercial verification required before commercial redistribution (IIIT-H IDD terms).",
+    "status": "TRAINING_READY"
+  },
+  "model_registry": {
+    "model_name": "suraksha_vru_yolov8n",
+    "source_weights": "models\\trained\\suraksha_vru_yolov8n.pt",
+    "source_sha256": "ddd5f3c6e4cf259e903105eb42ccb2e1d0c4d6b1b9ec281ea1f0e49cfb74c56c",
+    "exported_format": "torchscript",
+    "exported_path": "models\\trained\\suraksha_vru_yolov8n.torchscript",
+    "exported_size_mb": 12.9,
+    "exported_at": "2026-12-25T04:03:23.070769+00:00",
+    "approval_status": "PENDING_HUMAN_REVIEW"
   }
 }

@@ -107,6 +107,27 @@ interface PipelineSummary {
     risk_state_frame_counts?: Record<string, number>
   }
   checksum_verification?: { passed?: number; failed?: number; ok?: boolean; verified_at?: string }
+  storage_report?: {
+    disk_total_gb?: number
+    disk_free_gb?: number
+    project_managed_gb?: number
+    project_managed_mb?: number
+    breakdown?: Record<string, { files: number; mb: number }>
+  }
+  dataset_version?: {
+    version_id?: string
+    split_manifest_sha256?: string | null
+    status?: string
+    license_restrictions?: string
+  }
+  model_registry?: {
+    model_name?: string
+    exported_format?: string
+    exported_path?: string
+    exported_size_mb?: number
+    source_sha256?: string
+    approval_status?: string
+  }
 }
 
 type MainTab = 'data' | 'detections' | 'video' | 'training' | 'quality' | 'sources'
@@ -509,6 +530,29 @@ export default function DatasetIntelligenceCentrePage() {
                 )}
               </div>
             ))}
+          </div>
+
+          {/* Dataset Version, Model Registry & Exact Storage Breakdown */}
+          <div className="grid gap-4 md:grid-cols-3 text-xs">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-1.5">
+              <div className="font-semibold text-slate-900">Dataset Version</div>
+              <div className="font-mono text-sm font-bold text-teal-800">{summary?.dataset_version?.version_id ?? '—'}</div>
+              <div className="text-slate-600">Status: <strong>{summary?.dataset_version?.status ?? '—'}</strong></div>
+              {summary?.dataset_version?.split_manifest_sha256 && (
+                <div className="break-all font-mono text-[10px] text-slate-500">Manifest SHA-256: {summary.dataset_version.split_manifest_sha256.slice(0, 24)}…</div>
+              )}
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-1.5">
+              <div className="font-semibold text-slate-900">Exported Model Registry</div>
+              <div className="font-mono text-sm font-bold text-slate-900">{summary?.model_registry?.model_name ?? '—'}</div>
+              <div className="text-slate-600">Format: <strong>{summary?.model_registry?.exported_format?.toUpperCase() ?? '—'}</strong> · {summary?.model_registry?.exported_size_mb ?? '—'} MB</div>
+              <div className="text-amber-800 font-mono text-[10px]">{summary?.model_registry?.approval_status ?? '—'}</div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-1.5">
+              <div className="font-semibold text-slate-900">Exact Local Disk Usage</div>
+              <div className="font-mono text-sm font-bold text-slate-900">{summary?.storage_report?.project_managed_gb ?? '—'} GB managed</div>
+              <div className="text-slate-600">Disk free: <strong>{summary?.storage_report?.disk_free_gb ?? '—'} GB</strong> / {summary?.storage_report?.disk_total_gb ?? '—'} GB</div>
+            </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-950 p-4 font-mono text-[11px] text-emerald-300 overflow-x-auto">

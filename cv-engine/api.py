@@ -258,12 +258,10 @@ async def infer_image(request: Request, conf: float = 0.25):
         with Image.open(io.BytesIO(body)) as im:
             w, h = im.size
             rgb = im.convert("RGB")
-            with tempfile.NamedTemporaryFile(suffix=".jpg", delete=True) as tf:
-                rgb.save(tf.name, format="JPEG", quality=92)
-                model = YOLO(str(weights))
-                t0 = time.perf_counter()
-                res = model.predict(tf.name, imgsz=320, conf=conf, verbose=False)
-                latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            model = YOLO(str(weights))
+            t0 = time.perf_counter()
+            res = model.predict(rgb, imgsz=320, conf=conf, verbose=False)
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         dets = []
         if res and res[0].boxes is not None:
             b = res[0].boxes

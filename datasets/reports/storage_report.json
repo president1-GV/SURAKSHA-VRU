@@ -1,0 +1,101 @@
+{
+  "generated_at": "2026-12-25T04:03:29.449705+00:00",
+  "storage_root": "C:\\Users\\VarunHarvard 1\\Downloads\\Road safety protecting Billion-dollar project",
+  "disk_total_gb": 449.25,
+  "disk_used_gb": 184.46,
+  "disk_free_gb": 264.79,
+  "project_managed_mb": 2541.87,
+  "project_managed_gb": 2.367,
+  "breakdown": {
+    "raw_ITD": {
+      "exists": true,
+      "files": 51,
+      "bytes": 35778744,
+      "mb": 35.78
+    },
+    "raw_IDD": {
+      "exists": true,
+      "files": 3,
+      "bytes": 949527033,
+      "mb": 949.53
+    },
+    "raw_INDIAN_ROAD": {
+      "exists": true,
+      "files": 2,
+      "bytes": 298511236,
+      "mb": 298.51
+    },
+    "raw_MOTOR": {
+      "exists": true,
+      "files": 7,
+      "bytes": 12108889,
+      "mb": 12.11
+    },
+    "raw_MORTH": {
+      "exists": true,
+      "files": 1,
+      "bytes": 37592211,
+      "mb": 37.59
+    },
+    "raw_EOT": {
+      "exists": true,
+      "files": 49,
+      "bytes": 48571156,
+      "mb": 48.57
+    },
+    "extracted_IDD": {
+      "exists": true,
+      "files": 2200,
+      "bytes": 480942196,
+      "mb": 480.94
+    },
+    "extracted_INDIAN_ROAD": {
+      "exists": true,
+      "files": 1800,
+      "bytes": 168873366,
+      "mb": 168.87
+    },
+    "split_training": {
+      "exists": true,
+      "files": 886,
+      "bytes": 194266005,
+      "mb": 194.27
+    },
+    "split_validation": {
+      "exists": true,
+      "files": 587,
+      "bytes": 126158618,
+      "mb": 126.16
+    },
+    "split_testing": {
+      "exists": true,
+      "files": 629,
+      "bytes": 140993740,
+      "mb": 140.99
+    },
+    "demo_outputs": {
+      "exists": true,
+      "files": 1,
+      "bytes": 7057983,
+      "mb": 7.06
+    },
+    "models_pretrained": {
+      "exists": true,
+      "files": 1,
+      "bytes": 6549796,
+      "mb": 6.55
+    },
+    "models_trained": {
+      "exists": true,
+      "files": 2,
+      "bytes": 19357448,
+      "mb": 19.36
+    },
+    "training_checkpoints": {
+      "exists": true,
+      "files": 21,
+      "bytes": 15578944,
+      "mb": 15.58
+    }
+  }
+}

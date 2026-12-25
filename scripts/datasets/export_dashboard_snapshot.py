@@ -59,6 +59,9 @@ def main() -> int:
         "model_comparison": load_json_safe(EVAL / "model_comparison.json"),
         "video_inference": load_json_safe(REPORTS / "video_inference_events.json"),
         "checksum_verification": load_json_safe(REPORTS / "checksum_verification.json"),
+        "storage_report": load_json_safe(REPORTS / "storage_report.json"),
+        "dataset_version": load_json_safe(MANIFESTS / "dataset_version_v1.json"),
+        "model_registry": load_json_safe(EVAL / "model_registry.json"),
     }
 
     out = APP_PUBLIC / "pipeline_summary.json"

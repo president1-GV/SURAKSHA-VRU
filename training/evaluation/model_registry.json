@@ -1,0 +1,10 @@
+{
+  "model_name": "suraksha_vru_yolov8n",
+  "source_weights": "models\\trained\\suraksha_vru_yolov8n.pt",
+  "source_sha256": "ddd5f3c6e4cf259e903105eb42ccb2e1d0c4d6b1b9ec281ea1f0e49cfb74c56c",
+  "exported_format": "torchscript",
+  "exported_path": "models\\trained\\suraksha_vru_yolov8n.torchscript",
+  "exported_size_mb": 12.9,
+  "exported_at": "2026-12-25T04:03:23.070769+00:00",
+  "approval_status": "PENDING_HUMAN_REVIEW"
+}
