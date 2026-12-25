@@ -1,5 +1,5 @@
 {
-  "evaluated_at": "2026-12-25T05:19:51.399087+00:00",
+  "evaluated_at": "2026-12-25T05:35:16.957882+00:00",
   "test_split": "datasets/testing/ (strictly held-out sequence groups)",
   "baseline": {
     "label": "Pretrained YOLOv8n (COCO baseline)",
@@ -18,8 +18,8 @@
       "tp": 1276,
       "fp": 805,
       "fn": 5362,
-      "avg_latency_ms": 55.28,
-      "fps": 18.09
+      "avg_latency_ms": 36.04,
+      "fps": 27.75
     },
     "per_class": {
       "pedestrian": {
@@ -113,8 +113,8 @@
       "tp": 2299,
       "fp": 833,
       "fn": 4339,
-      "avg_latency_ms": 31.4,
-      "fps": 31.84
+      "avg_latency_ms": 33.12,
+      "fps": 30.19
     },
     "per_class": {
       "pedestrian": {

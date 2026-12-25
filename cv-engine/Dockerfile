@@ -18,8 +18,6 @@ COPY cv_engine ./cv_engine
 COPY simulation ./simulation
 COPY evaluation ./evaluation
 COPY datasets ./datasets
-COPY simulation ./simulation
-COPY evaluation ./evaluation
 
 RUN chown -R appuser:appgroup /app
 USER appuser
