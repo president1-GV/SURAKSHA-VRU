@@ -287,6 +287,7 @@ export function DigitalTwin3D({
     actorsGroup: THREE.Group
     overlayGroup: THREE.Group
     signalCones: THREE.Mesh[]
+    beaconMats: THREE.MeshBasicMaterial[]
     stopBarEW: THREE.Mesh
     stopBarNS: THREE.Mesh
     conflictZoneMesh: THREE.Mesh
@@ -462,6 +463,67 @@ export function DigitalTwin3D({
       signalCones.push(cone)
     }
 
+    // V2X Roadside Edge Unit, Multi-Modal Camera & Solar Flashing Pedestrian Signs (concept visual layer — SIMULATED)
+    const beaconMats: THREE.MeshBasicMaterial[] = []
+    const edgePole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 7.2, 10), poleMat)
+    edgePole.position.set(-7.6, 3.6, 7.8)
+    edgePole.castShadow = true
+    scene.add(edgePole)
+    const edgeCabinet = new THREE.Mesh(
+      new THREE.BoxGeometry(0.75, 1.15, 0.45),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.4 })
+    )
+    edgeCabinet.position.set(-7.6, 1.8, 7.45)
+    scene.add(edgeCabinet)
+    const edgeLed = new THREE.Mesh(
+      new THREE.SphereGeometry(0.08, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0x06b6d4 })
+    )
+    edgeLed.position.set(-7.6, 2.2, 7.2)
+    scene.add(edgeLed)
+    // Camera mast arm & multi-modal dome
+    const camArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.6), poleMat)
+    camArm.position.set(-7.6, 5.9, 6.5)
+    scene.add(camArm)
+    const camDome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 12, 10),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.3, roughness: 0.2 })
+    )
+    camDome.position.set(-7.6, 5.65, 5.3)
+    scene.add(camDome)
+    // V2X antenna mast
+    const v2xAntenna = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.04, 0.06, 1.1, 8),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a })
+    )
+    v2xAntenna.position.set(-7.6, 7.7, 7.8)
+    scene.add(v2xAntenna)
+    // Solar-powered flashing pedestrian crossing signs (left & right approach)
+    for (const [sx, sz] of [[-8.6, 5.2], [5.8, -6.2]] as Array<[number, number]>) {
+      const sPole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 3.4, 8), poleMat)
+      sPole.position.set(sx, 1.7, sz)
+      scene.add(sPole)
+      const panel = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 0.06, 0.55),
+        new THREE.MeshStandardMaterial({ color: 0x1e3a8a, metalness: 0.7, roughness: 0.25 })
+      )
+      panel.position.set(sx, 3.5, sz)
+      panel.rotation.x = 0.45
+      scene.add(panel)
+      const sign = new THREE.Mesh(
+        new THREE.BoxGeometry(0.75, 0.75, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
+      )
+      sign.position.set(sx, 2.55, sz)
+      sign.rotation.z = Math.PI / 4
+      scene.add(sign)
+      const bMat = new THREE.MeshBasicMaterial({ color: 0x475569 })
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), bMat)
+      beacon.position.set(sx, 1.95, sz)
+      scene.add(beacon)
+      beaconMats.push(bMat)
+    }
+
     // Urban buildings & trees around intersection (Image 1 & 2)
     const buildingsGroup = new THREE.Group()
     const bConfigs: Array<[number, number, number, number, number, number]> = [
@@ -525,6 +587,7 @@ export function DigitalTwin3D({
       actorsGroup,
       overlayGroup,
       signalCones,
+      beaconMats,
       stopBarEW,
       stopBarNS,
       conflictZoneMesh,
@@ -666,6 +729,17 @@ export function DigitalTwin3D({
     czMat.opacity = conflictDetected ? 0.28 : 0.12
     s.occlusionMesh.visible = occlusionEnabled
 
+    // Solar-powered flashing pedestrian crossing beacons (concept V2X hardware layer — SIMULATED)
+    s.beaconMats.forEach((bMat) => {
+      if (conflictDetected) {
+        bMat.color.setHex(0xfef08a)
+      } else if (riskState === 'CAUTION') {
+        bMat.color.setHex(0xf59e0b)
+      } else {
+        bMat.color.setHex(0x475569)
+      }
+    })
+
     // Rebuild dynamic actor meshes & trajectory lines cleanly
     const disposeGroup = (grp: THREE.Group) => {
       while (grp.children.length > 0) {
@@ -749,19 +823,28 @@ export function DigitalTwin3D({
     <div className="relative h-[430px] w-full overflow-hidden bg-slate-900">
       <div ref={containerRef} className="h-full w-full" />
 
-      {/* Driver / Ego HUD Overlay (matching Image 3: Applied Intuition!) */}
-      {cameraPreset === 'driver_hud' && (
+      {/* Driver / Ego HUD Overlay + Simulated V2X Advisory ("PEDESTRIAN AHEAD") */}
+      {(cameraPreset === 'driver_hud' || (cameraPreset === 'street_crossing' && conflictDetected)) && (
         <div className="pointer-events-none absolute inset-0 p-4">
-          <div className="inline-block rounded-lg border border-red-500/80 bg-red-950/75 px-4 py-2 backdrop-blur">
-            <div className="text-[11px] font-medium text-red-200">Time to Collision</div>
-            <div className="font-mono text-2xl font-extrabold text-red-400">
-              {ttcSeconds !== null ? `${ttcSeconds.toFixed(1)}s` : 'SAFE'}
+          {cameraPreset === 'driver_hud' && (
+            <div className="inline-block rounded-lg border border-red-500/80 bg-red-950/75 px-4 py-2 backdrop-blur">
+              <div className="text-[11px] font-medium text-red-200">Time to Collision</div>
+              <div className="font-mono text-2xl font-extrabold text-red-400">
+                {ttcSeconds !== null ? `${ttcSeconds.toFixed(1)}s` : 'SAFE'}
+              </div>
             </div>
-          </div>
+          )}
           {conflictDetected && (
-            <div className="mt-3 ml-1 w-fit rounded border border-amber-400/80 bg-amber-950/70 px-3 py-1.5 text-xs text-amber-200 backdrop-blur">
-              <div className="font-bold">VRU · Pedestrian crossing</div>
-              <div className="font-mono text-[10px]">{petSeconds !== null ? `PET ${petSeconds.toFixed(2)}s · ` : ''}Predicted impact zone highlighted</div>
+            <div className="mt-3 ml-1 w-fit rounded-lg border border-amber-400 bg-amber-950/85 px-3.5 py-2 text-xs text-amber-100 shadow-lg backdrop-blur">
+              <div className="flex items-center gap-2 font-extrabold tracking-wide text-amber-300">
+                <span>⚠ PEDESTRIAN AHEAD</span>
+                <span className="rounded bg-amber-500/25 px-1.5 py-0.5 font-mono text-[9px] text-amber-200">
+                  SIMULATED V2X
+                </span>
+              </div>
+              <div className="mt-0.5 font-mono text-[10px] text-amber-200">
+                {petSeconds !== null ? `PET ${petSeconds.toFixed(2)}s · ` : ''}Solar beacon active (simulation) · Predicted conflict zone highlighted
+              </div>
             </div>
           )}
         </div>
