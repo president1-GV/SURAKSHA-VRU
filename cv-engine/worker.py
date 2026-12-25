@@ -34,6 +34,7 @@ from cv_engine import (
     TrackObservation,
     check_runtime_capabilities,
 )
+from cv_engine.privacy import anonymize_frame
 from cv_engine.supabase_bridge import SupabaseIngestClient
 from cv_engine.video_quality import assess_frame_quality
 
@@ -155,6 +156,9 @@ def run_worker(
     max_frames: int = 300,
     push_supabase: bool = False,
     sample_every_n: int = 1,
+    calibration_json: Optional[str] = None,
+    anonymize_output: Optional[str] = None,
+    blur_method: str = "gaussian",
 ) -> Dict[str, Any]:
     """Run real frame-by-frame YOLO + ByteTrack -> RiskEngine -> Supabase ingestion."""
     check = validate_stream_source(source, allow_local=allow_local)
@@ -182,7 +186,14 @@ def run_worker(
         camera_id=camera_id,
         source_id=source_id,
     )
-    calibrator = RoadPlaneCalibrator()  # Defaults to UNCALIBRATED_IMAGE_SPACE until homography is supplied
+    # Optionally load site-specific ground-plane homography calibration JSON
+    calibrator = RoadPlaneCalibrator()
+    if calibration_json and Path(calibration_json).is_file():
+        cal_cfg = json.loads(Path(calibration_json).read_text(encoding="utf-8"))
+        img_pts = cal_cfg.get("image_points_px") or []
+        wld_pts = cal_cfg.get("world_points_m") or []
+        if len(img_pts) >= 4 and len(img_pts) == len(wld_pts):
+            calibrator = RoadPlaneCalibrator.from_correspondences(img_pts, wld_pts)
     engine = RiskEngine(cfg)
     bridge = SupabaseIngestClient()
     tracks: Dict[str, ObjectTrack] = {}
@@ -195,6 +206,9 @@ def run_worker(
     dropped = 0
     events_emitted = 0
     frame_idx = 0
+    writer = None
+    faces_blurred_total = 0
+    plates_blurred_total = 0
     t_start = time.monotonic()
 
     try:
@@ -213,6 +227,7 @@ def run_worker(
             processed += 1
 
             active_ids = []
+            privacy_detections = []
             if results and results[0].boxes is not None and results[0].boxes.id is not None:
                 boxes = results[0].boxes
                 for xyxy, cls_idx, conf, tid in zip(
@@ -225,6 +240,7 @@ def run_worker(
                     cls_cfg = cfg.resolve_canonical_class(raw_label)
                     if cls_cfg is None:
                         continue
+                    privacy_detections.append((cls_cfg.canonical_name, xyxy))
                     track_id = f"{camera_id or 'cam'}_{int(tid)}"
                     cx = (xyxy[0] + xyxy[2]) / 2.0
                     bottom_y = xyxy[3]
@@ -248,6 +264,22 @@ def run_worker(
                         )
                     )
                     active_ids.append(track_id)
+
+            if anonymize_output:
+                if writer is None:
+                    h, w = frame.shape[:2]
+                    out_fps = float(cap.get(cv2.CAP_PROP_FPS) or 15.0)
+                    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+                    writer = cv2.VideoWriter(str(anonymize_output), fourcc, max(1.0, out_fps), (w, h))
+                anon_frame, anon_res = anonymize_frame(
+                    frame,
+                    method=blur_method,  # type: ignore[arg-type]
+                    detections=privacy_detections,
+                )
+                faces_blurred_total += anon_res.faces_blurred
+                plates_blurred_total += anon_res.plates_blurred
+                if anon_frame is not None:
+                    writer.write(anon_frame)
 
             # Skip automated risk alerts when video quality is UNUSABLE
             if q.quality_level == "UNUSABLE":
@@ -277,6 +309,8 @@ def run_worker(
                     if push_supabase and bridge.is_configured:
                         bridge.send_risk_event(payload)
     finally:
+        if writer is not None:
+            writer.release()
         cap.release()
 
     elapsed_s = max(1e-6, time.monotonic() - t_start)
@@ -289,6 +323,9 @@ def run_worker(
         "measured_fps": round(processed / elapsed_s, 2),
         "events_emitted": events_emitted,
         "calibration_status": calibrator.status,
+        "anonymized_output": str(anonymize_output) if anonymize_output else None,
+        "faces_blurred_total": faces_blurred_total,
+        "plates_blurred_total": plates_blurred_total,
     }
 
 
@@ -301,6 +338,9 @@ if __name__ == "__main__":
     parser.add_argument("--allow-local", action="store_true", help="Explicitly allow webcam index or private LAN CCTV")
     parser.add_argument("--max-frames", type=int, default=60)
     parser.add_argument("--sample-every-n", type=int, default=1)
+    parser.add_argument("--calibration-json", default=None, help="Optional site-specific 4-point homography calibration JSON")
+    parser.add_argument("--anonymize-output", default=None, help="Optional MP4 path to write locally face/plate-blurred frames")
+    parser.add_argument("--blur-method", choices=("gaussian", "pixelate"), default="gaussian")
     parser.add_argument("--push-supabase", action="store_true")
     args = parser.parse_args()
 
@@ -313,6 +353,9 @@ if __name__ == "__main__":
         max_frames=args.max_frames,
         push_supabase=args.push_supabase,
         sample_every_n=args.sample_every_n,
+        calibration_json=args.calibration_json,
+        anonymize_output=args.anonymize_output,
+        blur_method=args.blur_method,
     )
     print(json.dumps(out, indent=2))
     sys.exit(0 if out.get("ok") else 2)

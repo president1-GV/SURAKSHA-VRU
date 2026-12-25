@@ -1,19 +1,19 @@
 {
-  "run_id": "accept_20261225T060716Z",
-  "generated_at": "2026-12-25T06:07:27.517833+00:00",
-  "duration_s": 10.707,
-  "git_commit": "776d28b",
+  "run_id": "accept_20261225T082604Z",
+  "generated_at": "2026-12-25T08:26:24.475596+00:00",
+  "duration_s": 19.751,
+  "git_commit": "840d266",
   "hardware": {
     "python": "3.14.3",
     "platform": "Windows-11-10.0.26300-SP0",
     "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
   },
   "test_summary": {
-    "total_tests": 53,
-    "passed": 53,
+    "total_tests": 59,
+    "passed": 59,
     "failed": 0,
     "skipped": 0,
-    "duration_s": 9.373
+    "duration_s": 17.266
   },
   "sumo_run": {
     "executed": true,
@@ -24,7 +24,7 @@
     "frames_captured": 50,
     "unique_tracks": 13,
     "conflict_events_detected": 9,
-    "wall_time_s": 0.805
+    "wall_time_s": 1.178
   },
   "reproducibility": {
     "scenario_id": "S04",
@@ -455,7 +455,7 @@
       "id": "Test M",
       "name": "Evidence bundle export",
       "status": "PASSED",
-      "detail": "Generated JSON, CSV, HTML, config snapshot & SHA-256 under evidence/runs/accept_20261225T060716Z/"
+      "detail": "Generated JSON, CSV, HTML, config snapshot & SHA-256 under evidence/runs/accept_20261225T082604Z/"
     }
   ],
   "acceptance_questions": [
@@ -546,11 +546,11 @@
       "id": "Q7",
       "question": "Can it produce evidence from an actual execution?",
       "status": "VERIFIED",
-      "evidence_summary": "Generated JSON, CSV, HTML, config snapshot, and SHA-256 checksums for run accept_20261225T060716Z; linked from /dashboard/acceptance.",
+      "evidence_summary": "Generated JSON, CSV, HTML, config snapshot, and SHA-256 checksums for run accept_20261225T082604Z; linked from /dashboard/acceptance.",
       "metrics": {
-        "run_id": "accept_20261225T060716Z",
-        "tests_passed": 53,
-        "tests_total": 53
+        "run_id": "accept_20261225T082604Z",
+        "tests_passed": 59,
+        "tests_total": 59
       },
       "limitations": "Local artifact store mirrored to public/pipeline for demo UI; production private footage belongs in Supabase private Storage."
     }
@@ -1084,7 +1084,7 @@
     }
   ],
   "artifacts": {
-    "evidence_dir": "evidence/runs/accept_20261225T060716Z",
+    "evidence_dir": "evidence/runs/accept_20261225T082604Z",
     "json_url": "/pipeline/acceptance_report.json",
     "csv_url": "/pipeline/acceptance_metrics.csv",
     "html_url": "/pipeline/acceptance_report.html",
