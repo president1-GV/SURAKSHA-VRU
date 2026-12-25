@@ -19,3 +19,14 @@
 | BUG-007I | `suraksha-app/src/app/error.tsx`, `dashboard/error.tsx`, `not-found.tsx` | Missing error boundaries & custom 404 | Added root error boundary, dashboard error boundary, and 404 page | Lint, TSC, build | FIXED |
 | BUG-008 | `cv-engine/cv_engine/` (`ttc_pet.py`, `trajectory.py`, `risk_engine.py`, `conflict_zone.py`, `supabase_bridge.py`) | Non-finite floats not rejected; negative track age accepted; mixed-unit confidence averaging; unbounded cooldown & completed-events memory; missing URL scheme check & read cap in bridge | Added `math.isfinite` checks, negative-age rejection, consistent-unit window filter, cooldown pruning, `max_completed_events` cap + `prune_stale_entries()`, HTTPS/loopback URL enforcement + bounded read | **25/25 Python unit tests passing (`0.332s`)** | FIXED |
 | BUG-009 | Root & `docs/*.md` | Stale claims that Edge Functions weren't deployed, no Vercel URL existed, and `SUPABASE_SECRET_KEY` was blank | Created updated root audit/test/deployment deliverables reflecting verified live state | Live probes verified | FIXED |
+
+
+## Independent Master Audit Fixes (2026-12-25)
+
+| Defect ID | Severity | Root Cause | Affected Files | Fix Implemented | Verification |
+|---|---|---|---|---|---|
+| **AUDIT-D01** | P1 | `cv-engine/Dockerfile` only copied `cv_engine/`, omitting `simulation/`, `evaluation/`, `datasets/`, `worker.py`, and `train_yolo.py` imported by `api.py` — container would fail on startup with `ModuleNotFoundError`. | `cv-engine/Dockerfile` | Added `COPY` instructions for all required runtime modules and scripts. | Inspected Dockerfile against `api.py` imports; all runtime deps included. |
+| **AUDIT-D02** | P2 | Stale section comment in `cv-engine/api.py` labeled simulation routes `S01-S15` after expansion to `S01-S25`. | `cv-engine/api.py` | Updated comment to `S01-S25`. | Code inspection + `53/53` Python tests PASS. |
+| **AUDIT-D03** | P2 | `/technology` table overflowed `390px` mobile viewport and showed literal backticks around `` `cv-engine/` ``. | `suraksha-app/src/app/technology/page.tsx` | Changed `overflow-hidden` → `overflow-x-auto` and rendered `<code>cv-engine/</code>`. | Live browser mobile audit + build verification. |
+| **AUDIT-D04** | P2 | React hydration mismatch (#418) on `/dashboard/simulation` caused by `performance.now()` returning different values during SSR vs client hydration. | `suraksha-app/src/lib/digital-twin-engine.ts` | Gated `performance.now()` timing to client steps only (`latencyMs = 0` during SSR). | Lint + build + code inspection. |
+| **AUDIT-D05** | P3 | `IMPLEMENTED_UNVERIFIED` badge slightly overlapped adjacent text on Q4 in `/dashboard/acceptance`. | `suraksha-app/src/app/dashboard/acceptance/page.tsx` | Adjusted grid from `4/2/6` to `3/3/6` with `whitespace-nowrap`. | Visual inspection + build verification. |

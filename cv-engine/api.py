@@ -216,7 +216,7 @@ def list_demo_scenarios():
     return {"processing_mode": "DEMO", "scenarios": SCENARIO_CATALOG}
 
 
-# --- Digital Twin Simulation Endpoints (S01-S15, SUMO/TraCI + deterministic fallback) ---
+# --- Digital Twin Simulation Endpoints (S01-S25, SUMO/TraCI + deterministic fallback) ---
 from simulation import (  # noqa: E402
     SIMULATION_SCENARIOS,
     SimulationConfig,
