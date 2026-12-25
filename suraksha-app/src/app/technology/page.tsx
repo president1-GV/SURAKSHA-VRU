@@ -105,8 +105,8 @@ export default function TechnologyPage() {
           </div>
         </section>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="grid gap-6 md:grid-cols-2 min-w-0">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-6">
             <h2 className="text-lg font-semibold text-slate-900">TTC &amp; PET Methodology</h2>
             <p className="mt-2 text-sm text-slate-600">
               Simple bounding-box overlap or pixel distance produces excessive false alarms. SURAKSHA-VRU computes 2D constant-velocity closest point of approach (CPA) and only reports positive <strong>TTC</strong> when road-plane calibration is valid, closing speed exceeds 0.3 m/s, and trajectories converge within the combined collision envelope.
@@ -115,20 +115,20 @@ export default function TechnologyPage() {
               <strong>PET</strong> (Post-Encroachment Time) is computed exclusively from observed conflict-zone entry and exit timestamps; missing data returns <code className="font-mono text-xs">null</code> rather than fabricated estimates.
             </p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-6">
             <h2 className="text-lg font-semibold text-slate-900">Configurable Classes Stress-Test</h2>
             <p className="mt-2 text-sm text-slate-600">
-              Adding a new Indian road-user class (such as <code className="font-mono text-xs">auto_rickshaw</code>) requires only registering a <code className="font-mono text-xs">RoadUserClassConfig</code> entry in <code className="font-mono text-xs">cv-engine/cv_engine/config.py</code>—no rewrite of tracking, TTC/PET, or risk-scoring code.
+              Adding a new Indian road-user class (such as <code className="font-mono text-xs">auto_rickshaw</code>) requires only registering a <code className="font-mono text-xs">RoadUserClassConfig</code> entry in <code className="font-mono text-xs break-all">cv-engine/cv_engine/config.py</code>—no rewrite of tracking, TTC/PET, or risk-scoring code.
             </p>
             <p className="mt-2 text-sm text-slate-600">
-              Verified by automated unit test <code className="font-mono text-xs">test_auto_rickshaw_class_added_via_config_without_code_rewrite</code>.
+              Verified by automated unit test <code className="font-mono text-xs break-all">test_auto_rickshaw_class_added_via_config_without_code_rewrite</code>.
             </p>
           </div>
         </div>
 
         {/* Conventional vs SURAKSHA-VRU + Intervention Mapping */}
-        <section className="grid gap-6 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <section className="grid gap-6 lg:grid-cols-2 min-w-0">
+          <div className="min-w-0 overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <div className="border-b border-slate-200 px-5 py-3">
               <h2 className="text-base font-bold text-slate-900">Conventional Systems vs Proposed Approach</h2>
               <p className="text-[11px] text-slate-500">Proposed differentiators — not a claim that no competitor offers similar features.</p>
@@ -151,7 +151,7 @@ export default function TechnologyPage() {
             </table>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="min-w-0 overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <div className="border-b border-slate-200 px-5 py-3">
               <h2 className="text-base font-bold text-slate-900">Evidence-Based Intervention Recommendations</h2>
               <p className="text-[11px] text-slate-500">Advisory triggers for qualified road engineers — never automatic infrastructure decisions.</p>
@@ -189,7 +189,7 @@ export default function TechnologyPage() {
               ))}
             </ul>
           </div>
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="min-w-0 overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <div className="border-b border-slate-200 px-5 py-4">
               <h2 className="text-base font-bold text-slate-900">Required Environmental &amp; Failure Testing Matrix</h2>
               <p className="text-[11px] text-slate-500">Each condition must be measured separately, including failures.</p>

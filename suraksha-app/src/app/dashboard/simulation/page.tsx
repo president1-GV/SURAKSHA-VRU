@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import {
   Activity,
@@ -24,8 +25,20 @@ import {
   type SimRunStatus,
   type VisibilityCondition,
 } from '@/lib/digital-twin-engine'
-import { DigitalTwin3D, type CameraPreset } from '@/components/digital-twin/DigitalTwin3D'
+import type { CameraPreset } from '@/components/digital-twin/DigitalTwin3D'
 import { TtcPetAndWhatIfPanel } from '@/components/digital-twin/TtcPetAndWhatIfPanel'
+
+const DigitalTwin3D = dynamic(
+  () => import('@/components/digital-twin/DigitalTwin3D').then((m) => m.DigitalTwin3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[430px] items-center justify-center rounded-2xl border border-slate-200 bg-slate-900 text-sm text-slate-300">
+        Initializing Three.js 3D Indian-road Digital Twin…
+      </div>
+    ),
+  }
+)
 
 interface SumoTraceFrame {
   step: number
@@ -835,7 +848,7 @@ export default function DigitalTwinSimulationPage() {
             <img src="/pipeline/image_detection_demo.jpg" alt="Fine-tuned YOLOv8n real Indian traffic inference" className="aspect-video w-full object-cover" />
             <div className="p-3 text-xs">
               <div className="font-bold text-slate-900">2. IDD + Fine-Tuned YOLOv8n</div>
-              <p className="mt-0.5 text-[11px] text-slate-600">Trained on 1,049 clean IDD Indian road images (12,636 human GT boxes). Held-out test F1: 0.234 → 0.319.</p>
+              <p className="mt-0.5 text-[11px] text-slate-600">Trained 50 epochs on RTX 3050 across 1,755 clean IDD Indian road images (20,313 human GT boxes). Held-out 517-image test F1: 0.2927 → 0.4706 (mAP@50 = 0.389).</p>
             </div>
           </div>
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
