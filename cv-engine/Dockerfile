@@ -13,8 +13,13 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
     && pip install --no-cache-dir "numpy>=1.26.0" "opencv-python-headless>=4.10.0"
 
-COPY api.py run_demo.py ./
+COPY api.py run_demo.py worker.py train_yolo.py ./
 COPY cv_engine ./cv_engine
+COPY simulation ./simulation
+COPY evaluation ./evaluation
+COPY datasets ./datasets
+COPY simulation ./simulation
+COPY evaluation ./evaluation
 
 RUN chown -R appuser:appgroup /app
 USER appuser
