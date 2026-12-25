@@ -96,7 +96,7 @@ export const EXTENDED_EVALUATOR_QUESTIONS: ExtendedEvaluatorQuestion[] = [
   { num: 69, category: 'Testing', question: 'Can you reproduce the result from a clean installation?', answer: 'Yes via requirements.txt, package-lock.json, Supabase migrations, and scripts/suraksha_cli.py; full Docker CI test not yet run.', status: 'IMPLEMENTED_UNVERIFIED', evidenceRef: 'cv-engine/Dockerfile' },
 
   // Security & privacy (70-80)
-  { num: 70, category: 'Security & privacy', question: 'Who can access camera feeds?', answer: 'Authenticated operators only; anonymous REST access revoked (HTTP 401 verified).', status: 'VERIFIED', evidenceRef: 'SECURITY_TEST_RESULTS.md' },
+  { num: 70, category: 'Security & privacy', question: 'Who can access camera feeds?', answer: 'Authenticated operators only; anonymous REST access revoked (HTTP 401 verified).', status: 'VERIFIED', evidenceRef: 'docs/SECURITY_REMEDIATION_REPORT.md' },
   { num: 71, category: 'Security & privacy', question: 'How is authentication implemented?', answer: 'Supabase Auth (email verification + TOTP MFA preserved) via @supabase/ssr & src/proxy.ts.', status: 'VERIFIED', evidenceRef: 'suraksha-app/src/proxy.ts' },
   { num: 72, category: 'Security & privacy', question: 'How is authorization enforced?', answer: 'Postgres RLS policies reading immutable app_metadata.role (never user_metadata) + Edge Function auth modes.', status: 'VERIFIED', evidenceRef: 'supabase/migrations/' },
   { num: 73, category: 'Security & privacy', question: 'Can one user access another user’s evidence?', answer: 'Private buckets + org-scoped/owner-scoped RLS policies enforced; automated two-user live E2E test pending.', status: 'IMPLEMENTED_UNVERIFIED', evidenceRef: 'docs/SECURITY_AUDIT.md' },
