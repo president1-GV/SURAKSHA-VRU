@@ -126,6 +126,55 @@ export default function AnalyticsPage() {
               Fatality reduction and yielding impact require a controlled multi-period field evaluation with documented exposure counts.
             </p>
           </div>
+
+          <div className="md:col-span-2 rounded-xl border border-slate-200 bg-white p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Evidence-Based Intervention Recommendations (Engineering Review Triggers)
+              </h2>
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                Advisory Only — Not Automatic Infrastructure Decisions
+              </span>
+            </div>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-slate-200 bg-slate-50 uppercase text-slate-500">
+                  <tr>
+                    <th className="px-3 py-2">Observed Pattern</th>
+                    <th className="px-3 py-2">Current Count</th>
+                    <th className="px-3 py-2">Recommended Authority Review</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  <tr>
+                    <td className="px-3 py-2 font-medium text-slate-900">Repeated crossing conflicts (HIGH risk)</td>
+                    <td className="px-3 py-2 font-mono">{riskCounts.HIGH}</td>
+                    <td className="px-3 py-2 text-slate-600">Review zebra crossing placement, refuge island, or signal timing (qualified traffic engineer required).</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3 py-2 font-medium text-slate-900">Developing conflicts (CAUTION)</td>
+                    <td className="px-3 py-2 font-mono">{riskCounts.MEDIUM}</td>
+                    <td className="px-3 py-2 text-slate-600">Review approach speed calming, advance warning signage, and sightline obstructions.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3 py-2 font-medium text-slate-900">Poor visibility / unreliable tracking (UNKNOWN / DEGRADED)</td>
+                    <td className="px-3 py-2 font-mono">{riskCounts.UNKNOWN}</td>
+                    <td className="px-3 py-2 text-slate-600">Inspect street lighting, lens cleanliness, rain protection, and parked-vehicle occlusion.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3 py-2 font-medium text-slate-900">Uncalibrated cameras</td>
+                    <td className="px-3 py-2 font-mono">{cameras.filter((c) => c.calibration_status !== 'CALIBRATED').length}</td>
+                    <td className="px-3 py-2 text-slate-600">Complete ≥4-point ground-plane homography survey before enabling metric TTC alerts.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3 py-2 font-medium text-slate-900">Alert delivery failures</td>
+                    <td className="px-3 py-2 font-mono">{alertFailed}</td>
+                    <td className="px-3 py-2 text-slate-600">Check edge-to-beacon connectivity, power backup, and hardware heartbeat status.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
     </div>

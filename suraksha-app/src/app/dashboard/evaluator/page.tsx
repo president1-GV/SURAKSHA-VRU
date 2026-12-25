@@ -141,6 +141,12 @@ export default function EvaluatorCommandCentrePage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <a
+            href="#pitch-kit"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+          >
+            Pitch Kit &amp; Q&amp;A
+          </a>
           <button
             onClick={() => setShowDemoGuide((v) => !v)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-600"
@@ -318,6 +324,155 @@ export default function EvaluatorCommandCentrePage() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Judge Pitch & Jury Readiness Kit */}
+      <section id="pitch-kit" className="space-y-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="text-base font-bold text-slate-900">5 Core Judge Q&amp;A Stress-Test (With Follow-Ups)</h2>
+          <p className="mt-0.5 text-[11px] text-slate-500">Prepared honest answers — never claim unverified accuracy, certainty, or fatality reductions.</p>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            {[
+              ['Q1. How is this different from existing AI traffic cameras?', 'Focuses on developing pedestrian–two-wheeler conflicts via calibrated trajectories, uncertainty-aware states, and local warnings — not merely violation recording.', 'Follow-up: Can competitors copy it? Yes; advantage must come from affordability, Indian mixed-traffic validation, and measured performance.'],
+              ['Q2. How do you know a collision will happen?', 'We never claim certainty. We estimate potential conflicts using calibrated movement trajectories and surrogate safety indicators (TTC/PET) continuously updated per frame.', 'Follow-up: Sudden direction change? Risk is recalculated; unreliable trajectories enter caution or degraded state.'],
+              ['Q3. What is your actual accuracy?', 'We report detection, tracking, and warning performance separately on held-out Indian splits — never substituting pretrained benchmarks (e.g., ITD 91%) for our own results.', 'Follow-up: Night-time drop? Night/rain results must be reported separately to define operating limits.'],
+              ['Q4. Can you prove your system saves lives?', 'Not from a short hackathon prototype. We demonstrate conflict detection, warning logic, and surrogate safety indicators; fatality reduction requires a longer controlled pilot.', 'Follow-up: Why fund a pilot? To establish yielding and false-alert metrics before larger deployment spend.'],
+              ['Q5. What happens if drivers ignore or are distracted by warnings?', 'We plan to measure yielding response and warning fatigue; poorly designed warnings can distract riders, so public-road use requires approved signage and safety review.', 'Follow-up: Who approves roadside use? Municipal bodies, traffic police, or campus authorities.'],
+            ].map(([q, a, f]) => (
+              <div key={q} className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
+                <div className="font-bold text-slate-900">{q}</div>
+                <p className="mt-1.5 text-slate-700">{a}</p>
+                <p className="mt-1.5 border-t border-slate-200 pt-1.5 text-[11px] text-teal-900">{f}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* 3-Min Demo Script */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-xs">
+            <h3 className="text-sm font-bold text-slate-900">3-Minute Demo Video Script</h3>
+            <p className="mt-0.5 text-[11px] text-slate-500">Use controlled footage/simulation — never stage danger on public roads.</p>
+            <ul className="mt-3 space-y-1.5">
+              {[
+                ['0:00–0:20', 'Indian road-safety statistics (MoRTH 2024 + 28.4%)'],
+                ['0:20–0:40', 'Crossing problem scenario'],
+                ['0:40–1:10', 'Live pedestrian & two-wheeler detection'],
+                ['1:10–1:40', 'Tracking & trajectory calculation'],
+                ['1:40–2:05', 'Conflict risk (TTC/PET) calculation'],
+                ['2:05–2:25', 'LED warning activation (bench)'],
+                ['2:25–2:40', 'Failure condition & degraded state'],
+                ['2:40–3:00', 'Results, pilot cost & deployment'],
+              ].map(([t, d]) => (
+                <li key={t} className="flex gap-2 rounded bg-slate-50 px-2.5 py-1.5">
+                  <span className="shrink-0 font-mono font-bold text-teal-800">{t}</span>
+                  <span className="text-slate-700">{d}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* 6-Slide PPT Blueprint */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-xs">
+            <h3 className="text-sm font-bold text-slate-900">Recommended 6-Slide PPT Structure</h3>
+            <p className="mt-0.5 text-[11px] text-slate-500">Strongest slide should be measured prototype results, not AI buzzwords.</p>
+            <ol className="mt-3 space-y-1.5">
+              {[
+                ['Slide 1', 'SURAKSHA-VRU — Vision & problem'],
+                ['Slide 2', 'Indian road-safety evidence (MoRTH 2024)'],
+                ['Slide 3', 'Specific gap & competitor analysis'],
+                ['Slide 4', 'Architecture & 5 proposed differentiators'],
+                ['Slide 5', 'Working prototype & measured results'],
+                ['Slide 6', 'Pilot plan, BOM cost & scalability'],
+              ].map(([s, d]) => (
+                <li key={s} className="flex gap-2 rounded bg-slate-50 px-2.5 py-1.5">
+                  <span className="shrink-0 font-mono font-bold text-slate-900">{s}</span>
+                  <span className="text-slate-700">{d}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-950">
+              <strong>Illustrative Rubric Framing:</strong> Proposal-stage self-assessment <strong>49/95</strong> vs aspirational post-validation target <strong>84/95</strong> (note: scalability weight unspecified in supplied rubric; NOT an official score).
+            </div>
+          </div>
+
+          {/* 10 Evaluator Red Flags */}
+          <div className="rounded-2xl border border-red-200 bg-red-50/40 p-5 text-xs">
+            <h3 className="text-sm font-bold text-red-950">10 Evaluator Red Flags Avoided</h3>
+            <ul className="mt-3 space-y-1.5 text-red-900">
+              {[
+                'Claiming 99% accident prediction accuracy',
+                'Showing only bounding boxes without risk logic',
+                'Using uncalibrated pixel distance as km/h speed',
+                'Claiming guaranteed accident prevention',
+                'Disguising prerecorded replays as live CCTV',
+                'Demoing features absent from the repository',
+                'Claiming synthetic near-misses are real incidents',
+                'Ignoring false alarms / warning fatigue',
+                'Adding blockchain without a safety justification',
+                'Claiming the project is the world’s first',
+              ].map((flag) => (
+                <li key={flag} className="flex items-start gap-1.5">
+                  <span className="mt-0.5 font-mono text-[10px] font-bold text-red-700">✕</span>
+                  <span>{flag}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Team Allocation & 7-Day Roadmap */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white text-xs">
+            <div className="border-b border-slate-200 px-5 py-3">
+              <h3 className="text-sm font-bold text-slate-900">Recommended 6-Member Team Split &amp; 20/80 Rule</h3>
+              <p className="text-[11px] text-slate-500">AI accelerates UI/boilerplate (~20%); real engineering owns calibration, TTC/PET, GT QA &amp; safety (~80% heuristic).</p>
+            </div>
+            <table className="w-full text-left">
+              <thead className="bg-slate-50 uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-2">Role</th>
+                  <th className="px-4 py-2">Primary Deliverable</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {[
+                  ['1. Team Lead / Architect', 'Integration, strategy, pitch'],
+                  ['2. AI / ML Engineer', 'Detection model & evaluation'],
+                  ['3. Computer Vision Engineer', 'Tracking, calibration, risk engine'],
+                  ['4. Backend Engineer', 'APIs, Supabase schema, event logging'],
+                  ['5. Frontend Engineer', 'Dashboard & visualisation'],
+                  ['6. Hardware & Research', 'Warning beacon, testing, evidence'],
+                ].map(([r, d]) => (
+                  <tr key={r}>
+                    <td className="px-4 py-2 font-semibold text-slate-900">{r}</td>
+                    <td className="px-4 py-2 text-slate-600">{d}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-xs">
+            <h3 className="text-sm font-bold text-slate-900">7-Day Execution Roadmap</h3>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {[
+                ['Day 1', 'Problem lock, repo, dataset access, crossing scene'],
+                ['Day 2', 'YOLO detection & per-class evaluation'],
+                ['Day 3', 'ByteTrack tracking & road-plane calibration'],
+                ['Day 4', 'Conflict engine, risk states & non-conflict tests'],
+                ['Day 5', 'Dashboard, API integration & LED bench warning'],
+                ['Day 6', 'Daylight, night, rain, occlusion & FAR/latency tests'],
+                ['Day 7', 'Reproducible demo, 6-slide PPT, docs & Q&A'],
+              ].map(([day, task]) => (
+                <div key={day} className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
+                  <div className="font-mono text-[10px] font-bold text-teal-800">{day}</div>
+                  <div className="mt-0.5 text-slate-700">{task}</div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
     </div>
