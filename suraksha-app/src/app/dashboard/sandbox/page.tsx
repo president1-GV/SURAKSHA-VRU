@@ -172,6 +172,21 @@ export default function SandboxPage() {
   const [calibrated, setCalibrated] = useState(true)
   const [confidence, setConfidence] = useState(0.9)
 
+  // Quick 1D TTC illustration matching the research report simulator
+  const [simSepM, setSimSepM] = useState(12)
+  const [simClosingMps, setSimClosingMps] = useState(6)
+  const [simConfPct, setSimConfPct] = useState(90)
+  const [simIntersect, setSimIntersect] = useState(true)
+  const quickTtc = simClosingMps > 0.1 ? simSepM / simClosingMps : null
+  const quickState: 'Normal' | 'Caution' | 'High risk' | 'Degraded' =
+    simConfPct < 45
+      ? 'Degraded'
+      : !simIntersect || quickTtc === null || quickTtc > 4.0
+        ? 'Normal'
+        : quickTtc <= 2.0
+          ? 'High risk'
+          : 'Caution'
+
   const formulaResult = useMemo(
     () =>
       evaluateSandboxScenario({
@@ -391,6 +406,45 @@ export default function SandboxPage() {
             <strong>OFFLINE FALLBACK FORMULA EXPLORER:</strong> Client-side 2D constant-velocity TTC mirror of{' '}
             <code className="font-mono">cv-engine/cv_engine/ttc_pet.py</code> for quick interactive parameter probing.
           </div>
+
+          {/* Quick Straight-Line Engineering Illustration (matching report simulator) */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Quick Risk-Engine Illustration (TTC = D / V_relative)</h2>
+                <p className="text-[11px] text-slate-500">Illustrative thresholds only — NOT a validated collision predictor. Real crossing conflicts use the 2D CPA calculator below.</p>
+              </div>
+              <button
+                onClick={() => { setSimSepM(12); setSimClosingMps(6); setSimConfPct(90); setSimIntersect(true) }}
+                className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Reset
+              </button>
+            </div>
+            <div className="mt-4 grid gap-4 md:grid-cols-4">
+              <Slider label="Separation distance (m)" value={simSepM} min={1} max={30} step={0.5} onChange={setSimSepM} />
+              <Slider label="Closing speed (m/s)" value={simClosingMps} min={0} max={20} step={0.5} onChange={setSimClosingMps} />
+              <Slider label="Tracking confidence (%)" value={simConfPct} min={10} max={100} step={5} onChange={setSimConfPct} />
+              <div className="flex flex-col justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
+                <label className="flex items-center gap-2 font-medium text-slate-700">
+                  <input type="checkbox" checked={simIntersect} onChange={(e) => setSimIntersect(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
+                  Projected paths intersect
+                </label>
+                <div className="flex items-center justify-between font-mono">
+                  <span>TTC: <strong>{quickTtc !== null ? `${quickTtc.toFixed(2)} s` : 'N/A'}</strong></span>
+                  <span className={`rounded px-2 py-0.5 text-[10px] font-bold ${
+                    quickState === 'High risk' ? 'bg-red-100 text-red-800'
+                      : quickState === 'Caution' ? 'bg-amber-100 text-amber-800'
+                      : quickState === 'Degraded' ? 'bg-slate-200 text-slate-800'
+                      : 'bg-emerald-100 text-emerald-800'
+                  }`}>
+                    {quickState}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 text-sm">
               <Slider label="Two-wheeler X position (m)" value={bikePosX} min={0} max={20} step={0.5} onChange={setBikePosX} />

@@ -90,6 +90,100 @@ export default function ImpactCalculatorPage() {
           </p>
         </div>
       </div>
+
+      {/* Itemized Hackathon Prototype BOM vs Commercial Deployment */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="border-b border-slate-200 px-5 py-3">
+            <h2 className="text-sm font-bold text-slate-900">Indicative Hackathon Prototype Hardware BOM</h2>
+            <p className="text-[11px] text-slate-500">Excludes laptop, outdoor installation, permissions, and production-grade hardware.</p>
+          </div>
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50 uppercase text-slate-500">
+              <tr>
+                <th className="px-4 py-2.5">Component</th>
+                <th className="px-4 py-2.5">Min (₹)</th>
+                <th className="px-4 py-2.5">Max (₹)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 font-mono">
+              {[
+                ['USB Camera (wide-angle)', '₹1,000', '₹3,000'],
+                ['ESP32 Microcontroller', '₹300', '₹800'],
+                ['LED Warning Light (amber)', '₹500', '₹1,500'],
+                ['Buzzer / Speaker Module', '₹200', '₹600'],
+                ['Wiring & Mounting', '₹500', '₹1,500'],
+              ].map(([item, min, max]) => (
+                <tr key={item}>
+                  <td className="px-4 py-2 font-sans text-slate-800">{item}</td>
+                  <td className="px-4 py-2">{min}</td>
+                  <td className="px-4 py-2">{max}</td>
+                </tr>
+              ))}
+              <tr className="bg-teal-50 font-bold text-teal-950">
+                <td className="px-4 py-2.5 font-sans">Total Indicative Bench Prototype</td>
+                <td className="px-4 py-2.5">₹2,500</td>
+                <td className="px-4 py-2.5">₹7,400</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 className="text-sm font-bold text-slate-900">Additional Real-World Deployment Costs</h2>
+          <p className="mt-0.5 text-[11px] text-slate-500">Do NOT present ₹7,400 as a complete roadside system cost. Obtain vendor quotations before commercial claims.</p>
+          <ul className="mt-3 grid grid-cols-1 gap-2 text-xs text-slate-700 sm:grid-cols-2">
+            {[
+              'Weatherproof IP-rated camera',
+              'Dedicated edge compute (Jetson / mini-PC)',
+              'Industrial vandal-resistant enclosure',
+              'Power supply & battery backup',
+              'Authority-approved warning signage',
+              'Pole mounting & civil installation',
+              'Site survey & homography calibration',
+              'Preventive maintenance & lens cleaning',
+              'Security, SIM & backhaul connectivity',
+              'Periodic independent safety audit',
+            ].map((item) => (
+              <li key={item} className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
+                • {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* 4-Phase Pilot Deployment & Scalability */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 className="text-sm font-bold text-slate-900">4-Phase Pilot Deployment &amp; Scalability Roadmap</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ['Phase 1 · Campus Pilot', 'Very High Potential', 'Written institutional approval, controlled crossing, authorised footage, zero staged danger.'],
+            ['Phase 2 · Municipal Pilot', 'High Potential', 'Partner with municipal corporations, traffic police, PWDs & research institutes; measure yielding & FAR.'],
+            ['Phase 3 · State Expansion', 'Moderate–High', 'Multiple crossing geometries, site-specific calibration, aggregate analytics & independent safety review.'],
+            ['Phase 4 · National Scale', 'Long-Term', 'Standardised governance, maintenance audits, approved signage integration & long-term fatality evaluation.'],
+          ].map(([phase, pot, desc]) => (
+            <div key={phase} className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs">
+              <div className="font-bold text-slate-900">{phase}</div>
+              <div className="mt-0.5 font-mono text-[10px] font-semibold text-teal-800">{pot}</div>
+              <p className="mt-1.5 leading-relaxed text-slate-600">{desc}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
+          {[
+            'Colleges: Campus crossing safety',
+            'Schools: Approved school-zone monitoring',
+            'Municipalities: Crossing conflict analytics',
+            'Highway authorities: Site-specific assessment',
+            'Industrial campuses: Internal road safety',
+          ].map((tag) => (
+            <span key={tag} className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 font-medium text-teal-900">
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
