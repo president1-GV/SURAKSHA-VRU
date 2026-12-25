@@ -137,6 +137,30 @@ export default function DashboardOverviewPage() {
         <MetricCard icon={Cpu} label="Hardware Beacons Online" value={loading ? '—' : String(counts.devicesOnline)} sub="Confirmed only via device heartbeat" />
       </div>
 
+      {/* End-to-End AI Pipeline Quick Access (Real Artifacts) */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Link href="/dashboard/datasets" className="group rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-teal-400">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-teal-700">1. Real Dataset Annotations</div>
+          <div className="mt-1 text-sm font-semibold text-slate-900 group-hover:text-teal-800">Dataset Explorer &amp; Labels</div>
+          <div className="mt-1 text-xs text-slate-500">IDD, Indian Road, MOTOR, ITD &amp; MoRTH verified manifests.</div>
+        </Link>
+        <Link href="/dashboard/models" className="group rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-teal-400">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-blue-700">2. Model Training</div>
+          <div className="mt-1 text-sm font-semibold text-slate-900 group-hover:text-teal-800">Graphs &amp; Checkpoints</div>
+          <div className="mt-1 text-xs text-slate-500">Real YOLO loss/mAP curves &amp; held-out test comparison.</div>
+        </Link>
+        <Link href="/dashboard/ai-demo" className="group rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-teal-400">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">3. Video Inference</div>
+          <div className="mt-1 text-sm font-semibold text-slate-900 group-hover:text-teal-800">4-Panel Tracking Demo</div>
+          <div className="mt-1 text-xs text-slate-500">Calibration, ByteTrack IDs, trajectory trails &amp; TTC status.</div>
+        </Link>
+        <Link href="/dashboard/live" className="group rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-teal-400">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">4. Live Road Safety</div>
+          <div className="mt-1 text-sm font-semibold text-slate-900 group-hover:text-teal-800">Live Monitoring Console</div>
+          <div className="mt-1 text-xs text-slate-500">Authorized camera streams &amp; Supabase Realtime events.</div>
+        </Link>
+      </div>
+
       <div className="rounded-xl border border-slate-200 bg-white">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <h2 className="text-base font-semibold text-slate-900">Recent Risk Events</h2>

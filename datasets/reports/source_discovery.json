@@ -1,0 +1,361 @@
+{
+  "generated_at": "2026-12-24T22:53:28.473703+00:00",
+  "sources": {
+    "ITD": {
+      "url": "https://github.com/tsim-iitr/ITD-Indian-traffic-dataset",
+      "reachable": true,
+      "size_kb": 13975,
+      "default_branch": "main",
+      "license": "Other"
+    },
+    "IDD": {
+      "indiadrivingdata": {
+        "reachable": true,
+        "status_code": 200,
+        "final_url": "https://indiadrivingdata.org/",
+        "content_length": null,
+        "content_type": "text/html"
+      },
+      "idd_insaan": {
+        "reachable": true,
+        "status_code": 200,
+        "final_url": "https://idd.insaan.iiit.ac.in/",
+        "content_length": "8269",
+        "content_type": "text/html; charset=utf-8"
+      },
+      "discovered_external_links": [],
+      "access_status": "VERIFY_REGISTRATION_PORTAL"
+    },
+    "SIDDI": {
+      "lab_page": {
+        "reachable": true,
+        "status_code": 200,
+        "final_url": "https://iiits.ac.in/research/research-groups/edge-intelligence-and-distributed-systems-eids-lab/",
+        "content_length": null,
+        "content_type": "text/html; charset=UTF-8"
+      },
+      "drive_folder": {
+        "reachable": true,
+        "status_code": 200,
+        "final_url": "https://drive.google.com/drive/folders/1roseEnOTW7dPQ_dtyIUZb5bVYuCyiRKW?usp=sharing",
+        "content_length": "0",
+        "content_type": "text/html; charset=utf-8"
+      },
+      "access_status": "VERIFY_GOOGLE_DRIVE_ACCESS"
+    },
+    "INDIAN_ROAD_HF": {
+      "repo_id": "thirdeyelabs/indian-road-dataset",
+      "reachable": true,
+      "private": false,
+      "gated": "auto",
+      "license": "cc-by-4.0",
+      "downloads": 1037,
+      "file_count": 651,
+      "extension_counts": {
+        ".gitattributes": 1,
+        ".md": 1,
+        ".json": 3,
+        ".tar": 646
+      },
+      "sample_files": [
+        ".gitattributes",
+        "README.md",
+        "annotations/detection.json",
+        "annotations/scene_attributes.json",
+        "data/train-00000-of-00646.tar",
+        "data/train-00001-of-00646.tar",
+        "data/train-00002-of-00646.tar",
+        "data/train-00003-of-00646.tar",
+        "data/train-00004-of-00646.tar",
+        "data/train-00005-of-00646.tar",
+        "data/train-00006-of-00646.tar",
+        "data/train-00007-of-00646.tar",
+        "data/train-00008-of-00646.tar",
+        "data/train-00009-of-00646.tar",
+        "data/train-00010-of-00646.tar",
+        "data/train-00011-of-00646.tar",
+        "data/train-00012-of-00646.tar",
+        "data/train-00013-of-00646.tar",
+        "data/train-00014-of-00646.tar",
+        "data/train-00015-of-00646.tar"
+      ],
+      "access_status": "GATED_REQUIRES_HF_LOGIN"
+    },
+    "MOTOR_HF": {
+      "repo_id": "Voxel51/motor_two_wheel_rider",
+      "reachable": true,
+      "private": false,
+      "gated": false,
+      "license": null,
+      "downloads": 2362,
+      "file_count": 1303,
+      "extension_counts": {
+        ".gitattributes": 1,
+        ".md": 1,
+        ".mp4": 1296,
+        ".yml": 1,
+        ".json": 3,
+        ".gif": 1
+      },
+      "sample_files": [
+        ".gitattributes",
+        "README.md",
+        "data/01_012-2.mp4",
+        "data/01_012-3.mp4",
+        "data/01_012-4.mp4",
+        "data/01_012.mp4",
+        "data/01_028-2.mp4",
+        "data/01_028-3.mp4",
+        "data/01_028-4.mp4",
+        "data/01_028.mp4",
+        "data/01_034-2.mp4",
+        "data/01_034-3.mp4",
+        "data/01_034-4.mp4",
+        "data/01_034.mp4",
+        "data/01_036-2.mp4",
+        "data/01_036-3.mp4",
+        "data/01_036-4.mp4",
+        "data/01_036.mp4",
+        "data/01_045-2.mp4",
+        "data/01_045-3.mp4"
+      ],
+      "access_status": "OPEN_ACCESS"
+    },
+    "EOT": {
+      "url": "https://github.com/NaveenKumar-1311/EoT-EyeonTraffic",
+      "reachable": true,
+      "files": [
+        {
+          "type": "file",
+          "name": "README.md",
+          "size": 7506
+        },
+        {
+          "type": "file",
+          "name": "classification_whole_data.py",
+          "size": 11414
+        },
+        {
+          "type": "file",
+          "name": "end2end_model_attention.py",
+          "size": 21772
+        },
+        {
+          "type": "dir",
+          "name": "images",
+          "size": 0
+        },
+        {
+          "type": "file",
+          "name": "individual_end2end.py",
+          "size": 43521
+        },
+        {
+          "type": "file",
+          "name": "predic_seq_to_dynamic_lengths.py",
+          "size": 38552
+        },
+        {
+          "type": "file",
+          "name": "seq_class_lstm.py",
+          "size": 62143
+        }
+      ]
+    },
+    "MORTH_2024_PDF": {
+      "reachable": true,
+      "status_code": 200,
+      "final_url": "https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf",
+      "content_length": "37592211",
+      "content_type": "application/pdf"
+    }
+  },
+  "open_hf_candidates": [
+    {
+      "id": "khushhiii08/IDD_Detection_for_YOLO",
+      "gated": false,
+      "private": false,
+      "downloads": 65070,
+      "tags": []
+    },
+    {
+      "id": "thirdeyelabs/indian-road-benchmark",
+      "gated": "auto",
+      "private": false,
+      "downloads": 1140,
+      "tags": [
+        "task_categories:object-detection",
+        "license:cc-by-4.0",
+        "size_categories:n<1K"
+      ]
+    },
+    {
+      "id": "thirdeyelabs/indian-road-dataset",
+      "gated": "auto",
+      "private": false,
+      "downloads": 1037,
+      "tags": [
+        "task_categories:object-detection",
+        "task_categories:image-segmentation",
+        "license:cc-by-4.0",
+        "size_categories:100K<n<1M"
+      ]
+    },
+    {
+      "id": "addu1209/indian-road-dataset",
+      "gated": false,
+      "private": false,
+      "downloads": 561,
+      "tags": [
+        "task_categories:object-detection",
+        "task_categories:image-segmentation",
+        "license:cc-by-4.0",
+        "size_categories:100K<n<1M"
+      ]
+    },
+    {
+      "id": "izzako/IDD_Detection_CPPE5",
+      "gated": false,
+      "private": false,
+      "downloads": 289,
+      "tags": [
+        "task_categories:object-detection",
+        "size_categories:10K<n<100K"
+      ]
+    },
+    {
+      "id": "Thippeswammy/adas-indian-road-dataset",
+      "gated": false,
+      "private": false,
+      "downloads": 270,
+      "tags": [
+        "task_categories:image-segmentation",
+        "license:mit",
+        "size_categories:n<1K"
+      ]
+    },
+    {
+      "id": "LNMIITDLCV/indianroadencroachmentsviolation",
+      "gated": "auto",
+      "private": false,
+      "downloads": 161,
+      "tags": [
+        "size_categories:1K<n<10K"
+      ]
+    },
+    {
+      "id": "kannanwisen/Indian-Traffic-Sign-Classification",
+      "gated": false,
+      "private": false,
+      "downloads": 154,
+      "tags": [
+        "license:cc-by-4.0",
+        "size_categories:1K<n<10K"
+      ]
+    },
+    {
+      "id": "chandrabhuma/Indian_Traffic_VQA_Dataset",
+      "gated": false,
+      "private": false,
+      "downloads": 74,
+      "tags": [
+        "task_categories:visual-question-answering",
+        "license:mit",
+        "size_categories:1K<n<10K"
+      ]
+    },
+    {
+      "id": "Dataclusterlabspvtltd/Indian_Traffic_Sign_Image_Dataset",
+      "gated": false,
+      "private": false,
+      "downloads": 71,
+      "tags": [
+        "task_categories:object-detection",
+        "task_categories:image-classification",
+        "license:other",
+        "size_categories:n<1K"
+      ]
+    },
+    {
+      "id": "Hindu143/Indian_Traffic_VQA_Dataset",
+      "gated": false,
+      "private": false,
+      "downloads": 45,
+      "tags": [
+        "task_categories:visual-question-answering",
+        "license:mit",
+        "size_categories:1K<n<10K"
+      ]
+    },
+    {
+      "id": "Pravincoder/Indian_traffic_law_QA",
+      "gated": false,
+      "private": false,
+      "downloads": 43,
+      "tags": [
+        "task_categories:question-answering",
+        "license:bigcode-openrail-m",
+        "size_categories:n<1K"
+      ]
+    },
+    {
+      "id": "vedanthsairam/Indian_Traffic_VQA_Dataset",
+      "gated": false,
+      "private": false,
+      "downloads": 40,
+      "tags": [
+        "task_categories:visual-question-answering",
+        "license:mit",
+        "size_categories:1K<n<10K"
+      ]
+    },
+    {
+      "id": "arpitareva/Indian_Traffic_VQA_Dataset",
+      "gated": false,
+      "private": false,
+      "downloads": 36,
+      "tags": [
+        "task_categories:visual-question-answering",
+        "license:mit",
+        "size_categories:1K<n<10K"
+      ]
+    },
+    {
+      "id": "omshrivastava/APOO-Indian-Traffic-Dataset",
+      "gated": false,
+      "private": false,
+      "downloads": 28,
+      "tags": [
+        "task_categories:tabular-regression",
+        "size_categories:1K<n<10K"
+      ]
+    },
+    {
+      "id": "chandrabhuma/Indian-Traffic-Swift",
+      "gated": false,
+      "private": false,
+      "downloads": 21,
+      "tags": [
+        "size_categories:1K<n<10K"
+      ]
+    },
+    {
+      "id": "aleena-james/Indiantrafficlaw-llama-2",
+      "gated": false,
+      "private": false,
+      "downloads": 14,
+      "tags": [
+        "size_categories:n<1K"
+      ]
+    },
+    {
+      "id": "prachi2005/Indian-Traffic-Sign-Classification",
+      "gated": false,
+      "private": false,
+      "downloads": 13,
+      "tags": [
+        "license:cc-by-4.0"
+      ]
+    }
+  ]
+}

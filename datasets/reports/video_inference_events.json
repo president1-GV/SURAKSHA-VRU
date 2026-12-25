@@ -1,0 +1,335 @@
+{
+  "generated_at": "2026-12-24T23:10:52.739171+00:00",
+  "source_category": "DATASET_REPLAY",
+  "video_file": "datasets\\raw\\MOTOR\\videos\\10_074.mp4",
+  "model_version": "suraksha_vru_yolov8n.pt",
+  "frames_processed": 120,
+  "input_resolution": [
+    1920,
+    1080
+  ],
+  "input_fps": 30.0,
+  "avg_inference_latency_ms": 34.93,
+  "measured_processing_fps": 28.63,
+  "unique_track_ids": 18,
+  "detections_by_class": {
+    "car": 80,
+    "two_wheeler_rider": 237,
+    "motorcycle": 182,
+    "auto_rickshaw": 93,
+    "truck": 11,
+    "bus": 2
+  },
+  "risk_state_frame_counts": {
+    "NORMAL": 64,
+    "DEGRADED": 56
+  },
+  "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+  "note": "Image-space analysis only. Metric TTC/PET require site-specific ground-plane homography calibration.",
+  "risk_events_sample": [
+    {
+      "frame": 3,
+      "timestamp_s": 0.1,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+    },
+    {
+      "frame": 4,
+      "timestamp_s": 0.13,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+    },
+    {
+      "frame": 5,
+      "timestamp_s": 0.17,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+    },
+    {
+      "frame": 10,
+      "timestamp_s": 0.33,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+    },
+    {
+      "frame": 11,
+      "timestamp_s": 0.37,
+      "involved": [
+        "motor_1",
+        "motor_9"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 11,
+      "timestamp_s": 0.37,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+    },
+    {
+      "frame": 12,
+      "timestamp_s": 0.4,
+      "involved": [
+        "motor_1",
+        "motor_9"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 12,
+      "timestamp_s": 0.4,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+    },
+    {
+      "frame": 13,
+      "timestamp_s": 0.43,
+      "involved": [
+        "motor_1",
+        "motor_9"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 13,
+      "timestamp_s": 0.43,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 14,
+      "timestamp_s": 0.47,
+      "involved": [
+        "motor_1",
+        "motor_9"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 14,
+      "timestamp_s": 0.47,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 15,
+      "timestamp_s": 0.5,
+      "involved": [
+        "motor_1",
+        "motor_9"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 15,
+      "timestamp_s": 0.5,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 16,
+      "timestamp_s": 0.53,
+      "involved": [
+        "motor_1",
+        "motor_9"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 16,
+      "timestamp_s": 0.53,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 17,
+      "timestamp_s": 0.57,
+      "involved": [
+        "motor_1",
+        "motor_9"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 17,
+      "timestamp_s": 0.57,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 18,
+      "timestamp_s": 0.6,
+      "involved": [
+        "motor_1",
+        "motor_9"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 18,
+      "timestamp_s": 0.6,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 19,
+      "timestamp_s": 0.63,
+      "involved": [
+        "motor_1",
+        "motor_9"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 19,
+      "timestamp_s": 0.63,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 20,
+      "timestamp_s": 0.67,
+      "involved": [
+        "motor_1",
+        "motor_9"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 20,
+      "timestamp_s": 0.67,
+      "involved": [
+        "motor_1",
+        "motor_3"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    },
+    {
+      "frame": 21,
+      "timestamp_s": 0.7,
+      "involved": [
+        "motor_1",
+        "motor_9"
+      ],
+      "risk_level": "UNKNOWN",
+      "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+      "ttc_seconds": null,
+      "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+    }
+  ],
+  "outputs": {
+    "four_panel_image": "datasets\\reports\\video_intelligence_4panel.jpg",
+    "annotated_replay_mp4": "datasets\\demo\\motor_replay_annotated.mp4"
+  }
+}

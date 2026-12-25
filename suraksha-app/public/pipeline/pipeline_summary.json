@@ -1,0 +1,1206 @@
+{
+  "generated_at": "2026-12-24T23:12:51.291187+00:00",
+  "assets": {
+    "real_annotations_preview": "/pipeline/real_annotations_preview.jpg",
+    "class_distribution": "/pipeline/class_distribution.png",
+    "advanced_training_graphs": "/pipeline/advanced_training_graphs.png",
+    "model_comparison": "/pipeline/model_comparison.png",
+    "image_detection_demo": "/pipeline/image_detection_demo.jpg",
+    "video_intelligence_4panel": "/pipeline/video_intelligence_4panel.jpg"
+  },
+  "download_manifest": {
+    "schema_version": "1.0.0",
+    "updated_at": "2026-12-24T23:00:00.748486+00:00",
+    "disk_free_gb": 267.69,
+    "datasets": {
+      "ITD": {
+        "dataset": "ITD",
+        "source": "https://github.com/tsim-iitr/ITD-Indian-traffic-dataset",
+        "license": "CC BY-NC 4.0 (model weights); full dataset requires author request",
+        "status": "PARTIAL_SAMPLE_REPO_DOWNLOADED",
+        "sample_images": [
+          "datasets\\raw\\ITD\\images\\ITD_example1.jpg",
+          "datasets\\raw\\ITD\\images\\ITD_example2.jpg",
+          "datasets\\raw\\ITD\\images\\ITD_example3.jpg"
+        ],
+        "full_dataset_note": "Full 9,200+ ITD v1.2 image dataset requires research access request per official README.md; cloned sample imagery and model links preserved."
+      },
+      "IDD": {
+        "dataset": "IDD",
+        "source": "https://huggingface.co/datasets/izzako/IDD_Detection_CPPE5",
+        "upstream_source": "https://idd.insaan.iiit.ac.in/",
+        "license": "Verify upstream IIIT Hyderabad IDD non-commercial research terms before commercial use",
+        "status": "DOWNLOADED_SUBSET",
+        "total_train_shards_available": 34,
+        "total_val_shards_available": 11,
+        "readme": {
+          "status": "DOWNLOADED",
+          "url": "https://huggingface.co/datasets/izzako/IDD_Detection_CPPE5/resolve/main/README.md",
+          "path": "datasets\\raw\\IDD\\metadata\\README.md",
+          "bytes": 1268,
+          "sha256": "abd5582ca85274845a787193cf502d41e356402d60676d4e1a6022cdcff75c38",
+          "attempts": 1
+        },
+        "files": [
+          {
+            "status": "DOWNLOADED",
+            "url": "https://huggingface.co/datasets/izzako/IDD_Detection_CPPE5/resolve/main/data/train-00000-of-00034.parquet",
+            "path": "datasets\\raw\\IDD\\parquet\\train-00000-of-00034.parquet",
+            "bytes": 484630728,
+            "sha256": "cee92bd0cbcdb59d0aec92ad6d0a2db02c3e3e3db87611f0a07e9938f10ae8b1",
+            "attempts": 1,
+            "expected_size_bytes": 484630728
+          },
+          {
+            "status": "DOWNLOADED",
+            "url": "https://huggingface.co/datasets/izzako/IDD_Detection_CPPE5/resolve/main/data/validation-00000-of-00011.parquet",
+            "path": "datasets\\raw\\IDD\\parquet\\validation-00000-of-00011.parquet",
+            "bytes": 464895037,
+            "sha256": "2cb8827845d74f055d26545468e61cf478f9eddb608536b061d162a4bc8c1ef7",
+            "attempts": 1,
+            "expected_size_bytes": 464895037
+          }
+        ]
+      },
+      "INDIAN_ROAD": {
+        "dataset": "INDIAN_ROAD",
+        "source": "https://huggingface.co/datasets/addu1209/indian-road-dataset",
+        "upstream_source": "https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset (gated:auto)",
+        "license": "cc-by-4.0 (verify provenance of labels; machine-generated annotations require human QA)",
+        "status": "DOWNLOADED_SUBSET",
+        "total_shards_available": 646,
+        "readme": {
+          "status": "DOWNLOADED",
+          "url": "https://huggingface.co/datasets/addu1209/indian-road-dataset/resolve/main/README.md",
+          "path": "datasets\\raw\\INDIAN_ROAD\\metadata\\README.md",
+          "bytes": 4996,
+          "sha256": "57e66384bfd93fc46525f1ba20edf0c271d1984715d1f73985107cb2e2a47167",
+          "attempts": 1
+        },
+        "files": [
+          {
+            "status": "DOWNLOADED",
+            "url": "https://huggingface.co/datasets/addu1209/indian-road-dataset/resolve/main/data/train-00000-of-00646.tar",
+            "path": "datasets\\raw\\INDIAN_ROAD\\tars\\train-00000-of-00646.tar",
+            "bytes": 298506240,
+            "sha256": "f446b888e263138f497d4adb9423d066b35f5d157fbd56234803617c3efb319d",
+            "attempts": 1,
+            "expected_size_bytes": 298506240
+          }
+        ],
+        "official_gated_note": "thirdeyelabs/indian-road-dataset is gated=auto on Hugging Face; used open CC BY 4.0 mirror addu1209/indian-road-dataset without bypassing any gate."
+      },
+      "MOTOR": {
+        "dataset": "MOTOR",
+        "source": "https://huggingface.co/datasets/Voxel51/motor_two_wheel_rider",
+        "upstream_source": "https://cvit.iiit.ac.in/images/ConferencePapers/2026/ICRA26_MOTOR.pdf",
+        "license": "Verify MOTOR ICRA 2026 research terms before commercial use",
+        "status": "DOWNLOADED_SUBSET",
+        "total_mp4_clips_available": 1000,
+        "readme": {
+          "status": "DOWNLOADED",
+          "url": "https://huggingface.co/datasets/Voxel51/motor_two_wheel_rider/resolve/main/README.md",
+          "path": "datasets\\raw\\MOTOR\\metadata\\README.md",
+          "bytes": 8854,
+          "sha256": "9b3a818d169cd4b0bcc73ca9c5c5aa6f11c890875f1fa8eb9e10992341dc5c5e",
+          "attempts": 1
+        },
+        "files": [
+          {
+            "status": "DOWNLOADED",
+            "url": "https://huggingface.co/datasets/Voxel51/motor_two_wheel_rider/resolve/main/data/10_047.mp4",
+            "path": "datasets\\raw\\MOTOR\\videos\\10_047.mp4",
+            "bytes": 664451,
+            "sha256": "f0581f5094a6bccfbf9ddf0f44b073ac477f17187f22094ff6a37137a5b507f4",
+            "attempts": 1
+          },
+          {
+            "status": "DOWNLOADED",
+            "url": "https://huggingface.co/datasets/Voxel51/motor_two_wheel_rider/resolve/main/data/06_004.mp4",
+            "path": "datasets\\raw\\MOTOR\\videos\\06_004.mp4",
+            "bytes": 778951,
+            "sha256": "14685911b1a4262f6a453797be7c972ccb10df8737ae7598eda5313906402583",
+            "attempts": 1
+          },
+          {
+            "status": "DOWNLOADED",
+            "url": "https://huggingface.co/datasets/Voxel51/motor_two_wheel_rider/resolve/main/data/07_030.mp4",
+            "path": "datasets\\raw\\MOTOR\\videos\\07_030.mp4",
+            "bytes": 786387,
+            "sha256": "06632c507223d2e086c1aef2335ebc6adb32252f3583386fc88aa72ea617fbb2",
+            "attempts": 1
+          }
+        ]
+      },
+      "MORTH_2024_STATS": {
+        "dataset": "MORTH_2024_STATS",
+        "source": "https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf",
+        "license": "Government of India public report (reference statistics only \u2014 NOT CV training data)",
+        "status": "DOWNLOADED",
+        "file": {
+          "status": "DOWNLOADED",
+          "url": "https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf",
+          "path": "datasets\\raw\\MORTH\\Road_Accidents_in_India_2024.pdf",
+          "bytes": 37592211,
+          "sha256": "70a2cf4a92c7074d13502a84ce25d606ce4655d4e7e79d49740c97fd908600ea",
+          "attempts": 1
+        }
+      },
+      "SIDDI": {
+        "dataset": "SIDDI",
+        "source": "https://drive.google.com/drive/folders/1roseEnOTW7dPQ_dtyIUZb5bVYuCyiRKW?usp=sharing",
+        "status": "MANUAL_ACCESS_OR_GDRIVE_ERROR",
+        "error": "download_folder() got an unexpected keyword argument 'remaining_ok'",
+        "manual_steps": "Open the official Google Drive folder in a browser, confirm IIIT Sri City EIDS Lab research terms, and place permitted videos under datasets/raw/SIDDI/videos/."
+      },
+      "EOT": {
+        "dataset": "EOT",
+        "source": "https://github.com/NaveenKumar-1311/EoT-EyeonTraffic",
+        "status": "CODE_REPO_CLONED",
+        "path": "datasets\\raw\\EOT\\_repo"
+      }
+    }
+  },
+  "extraction_manifest": {
+    "schema_version": "1.0.0",
+    "extracted_at": "2026-12-24T23:03:32.272626+00:00",
+    "datasets": {
+      "IDD": {
+        "status": "EXTRACTED",
+        "images_extracted": 1100,
+        "skipped_rows": 0,
+        "shards": [
+          {
+            "shard": "train-00000-of-00034.parquet",
+            "official_split": "train",
+            "extracted": 550
+          },
+          {
+            "shard": "validation-00000-of-00011.parquet",
+            "official_split": "val",
+            "extracted": 550
+          }
+        ],
+        "class_counts_raw": {
+          "motorcycle": 2829,
+          "rider": 2778,
+          "car": 2660,
+          "person": 2220,
+          "traffic sign": 431,
+          "autorickshaw": 885,
+          "truck": 770,
+          "vehicle fallback": 599,
+          "bus": 548
+        },
+        "output_dir": "datasets\\extracted\\IDD"
+      },
+      "INDIAN_ROAD": {
+        "status": "EXTRACTED",
+        "files_extracted": 900,
+        "images": 300,
+        "annotations": 300,
+        "segmentation_masks": 300,
+        "output_dir": "datasets\\extracted\\INDIAN_ROAD"
+      },
+      "MOTOR": {
+        "status": "READY_DIRECT_MP4",
+        "videos": [
+          "datasets\\raw\\MOTOR\\videos\\06_004.mp4",
+          "datasets\\raw\\MOTOR\\videos\\07_030.mp4",
+          "datasets\\raw\\MOTOR\\videos\\10_047.mp4",
+          "datasets\\raw\\MOTOR\\videos\\10_074.mp4"
+        ],
+        "count": 4
+      },
+      "ITD": {
+        "status": "SAMPLE_IMAGES_READY",
+        "sample_images": 3
+      }
+    }
+  },
+  "split_manifest": {
+    "schema_version": "1.0.0",
+    "generated_at": "2026-12-24T23:04:15.099346+00:00",
+    "random_seed": 42,
+    "dataset_yaml": "datasets\\training\\suraksha_vru.yaml",
+    "classes": {
+      "0": "pedestrian",
+      "1": "motorcycle",
+      "2": "bicycle",
+      "3": "auto_rickshaw",
+      "4": "car",
+      "5": "bus",
+      "6": "truck",
+      "7": "two_wheeler_rider"
+    },
+    "total_images": 1049,
+    "total_boxes": 12636,
+    "scene_count": 804,
+    "split_counts": {
+      "train": 442,
+      "val": 293,
+      "test": 314
+    },
+    "split_ratios_actual": {
+      "train": 0.4214,
+      "val": 0.2793,
+      "test": 0.2993
+    },
+    "dataset_counts_by_split": {
+      "train": {
+        "IDD": 442
+      },
+      "val": {
+        "IDD": 293
+      },
+      "test": {
+        "IDD": 314
+      }
+    },
+    "class_counts_by_split": {
+      "train": {
+        "bus": 159,
+        "auto_rickshaw": 350,
+        "car": 854,
+        "motorcycle": 995,
+        "two_wheeler_rider": 978,
+        "pedestrian": 916,
+        "truck": 271
+      },
+      "val": {
+        "truck": 219,
+        "pedestrian": 592,
+        "car": 864,
+        "motorcycle": 931,
+        "two_wheeler_rider": 947,
+        "auto_rickshaw": 300,
+        "bus": 165
+      },
+      "test": {
+        "motorcycle": 886,
+        "two_wheeler_rider": 841,
+        "truck": 276,
+        "car": 936,
+        "pedestrian": 703,
+        "auto_rickshaw": 234,
+        "bus": 219
+      }
+    },
+    "leakage_check_passed": true,
+    "sequence_counts": {
+      "train": 380,
+      "val": 210,
+      "test": 214
+    }
+  },
+  "quality_report": {
+    "generated_at": "2026-12-24T23:04:15.268830+00:00",
+    "source_stats": {
+      "IDD": {
+        "accepted_samples": 1062,
+        "ignored_classes": 1030,
+        "empty_after_mapping": 38
+      },
+      "INDIAN_ROAD": {
+        "accepted_samples": 299,
+        "ignored_classes": 650,
+        "empty_after_mapping": 1,
+        "qa_status": "QUARANTINED_NOISY_AUTO_LABELS",
+        "qa_note": "Visual QA found misaligned machine-generated bounding boxes (e.g., bus/bicycle/rider on foliage/sky, confidence ~0.65). Excluded from training pending human re-annotation."
+      }
+    },
+    "quality_checks": {
+      "raw_candidates": 1062,
+      "corrupt_images_removed": 0,
+      "exact_sha256_duplicates_removed": 0,
+      "near_duplicates_dhash_removed": 13,
+      "unique_valid_images": 1049,
+      "total_valid_bboxes": 12636,
+      "leakage_check_passed": true,
+      "top_resolutions": {
+        "1920x1080": 897,
+        "1280x964": 110,
+        "1921x1080": 23,
+        "1280x720": 19
+      },
+      "environmental_conditions": {
+        "unknown": 1049
+      }
+    },
+    "class_totals": {
+      "bus": 543,
+      "auto_rickshaw": 884,
+      "car": 2654,
+      "motorcycle": 2812,
+      "two_wheeler_rider": 2766,
+      "pedestrian": 2211,
+      "truck": 766
+    },
+    "videos": [
+      {
+        "dataset": "MOTOR",
+        "path": "datasets\\raw\\MOTOR\\videos\\06_004.mp4",
+        "size_mb": 0.78,
+        "width": 1920,
+        "height": 1080,
+        "fps": 30.0,
+        "frame_count": 30,
+        "duration_s": 1.0,
+        "status": "VALID"
+      },
+      {
+        "dataset": "MOTOR",
+        "path": "datasets\\raw\\MOTOR\\videos\\07_030.mp4",
+        "size_mb": 0.79,
+        "width": 1920,
+        "height": 1080,
+        "fps": 30.0,
+        "frame_count": 30,
+        "duration_s": 1.0,
+        "status": "VALID"
+      },
+      {
+        "dataset": "MOTOR",
+        "path": "datasets\\raw\\MOTOR\\videos\\10_047.mp4",
+        "size_mb": 0.66,
+        "width": 1920,
+        "height": 1080,
+        "fps": 30.0,
+        "frame_count": 30,
+        "duration_s": 1.0,
+        "status": "VALID"
+      },
+      {
+        "dataset": "MOTOR",
+        "path": "datasets\\raw\\MOTOR\\videos\\10_074.mp4",
+        "size_mb": 5.49,
+        "width": 1920,
+        "height": 1080,
+        "fps": 30.0,
+        "frame_count": 300,
+        "duration_s": 10.0,
+        "status": "VALID"
+      }
+    ],
+    "storage_mb": {
+      "raw": 1382.09,
+      "extracted": 649.82,
+      "training_ready": 461.21,
+      "total": 2493.11
+    },
+    "preview_assets": {
+      "annotations_grid": "datasets/reports/real_annotations_preview.jpg",
+      "class_distribution_chart": "datasets/reports/class_distribution.png"
+    }
+  },
+  "latest_experiment": {
+    "run_name": "suraksha_vru_yolov8n",
+    "status": "COMPLETED",
+    "trained_at": "2026-12-24T23:09:04.777252+00:00",
+    "duration_s": 275.83,
+    "hardware": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.14.3",
+      "torch": "2.16.0+cpu",
+      "cuda_available": false,
+      "cpu_count": 20,
+      "ram_total_gb": 15.63,
+      "ram_available_gb": 2.74,
+      "device": "cpu",
+      "physical_gpu_detected": "NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB",
+      "note": "PyTorch build is CPU-only; training executes on CPU fallback. Install CUDA PyTorch wheel on Python 3.12/3.13 or run on GPU cloud for faster multi-epoch full-dataset runs."
+    },
+    "config": {
+      "base_model": "yolov8n.pt",
+      "epochs": 8,
+      "imgsz": 320,
+      "batch": 8,
+      "patience": 5,
+      "seed": 42,
+      "max_train_images": 240,
+      "data_yaml": "training\\experiments\\suraksha_vru_yolov8n_data_subset.yaml"
+    },
+    "dataset_summary": {
+      "split_counts": {
+        "train": 442,
+        "val": 293,
+        "test": 314
+      },
+      "classes": {
+        "0": "pedestrian",
+        "1": "motorcycle",
+        "2": "bicycle",
+        "3": "auto_rickshaw",
+        "4": "car",
+        "5": "bus",
+        "6": "truck",
+        "7": "two_wheeler_rider"
+      },
+      "leakage_check_passed": true
+    },
+    "artifacts": {
+      "best_checkpoint": "training\\checkpoints\\suraksha_vru_yolov8n\\weights\\best.pt",
+      "last_checkpoint": "training\\checkpoints\\suraksha_vru_yolov8n\\weights\\last.pt",
+      "trained_model_copy": "models\\trained\\suraksha_vru_yolov8n.pt",
+      "trained_model_sha256": "ddd5f3c6e4cf259e903105eb42ccb2e1d0c4d6b1b9ec281ea1f0e49cfb74c56c",
+      "trained_model_size_mb": 6.46,
+      "results_csv": "training\\checkpoints\\suraksha_vru_yolov8n\\results.csv",
+      "advanced_training_graphs": "training\\evaluation\\advanced_training_graphs.png"
+    },
+    "final_val_metrics": {
+      "epoch": 8.0,
+      "time": 258.618,
+      "train/box_loss": 1.55833,
+      "train/cls_loss": 1.32411,
+      "train/dfl_loss": 1.09463,
+      "metrics/precision(B)": 0.43613,
+      "metrics/recall(B)": 0.1998,
+      "metrics/mAP50(B)": 0.20147,
+      "metrics/mAP50-95(B)": 0.12202,
+      "val/box_loss": 1.72303,
+      "val/cls_loss": 1.469,
+      "val/dfl_loss": 1.09962,
+      "lr/pg0": 0.00011,
+      "lr/pg1": 0.00011,
+      "lr/pg2": 0.00011
+    },
+    "epoch_history": [
+      {
+        "epoch": 1.0,
+        "time": 34.3749,
+        "train/box_loss": 1.78328,
+        "train/cls_loss": 2.56957,
+        "train/dfl_loss": 1.229,
+        "metrics/precision(B)": 0.28047,
+        "metrics/recall(B)": 0.15705,
+        "metrics/mAP50(B)": 0.12742,
+        "metrics/mAP50-95(B)": 0.07513,
+        "val/box_loss": 1.7905,
+        "val/cls_loss": 3.04304,
+        "val/dfl_loss": 1.13573,
+        "lr/pg0": 0.00027,
+        "lr/pg1": 0.00027,
+        "lr/pg2": 0.00027
+      },
+      {
+        "epoch": 2.0,
+        "time": 65.336,
+        "train/box_loss": 1.72653,
+        "train/cls_loss": 1.74338,
+        "train/dfl_loss": 1.17419,
+        "metrics/precision(B)": 0.30898,
+        "metrics/recall(B)": 0.1815,
+        "metrics/mAP50(B)": 0.13829,
+        "metrics/mAP50-95(B)": 0.07513,
+        "val/box_loss": 1.88184,
+        "val/cls_loss": 2.18392,
+        "val/dfl_loss": 1.16127,
+        "lr/pg0": 0.00048,
+        "lr/pg1": 0.00048,
+        "lr/pg2": 0.00048
+      },
+      {
+        "epoch": 3.0,
+        "time": 95.2831,
+        "train/box_loss": 1.6917,
+        "train/cls_loss": 1.6216,
+        "train/dfl_loss": 1.17774,
+        "metrics/precision(B)": 0.3524,
+        "metrics/recall(B)": 0.19224,
+        "metrics/mAP50(B)": 0.16004,
+        "metrics/mAP50-95(B)": 0.08758,
+        "val/box_loss": 1.87383,
+        "val/cls_loss": 1.88422,
+        "val/dfl_loss": 1.12761,
+        "lr/pg0": 0.00062,
+        "lr/pg1": 0.00062,
+        "lr/pg2": 0.00062
+      },
+      {
+        "epoch": 4.0,
+        "time": 125.627,
+        "train/box_loss": 1.72836,
+        "train/cls_loss": 1.58676,
+        "train/dfl_loss": 1.17473,
+        "metrics/precision(B)": 0.37488,
+        "metrics/recall(B)": 0.18336,
+        "metrics/mAP50(B)": 0.17885,
+        "metrics/mAP50-95(B)": 0.1024,
+        "val/box_loss": 1.87999,
+        "val/cls_loss": 1.69292,
+        "val/dfl_loss": 1.13226,
+        "lr/pg0": 0.00052,
+        "lr/pg1": 0.00052,
+        "lr/pg2": 0.00052
+      },
+      {
+        "epoch": 5.0,
+        "time": 155.972,
+        "train/box_loss": 1.67052,
+        "train/cls_loss": 1.54369,
+        "train/dfl_loss": 1.13189,
+        "metrics/precision(B)": 0.37935,
+        "metrics/recall(B)": 0.19285,
+        "metrics/mAP50(B)": 0.17802,
+        "metrics/mAP50-95(B)": 0.10764,
+        "val/box_loss": 1.81787,
+        "val/cls_loss": 1.63221,
+        "val/dfl_loss": 1.12629,
+        "lr/pg0": 0.00042,
+        "lr/pg1": 0.00042,
+        "lr/pg2": 0.00042
+      },
+      {
+        "epoch": 6.0,
+        "time": 194.435,
+        "train/box_loss": 1.66221,
+        "train/cls_loss": 1.49062,
+        "train/dfl_loss": 1.12586,
+        "metrics/precision(B)": 0.40971,
+        "metrics/recall(B)": 0.20362,
+        "metrics/mAP50(B)": 0.19674,
+        "metrics/mAP50-95(B)": 0.11875,
+        "val/box_loss": 1.77105,
+        "val/cls_loss": 1.5276,
+        "val/dfl_loss": 1.10961,
+        "lr/pg0": 0.00032,
+        "lr/pg1": 0.00032,
+        "lr/pg2": 0.00032
+      },
+      {
+        "epoch": 7.0,
+        "time": 227.881,
+        "train/box_loss": 1.64594,
+        "train/cls_loss": 1.43873,
+        "train/dfl_loss": 1.11595,
+        "metrics/precision(B)": 0.38139,
+        "metrics/recall(B)": 0.20705,
+        "metrics/mAP50(B)": 0.19625,
+        "metrics/mAP50-95(B)": 0.11789,
+        "val/box_loss": 1.76614,
+        "val/cls_loss": 1.50686,
+        "val/dfl_loss": 1.11142,
+        "lr/pg0": 0.00021,
+        "lr/pg1": 0.00021,
+        "lr/pg2": 0.00021
+      },
+      {
+        "epoch": 8.0,
+        "time": 258.618,
+        "train/box_loss": 1.55833,
+        "train/cls_loss": 1.32411,
+        "train/dfl_loss": 1.09463,
+        "metrics/precision(B)": 0.43613,
+        "metrics/recall(B)": 0.1998,
+        "metrics/mAP50(B)": 0.20147,
+        "metrics/mAP50-95(B)": 0.12202,
+        "val/box_loss": 1.72303,
+        "val/cls_loss": 1.469,
+        "val/dfl_loss": 1.09962,
+        "lr/pg0": 0.00011,
+        "lr/pg1": 0.00011,
+        "lr/pg2": 0.00011
+      }
+    ],
+    "promotion_status": "PENDING_HUMAN_REVIEW"
+  },
+  "model_comparison": {
+    "evaluated_at": "2026-12-24T23:09:45.909361+00:00",
+    "test_split": "datasets/testing/ (strictly held-out sequence groups)",
+    "baseline": {
+      "label": "Pretrained YOLOv8n (COCO baseline)",
+      "model_path": "models\\pretrained\\yolov8n.pt",
+      "model_size_mb": 6.55,
+      "test_images_evaluated": 150,
+      "imgsz": 320,
+      "conf_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "overall": {
+        "precision_micro": 0.5931,
+        "recall_micro": 0.1457,
+        "f1_micro": 0.2339,
+        "mAP50_native": null,
+        "mAP50_95_native": null,
+        "tp": 309,
+        "fp": 212,
+        "fn": 1812,
+        "avg_latency_ms": 36.78,
+        "fps": 27.19
+      },
+      "per_class": {
+        "pedestrian": {
+          "gt_count": 377,
+          "tp": 54,
+          "fp": 105,
+          "fn": 323,
+          "precision": 0.3396,
+          "recall": 0.1432,
+          "f1": 0.2015
+        },
+        "motorcycle": {
+          "gt_count": 441,
+          "tp": 58,
+          "fp": 12,
+          "fn": 383,
+          "precision": 0.8286,
+          "recall": 0.1315,
+          "f1": 0.227
+        },
+        "bicycle": {
+          "gt_count": 0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "auto_rickshaw": {
+          "gt_count": 106,
+          "tp": 0,
+          "fp": 0,
+          "fn": 106,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "car": {
+          "gt_count": 501,
+          "tp": 151,
+          "fp": 53,
+          "fn": 350,
+          "precision": 0.7402,
+          "recall": 0.3014,
+          "f1": 0.4284
+        },
+        "bus": {
+          "gt_count": 112,
+          "tp": 22,
+          "fp": 15,
+          "fn": 90,
+          "precision": 0.5946,
+          "recall": 0.1964,
+          "f1": 0.2953
+        },
+        "truck": {
+          "gt_count": 136,
+          "tp": 24,
+          "fp": 26,
+          "fn": 112,
+          "precision": 0.48,
+          "recall": 0.1765,
+          "f1": 0.2581
+        },
+        "two_wheeler_rider": {
+          "gt_count": 448,
+          "tp": 0,
+          "fp": 0,
+          "fn": 448,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    },
+    "finetuned": {
+      "label": "Fine-Tuned SURAKSHA-VRU YOLOv8n",
+      "model_path": "models\\trained\\suraksha_vru_yolov8n.pt",
+      "model_size_mb": 6.46,
+      "test_images_evaluated": 150,
+      "imgsz": 320,
+      "conf_threshold": 0.25,
+      "iou_threshold": 0.5,
+      "overall": {
+        "precision_micro": 0.738,
+        "recall_micro": 0.2032,
+        "f1_micro": 0.3187,
+        "mAP50_native": 0.2186,
+        "mAP50_95_native": 0.1305,
+        "tp": 431,
+        "fp": 153,
+        "fn": 1690,
+        "avg_latency_ms": 35.49,
+        "fps": 28.17
+      },
+      "per_class": {
+        "pedestrian": {
+          "gt_count": 377,
+          "tp": 37,
+          "fp": 23,
+          "fn": 340,
+          "precision": 0.6167,
+          "recall": 0.0981,
+          "f1": 0.1693
+        },
+        "motorcycle": {
+          "gt_count": 441,
+          "tp": 113,
+          "fp": 25,
+          "fn": 328,
+          "precision": 0.8188,
+          "recall": 0.2562,
+          "f1": 0.3903
+        },
+        "bicycle": {
+          "gt_count": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "auto_rickshaw": {
+          "gt_count": 106,
+          "tp": 18,
+          "fp": 20,
+          "fn": 88,
+          "precision": 0.4737,
+          "recall": 0.1698,
+          "f1": 0.25
+        },
+        "car": {
+          "gt_count": 501,
+          "tp": 145,
+          "fp": 46,
+          "fn": 356,
+          "precision": 0.7592,
+          "recall": 0.2894,
+          "f1": 0.4191
+        },
+        "bus": {
+          "gt_count": 112,
+          "tp": 24,
+          "fp": 10,
+          "fn": 88,
+          "precision": 0.7059,
+          "recall": 0.2143,
+          "f1": 0.3288
+        },
+        "truck": {
+          "gt_count": 136,
+          "tp": 18,
+          "fp": 12,
+          "fn": 118,
+          "precision": 0.6,
+          "recall": 0.1324,
+          "f1": 0.2169
+        },
+        "two_wheeler_rider": {
+          "gt_count": 448,
+          "tp": 76,
+          "fp": 17,
+          "fn": 372,
+          "precision": 0.8172,
+          "recall": 0.1696,
+          "f1": 0.281
+        }
+      }
+    },
+    "delta": {
+      "precision_micro": 0.1449,
+      "recall_micro": 0.0575,
+      "f1_micro": 0.0848
+    },
+    "comparison_chart": "training\\evaluation\\model_comparison.png"
+  },
+  "video_inference": {
+    "generated_at": "2026-12-24T23:10:52.739171+00:00",
+    "source_category": "DATASET_REPLAY",
+    "video_file": "datasets\\raw\\MOTOR\\videos\\10_074.mp4",
+    "model_version": "suraksha_vru_yolov8n.pt",
+    "frames_processed": 120,
+    "input_resolution": [
+      1920,
+      1080
+    ],
+    "input_fps": 30.0,
+    "avg_inference_latency_ms": 34.93,
+    "measured_processing_fps": 28.63,
+    "unique_track_ids": 18,
+    "detections_by_class": {
+      "car": 80,
+      "two_wheeler_rider": 237,
+      "motorcycle": 182,
+      "auto_rickshaw": 93,
+      "truck": 11,
+      "bus": 2
+    },
+    "risk_state_frame_counts": {
+      "NORMAL": 64,
+      "DEGRADED": 56
+    },
+    "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+    "note": "Image-space analysis only. Metric TTC/PET require site-specific ground-plane homography calibration.",
+    "risk_events_sample": [
+      {
+        "frame": 3,
+        "timestamp_s": 0.1,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 4,
+        "timestamp_s": 0.13,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 5,
+        "timestamp_s": 0.17,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 10,
+        "timestamp_s": 0.33,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 11,
+        "timestamp_s": 0.37,
+        "involved": [
+          "motor_1",
+          "motor_9"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 11,
+        "timestamp_s": 0.37,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 12,
+        "timestamp_s": 0.4,
+        "involved": [
+          "motor_1",
+          "motor_9"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 12,
+        "timestamp_s": 0.4,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Insufficient detection/tracking confidence to estimate conflict risk."
+      },
+      {
+        "frame": 13,
+        "timestamp_s": 0.43,
+        "involved": [
+          "motor_1",
+          "motor_9"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 13,
+        "timestamp_s": 0.43,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 14,
+        "timestamp_s": 0.47,
+        "involved": [
+          "motor_1",
+          "motor_9"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 14,
+        "timestamp_s": 0.47,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 15,
+        "timestamp_s": 0.5,
+        "involved": [
+          "motor_1",
+          "motor_9"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 15,
+        "timestamp_s": 0.5,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 16,
+        "timestamp_s": 0.53,
+        "involved": [
+          "motor_1",
+          "motor_9"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 16,
+        "timestamp_s": 0.53,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 17,
+        "timestamp_s": 0.57,
+        "involved": [
+          "motor_1",
+          "motor_9"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 17,
+        "timestamp_s": 0.57,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 18,
+        "timestamp_s": 0.6,
+        "involved": [
+          "motor_1",
+          "motor_9"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 18,
+        "timestamp_s": 0.6,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 19,
+        "timestamp_s": 0.63,
+        "involved": [
+          "motor_1",
+          "motor_9"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 19,
+        "timestamp_s": 0.63,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 20,
+        "timestamp_s": 0.67,
+        "involved": [
+          "motor_1",
+          "motor_9"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 20,
+        "timestamp_s": 0.67,
+        "involved": [
+          "motor_1",
+          "motor_3"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      },
+      {
+        "frame": 21,
+        "timestamp_s": 0.7,
+        "involved": [
+          "motor_1",
+          "motor_9"
+        ],
+        "risk_level": "UNKNOWN",
+        "calibration_status": "UNCALIBRATED_IMAGE_SPACE",
+        "ttc_seconds": null,
+        "reason": "Camera view is uncalibrated; real-world TTC cannot be calculated safely."
+      }
+    ],
+    "outputs": {
+      "four_panel_image": "datasets\\reports\\video_intelligence_4panel.jpg",
+      "annotated_replay_mp4": "datasets\\demo\\motor_replay_annotated.mp4"
+    }
+  },
+  "checksum_verification": {
+    "verified_at": "2026-12-24T23:00:10.719243+00:00",
+    "passed": 7,
+    "failed": 0,
+    "ok": true,
+    "checks": [
+      {
+        "dataset": "IDD",
+        "path": "datasets\\raw\\IDD\\parquet\\train-00000-of-00034.parquet",
+        "bytes": 484630728,
+        "expected_sha256": "cee92bd0cbcdb59d...",
+        "actual_sha256": "cee92bd0cbcdb59d...",
+        "status": "OK"
+      },
+      {
+        "dataset": "IDD",
+        "path": "datasets\\raw\\IDD\\parquet\\validation-00000-of-00011.parquet",
+        "bytes": 464895037,
+        "expected_sha256": "2cb8827845d74f05...",
+        "actual_sha256": "2cb8827845d74f05...",
+        "status": "OK"
+      },
+      {
+        "dataset": "INDIAN_ROAD",
+        "path": "datasets\\raw\\INDIAN_ROAD\\tars\\train-00000-of-00646.tar",
+        "bytes": 298506240,
+        "expected_sha256": "f446b888e263138f...",
+        "actual_sha256": "f446b888e263138f...",
+        "status": "OK"
+      },
+      {
+        "dataset": "MOTOR",
+        "path": "datasets\\raw\\MOTOR\\videos\\10_047.mp4",
+        "bytes": 664451,
+        "expected_sha256": "f0581f5094a6bccf...",
+        "actual_sha256": "f0581f5094a6bccf...",
+        "status": "OK"
+      },
+      {
+        "dataset": "MOTOR",
+        "path": "datasets\\raw\\MOTOR\\videos\\06_004.mp4",
+        "bytes": 778951,
+        "expected_sha256": "14685911b1a4262f...",
+        "actual_sha256": "14685911b1a4262f...",
+        "status": "OK"
+      },
+      {
+        "dataset": "MOTOR",
+        "path": "datasets\\raw\\MOTOR\\videos\\07_030.mp4",
+        "bytes": 786387,
+        "expected_sha256": "06632c507223d2e0...",
+        "actual_sha256": "06632c507223d2e0...",
+        "status": "OK"
+      },
+      {
+        "dataset": "MORTH_2024_STATS",
+        "path": "datasets\\raw\\MORTH\\Road_Accidents_in_India_2024.pdf",
+        "bytes": 37592211,
+        "expected_sha256": "70a2cf4a92c7074d...",
+        "actual_sha256": "70a2cf4a92c7074d...",
+        "status": "OK"
+      }
+    ]
+  }
+}

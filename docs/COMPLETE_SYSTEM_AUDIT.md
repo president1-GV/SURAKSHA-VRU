@@ -1,40 +1,21 @@
-# Complete System Audit — SURAKSHA-VRU
+# SURAKSHA-VRU Complete System Audit
 
-**Audit Date:** 2026-12-25  
-**Live Website:** https://suraksha-vru.vercel.app/  
-**GitHub Repository:** https://github.com/president1-GV/SURAKSHA-VRU  
-**Supabase Backend:** `vajbplvyvnimwnbwcpyr` (PostgreSQL 17, `eu-west-1`)
+Date: 2026-12-25 · Branch: `docs/record-live-vercel-deploy` · Active App: `suraksha-app/` (Next.js 16.5.3) + `cv-engine/` (Python 3.14)
 
-## Honest Classification Matrix
-
-| Capability | Status | Evidence / Remaining Dependency |
-|---|---|---|
-| Public portal, MoRTH 2024 evidence & 6-stage architecture | **Fully implemented and verified** | Live on `https://suraksha-vru.vercel.app` (`HTTP 200`, security headers) |
-| Supabase Auth, RLS, private Storage, Realtime & 3 Edge Functions | **Fully implemented and verified** | Auth `200`, anon REST `401`, Edge Functions `health` `200` / unauth `401`, Auth URLs set |
-| Next.js 16 dashboard (29–31 routes, `/dashboard` redirect guard) | **Fully implemented and verified** | `LINT_EXIT=0`, `BUILD_EXIT=0`, live `307 /dashboard → /auth/login` |
-| Python `RoadSafetyOrchestrator`, TTC/PET, ConflictZone & OpenCV quality | **Fully implemented and verified** | 21+/21+ unit tests passing, real OpenCV 5.1 RANSAC homography (`0.0m` error) |
-| Indian Dataset Registry (all 9 datasets) & leakage-free prep script | **Implemented but unverified on real downloads** | `registry.json` + `prepare_dataset.py` + unit tests + `/dashboard/datasets`; raw GB datasets not downloaded |
-| 10 labeled `DEMO` scenarios & `/dashboard/demo` | **Fully implemented and verified (DEMO only)** | Strictly isolated from live DB rows |
-| Financial scenario calculator (`/dashboard/impact`) | **Fully implemented and verified (Estimates only)** | Editable Conservative / Base / Optimistic assumptions |
-| Model monitoring (`/dashboard/models`) | **Fully implemented and verified (Honest)** | Displays `NOT YET EVALUATED` for unmeasured metrics |
-| Authorized RTSP/CCTV live stream worker & YOLO/ByteTrack weights | **External permission required / Missing** | Needs `ultralytics`, licensed weights, and written camera authorization |
-| Real-world trained model metrics (mAP, IDF1, HOTA, false alerts/hr) | **Missing** | Requires permissioned, dual-annotated Indian crossing footage |
-| Physical LED/buzzer/ESP32 warning beacon | **External permission required / Missing** | No hardware connected; truthful `PENDING/UNACKNOWLEDGED` state only |
-| Exposed `sbp_...` token & `sb_secret_...` key rotation | **Security risk (User action)** | Must be rotated in Supabase Dashboard (`Access Tokens` & `API Keys`) |
-| Human-in-the-loop continuous learning retraining loop | **UI/schema ready, offline training pipeline pending** | Preserves officer reviews without auto-overwriting historical risk outputs |
-
-## Key Reference Architecture (from user's uploaded reference diagram)
-```text
-Authorized real-time Indian road footage  (Actual camera input)
-  ↓
-YOLO + ByteTrack  (Detection and movement tracking)
-  ↓
-TTC + PET + Trajectory Engine  (Calibrated conflict analysis)
-  ↓
-Explainable AI Risk Engine  (Preventive warning decision)
-  ↓
-Supabase + Real-Time Dashboard  (Event storage, alerts and officer review)
-  ↓
-Human-reviewed model improvement  (Validated datasets and future model training)
-```
-Note: Reference image showed an elevated oblique roadside view of Indian mixed traffic (auto-rickshaw, two-wheelers, hatchback, white van, pedestrian crossing, counting line, bounding boxes). Camera calibration (`RoadPlaneCalibrator`) is essential for oblique roadside angles before reporting metric speeds or TTC.
+| Feature | Existing implementation | Actual status | Missing functionality | Required fix | Priority |
+|---|---|---|---|---|---|
+| Active frontend (`suraksha-app/`) | Next.js 16.5.3 + React 19 + Tailwind v4 | Working and verified | Upgrade `/dashboard/datasets` into tabbed Dataset Intelligence Centre | Build interactive gallery, annotation viewer/editor, quality, training, evaluation, inference & replay tabs | P0 |
+| Legacy dashboard (`safecross-dashboard/index.html`) | Static HTML prototype | Partially implemented | Obsolete prototype — NOT deployed | Keep untouched as archive; do not deploy | P3 |
+| Dataset discovery (`scripts/datasets/discover_sources.py`) | Probes GitHub, HF, IDD, SIDDI, MoRTH | Working and verified | Add CLI wrapper (`scripts/suraksha_cli.py`) | Wrap all stages cleanly in unified CLI | P1 |
+| Dataset downloads (`scripts/datasets/download_datasets.py`) | Resumable HTTP, SHA-256, HF selective shard | Working and verified | SIDDI Google Drive manual browser access; ITD full request; `thirdeyelabs` HF gated | Document exact access steps honestly (never bypass) | P1 |
+| Local dataset storage (`datasets/`) | 2.49 GB raw + extracted + split | Working and verified | Export compact thumbnails + JSON metadata for interactive gallery | Build `export_gallery_assets.py` (24 real IDD + quarantined samples + real video MP4 preview) | P0 |
+| Dataset quality & QA gate (`scripts/datasets/build_dataset.py`) | PIL integrity, SHA-256, dHash, leakage check | Working and verified | Expose rejection manifest (`INDIAN_ROAD` quarantined) inside UI | Add Quarantine / Quality tab with downloadable JSON/CSV | P0 |
+| YOLO training (`training/train_detector.py`) | Real YOLOv8n fine-tuning (8 ep, 320px CPU) | Working and verified | Full GPU 50-ep @ 640px run blocked by CPU-only PyTorch wheel | Document CUDA setup & expose real epoch history charts | P1 |
+| Model evaluation (`training/evaluate_detector.py`) | COCO baseline vs fine-tuned on 150/314 held-out imgs | Working and verified | Surface interactive Charts/Console/System tabs in UI | Build tabbed metrics chart explorer using real `epoch_history` | P0 |
+| CV risk engine (`cv-engine/cv_engine/`) | Homography, trajectory, 2D TTC, zone PET, cooldown | Working and verified | Connect trajectory prediction schematic to dataset replay view | Render real trajectory + 4-stage motion prediction diagram | P1 |
+| Inference API (`cv-engine/api.py`) | FastAPI with `X-API-Key`, CORS, `/api/demo/run` | Implemented but unverified | Add real `/api/infer-image` endpoint serving trained `suraksha_vru_yolov8n.pt` | Wire safe, size-limited image inference endpoint | P1 |
+| Supabase migrations (`supabase/migrations/`) | Core + RLS + orgs/calibrations + ML pipeline migration | Partially implemented | `20261225080000_ml_pipeline_and_datasets.sql` pending remote apply | Blocked by MCP permission (`-32600`); apply via `supabase db push` | P0 |
+| Live CCTV / RTSP ingestion (`cv-engine/worker.py`) | SSRF-guarded OpenCV + ByteTrack worker | Implemented but unverified | No physical CCTV attached in current environment | Requires authorized site camera + homography calibration | P2 |
+| Automated unit tests (`cv-engine/tests/`) | 31 Python unit tests (risk, security, dataset, worker) | Working and verified | Add test for gallery exporter / CLI | Run full suite + Next.js production build | P1 |
+| Auth & RLS | Supabase Auth + `app_metadata.role` checks, `anon` revoked | Working and verified | Fine-grained `DATA_ENGINEER` / `ML_ENGINEER` roles in SQL | Document role extension in migration & security audit | P2 |
+| Deployment (Vercel) | `https://suraksha-vru.vercel.app/` live | Working and verified | Redeploy after explicit user approval | Keep local files out of Git; copy lightweight `/pipeline/` assets | P1 |

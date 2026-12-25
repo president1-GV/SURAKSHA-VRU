@@ -225,6 +225,73 @@ def run_demo(req: DemoRunRequest):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@app.post("/api/infer-image", dependencies=[Depends(verify_api_key)])
+async def infer_image(request: Request, conf: float = 0.25):
+    """Run real trained YOLO inference on an uploaded image (<= 8 MB JPEG/PNG/WEBP)."""
+    from pathlib import Path
+    import tempfile
+    import time
+
+    if not (0.05 <= conf <= 0.95):
+        raise HTTPException(status_code=400, detail="conf must be between 0.05 and 0.95")
+
+    body = await request.body()
+    if not body or len(body) > 8 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Image payload must be between 1 byte and 8 MB")
+
+    ct = (request.headers.get("content-type") or "").lower()
+    if not any(x in ct for x in ("image/jpeg", "image/png", "image/webp")):
+        raise HTTPException(status_code=415, detail="Unsupported Content-Type; send image/jpeg, image/png, or image/webp")
+
+    root = Path(__file__).resolve().parents[1]
+    weights = root / "models" / "trained" / "suraksha_vru_yolov8n.pt"
+    if not weights.is_file():
+        weights = root / "models" / "pretrained" / "yolov8n.pt"
+    if not weights.is_file():
+        raise HTTPException(status_code=503, detail="No trained YOLO weights found on worker")
+
+    try:
+        from PIL import Image
+        import io
+        from ultralytics import YOLO  # type: ignore
+
+        with Image.open(io.BytesIO(body)) as im:
+            w, h = im.size
+            rgb = im.convert("RGB")
+            with tempfile.NamedTemporaryFile(suffix=".jpg", delete=True) as tf:
+                rgb.save(tf.name, format="JPEG", quality=92)
+                model = YOLO(str(weights))
+                t0 = time.perf_counter()
+                res = model.predict(tf.name, imgsz=320, conf=conf, verbose=False)
+                latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        dets = []
+        if res and res[0].boxes is not None:
+            b = res[0].boxes
+            for xyxy, cidx, cf in zip(b.xyxy.tolist(), b.cls.tolist(), b.conf.tolist()):
+                x1, y1, x2, y2 = xyxy
+                dets.append({
+                    "class_id": int(cidx),
+                    "class_name": str(model.names.get(int(cidx), cidx)),
+                    "confidence": round(float(cf), 3),
+                    "x": round(max(0.0, x1) / w, 4),
+                    "y": round(max(0.0, y1) / h, 4),
+                    "w": round(max(0.0, x2 - x1) / w, 4),
+                    "h": round(max(0.0, y2 - y1) / h, 4),
+                })
+        return {
+            "model_version": weights.name,
+            "width": w,
+            "height": h,
+            "conf_threshold": conf,
+            "latency_ms": latency_ms,
+            "detection_count": len(dets),
+            "detections": dets,
+        }
+    except Exception as exc:
+        logger.exception("Image inference failed: %s", type(exc).__name__)
+        raise HTTPException(status_code=500, detail="Inference failed on provided image") from exc
+
+
 @app.get("/api/models")
 def list_models():
     caps = check_runtime_capabilities()
