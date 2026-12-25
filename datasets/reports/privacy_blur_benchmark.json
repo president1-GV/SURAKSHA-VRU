@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-12-25T08:37:26.729027+00:00",
+  "dataset_split": "datasets/testing/images (strictly held-out IDD Indian road test images)",
+  "images_evaluated": 50,
+  "gt_person_or_rider_boxes": 436,
+  "gt_motorized_vehicle_boxes": 658,
+  "cascade_status": {
+    "frontal_face": false,
+    "profile_face": false,
+    "plate_cascade": false
+  },
+  "haar_cascade_only": {
+    "faces_blurred": 0,
+    "plates_blurred": 0,
+    "mean_latency_ms": 7.62,
+    "median_latency_ms": 5.28,
+    "p95_latency_ms": 17.2,
+    "fps": 131.18
+  },
+  "yolo_roi_gaussian": {
+    "face_rois_blurred": 436,
+    "plate_rois_blurred": 658,
+    "mean_latency_ms": 49.08,
+    "median_latency_ms": 25.29,
+    "p95_latency_ms": 199.39,
+    "fps": 20.37
+  },
+  "yolo_roi_pixelate": {
+    "mean_latency_ms": 8.3,
+    "median_latency_ms": 6.94,
+    "p95_latency_ms": 13.46,
+    "fps": 120.48
+  },
+  "warnings": [
+    "FACE_CASCADE_UNAVAILABLE",
+    "INDIAN_PLATE_CASCADE_NOT_BENCHMARKED",
+    "PLATE_CASCADE_UNAVAILABLE"
+  ],
+  "honesty_note": "Haar cascades alone detect only a subset of distant/angled Indian faces and plates (generic Russian plate XML is NOT calibrated for Indian HSRP fonts). Combining detector ROIs with manual QA is recommended prior to sharing retained road footage."
+}
