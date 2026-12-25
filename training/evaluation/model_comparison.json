@@ -1,95 +1,95 @@
 {
-  "evaluated_at": "2026-12-25T05:29:05.687463+00:00",
+  "evaluated_at": "2026-12-25T05:35:16.957882+00:00",
   "test_split": "datasets/testing/ (strictly held-out sequence groups)",
   "baseline": {
     "label": "Pretrained YOLOv8n (COCO baseline)",
     "model_path": "models\\pretrained\\yolov8n.pt",
     "model_size_mb": 6.55,
-    "test_images_evaluated": 200,
+    "test_images_evaluated": 517,
     "imgsz": 512,
     "conf_threshold": 0.25,
     "iou_threshold": 0.5,
     "overall": {
-      "precision_micro": 0.618,
-      "recall_micro": 0.1982,
-      "f1_micro": 0.3001,
+      "precision_micro": 0.6132,
+      "recall_micro": 0.1922,
+      "f1_micro": 0.2927,
       "mAP50_native": null,
       "mAP50_95_native": null,
-      "tp": 589,
-      "fp": 364,
-      "fn": 2383,
-      "avg_latency_ms": 55.91,
-      "fps": 17.88
+      "tp": 1276,
+      "fp": 805,
+      "fn": 5362,
+      "avg_latency_ms": 36.04,
+      "fps": 27.75
     },
     "per_class": {
       "pedestrian": {
-        "gt_count": 509,
-        "tp": 114,
-        "fp": 197,
-        "fn": 395,
-        "precision": 0.3666,
-        "recall": 0.224,
-        "f1": 0.278
+        "gt_count": 1149,
+        "tp": 252,
+        "fp": 388,
+        "fn": 897,
+        "precision": 0.3937,
+        "recall": 0.2193,
+        "f1": 0.2817
       },
       "motorcycle": {
-        "gt_count": 584,
-        "tp": 113,
-        "fp": 17,
-        "fn": 471,
-        "precision": 0.8692,
-        "recall": 0.1935,
-        "f1": 0.3165
+        "gt_count": 1383,
+        "tp": 255,
+        "fp": 36,
+        "fn": 1128,
+        "precision": 0.8763,
+        "recall": 0.1844,
+        "f1": 0.3047
       },
       "bicycle": {
         "gt_count": 0,
         "tp": 0,
-        "fp": 0,
+        "fp": 3,
         "fn": 0,
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0
       },
       "auto_rickshaw": {
-        "gt_count": 165,
+        "gt_count": 408,
         "tp": 0,
         "fp": 0,
-        "fn": 165,
+        "fn": 408,
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0
       },
       "car": {
-        "gt_count": 705,
-        "tp": 272,
-        "fp": 70,
-        "fn": 433,
-        "precision": 0.7953,
-        "recall": 0.3858,
-        "f1": 0.5196
+        "gt_count": 1549,
+        "tp": 596,
+        "fp": 179,
+        "fn": 953,
+        "precision": 0.769,
+        "recall": 0.3848,
+        "f1": 0.5129
       },
       "bus": {
-        "gt_count": 183,
-        "tp": 42,
-        "fp": 19,
-        "fn": 141,
-        "precision": 0.6885,
-        "recall": 0.2295,
-        "f1": 0.3443
+        "gt_count": 348,
+        "tp": 75,
+        "fp": 42,
+        "fn": 273,
+        "precision": 0.641,
+        "recall": 0.2155,
+        "f1": 0.3226
       },
       "truck": {
-        "gt_count": 222,
-        "tp": 48,
-        "fp": 61,
-        "fn": 174,
-        "precision": 0.4404,
-        "recall": 0.2162,
-        "f1": 0.29
+        "gt_count": 464,
+        "tp": 98,
+        "fp": 157,
+        "fn": 366,
+        "precision": 0.3843,
+        "recall": 0.2112,
+        "f1": 0.2726
       },
       "two_wheeler_rider": {
-        "gt_count": 604,
+        "gt_count": 1337,
         "tp": 0,
         "fp": 0,
-        "fn": 604,
+        "fn": 1337,
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0
@@ -98,42 +98,42 @@
   },
   "finetuned": {
     "label": "Fine-Tuned SURAKSHA-VRU YOLOv8n",
-    "model_path": "models\\trained\\suraksha_vru_yolov8n_50ep_gpu.pt",
+    "model_path": "training\\checkpoints\\suraksha_vru_yolov8n_50ep_gpu\\weights\\best.pt",
     "model_size_mb": 6.48,
-    "test_images_evaluated": 200,
+    "test_images_evaluated": 517,
     "imgsz": 512,
     "conf_threshold": 0.25,
     "iou_threshold": 0.5,
     "overall": {
-      "precision_micro": 0.7416,
-      "recall_micro": 0.3631,
-      "f1_micro": 0.4875,
+      "precision_micro": 0.734,
+      "recall_micro": 0.3463,
+      "f1_micro": 0.4706,
       "mAP50_native": 0.389,
       "mAP50_95_native": 0.2396,
-      "tp": 1079,
-      "fp": 376,
-      "fn": 1893,
-      "avg_latency_ms": 58.94,
-      "fps": 16.97
+      "tp": 2299,
+      "fp": 833,
+      "fn": 4339,
+      "avg_latency_ms": 33.12,
+      "fps": 30.19
     },
     "per_class": {
       "pedestrian": {
-        "gt_count": 509,
-        "tp": 114,
-        "fp": 31,
-        "fn": 395,
-        "precision": 0.7862,
-        "recall": 0.224,
-        "f1": 0.3486
+        "gt_count": 1149,
+        "tp": 239,
+        "fp": 64,
+        "fn": 910,
+        "precision": 0.7888,
+        "recall": 0.208,
+        "f1": 0.3292
       },
       "motorcycle": {
-        "gt_count": 584,
-        "tp": 249,
-        "fp": 73,
-        "fn": 335,
-        "precision": 0.7733,
-        "recall": 0.4264,
-        "f1": 0.5497
+        "gt_count": 1383,
+        "tp": 547,
+        "fp": 152,
+        "fn": 836,
+        "precision": 0.7825,
+        "recall": 0.3955,
+        "f1": 0.5255
       },
       "bicycle": {
         "gt_count": 0,
@@ -145,56 +145,56 @@
         "f1": 0.0
       },
       "auto_rickshaw": {
-        "gt_count": 165,
-        "tp": 69,
-        "fp": 32,
-        "fn": 96,
-        "precision": 0.6832,
-        "recall": 0.4182,
-        "f1": 0.5188
+        "gt_count": 408,
+        "tp": 169,
+        "fp": 84,
+        "fn": 239,
+        "precision": 0.668,
+        "recall": 0.4142,
+        "f1": 0.5113
       },
       "car": {
-        "gt_count": 705,
-        "tp": 304,
-        "fp": 95,
-        "fn": 401,
-        "precision": 0.7619,
-        "recall": 0.4312,
-        "f1": 0.5507
+        "gt_count": 1549,
+        "tp": 671,
+        "fp": 236,
+        "fn": 878,
+        "precision": 0.7398,
+        "recall": 0.4332,
+        "f1": 0.5464
       },
       "bus": {
-        "gt_count": 183,
-        "tp": 65,
-        "fp": 37,
-        "fn": 118,
-        "precision": 0.6373,
-        "recall": 0.3552,
-        "f1": 0.4561
+        "gt_count": 348,
+        "tp": 124,
+        "fp": 73,
+        "fn": 224,
+        "precision": 0.6294,
+        "recall": 0.3563,
+        "f1": 0.455
       },
       "truck": {
-        "gt_count": 222,
-        "tp": 68,
-        "fp": 42,
-        "fn": 154,
-        "precision": 0.6182,
-        "recall": 0.3063,
-        "f1": 0.4096
+        "gt_count": 464,
+        "tp": 130,
+        "fp": 96,
+        "fn": 334,
+        "precision": 0.5752,
+        "recall": 0.2802,
+        "f1": 0.3768
       },
       "two_wheeler_rider": {
-        "gt_count": 604,
-        "tp": 210,
-        "fp": 66,
-        "fn": 394,
-        "precision": 0.7609,
-        "recall": 0.3477,
-        "f1": 0.4773
+        "gt_count": 1337,
+        "tp": 419,
+        "fp": 128,
+        "fn": 918,
+        "precision": 0.766,
+        "recall": 0.3134,
+        "f1": 0.4448
       }
     }
   },
   "delta": {
-    "precision_micro": 0.1236,
-    "recall_micro": 0.1649,
-    "f1_micro": 0.1874
+    "precision_micro": 0.1208,
+    "recall_micro": 0.1541,
+    "f1_micro": 0.1779
   },
   "comparison_chart": "training\\evaluation\\model_comparison.png"
 }
