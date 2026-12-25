@@ -2,69 +2,58 @@
 
 **AI-Powered Vulnerable Road User Collision Prevention System**
 
-> **Selected theme:** PS 2 — Protecting Two-Wheeler Riders and Pedestrians  
-> **Geographic scope:** India only | **Report type:** Problem analysis, technical research and pilot strategy  
-> **Status:** Research and planning document for hackathon ideation and prototype development
+> **Selected theme:** SIH Problem Statement PS 2 — Protecting Two-Wheeler Riders and Pedestrians  
+> **Geographic scope:** India only | **Live prototype:** https://suraksha-vru.vercel.app  
+> **Status:** Research & hackathon prototype (**`READY_WITH_DOCUMENTED_LIMITATIONS`** — NOT unattended public-road deployment ready)
 
-**Core proposal:** A low-cost roadside computer-vision system that detects and tracks pedestrians and two-wheelers, estimates potential movement conflicts, and activates a visual/audio warning when a defined risk condition is met.
+**Core objective:** A low-cost roadside computer-vision and risk-intelligence platform that detects and tracks pedestrians and two-wheelers, projects trajectories, computes mathematically defensible TTC/PET surrogate safety indicators, explains elevated risk, records anonymised events, and validates hazardous crossing scenarios inside a real **Eclipse SUMO + TraCI / Three.js 3D Digital Twin**.
 
 ---
 
-## Repository Contents & Implemented Architecture
+## Implemented Architecture & Repository Structure
 
 | Path | Description |
 | --- | --- |
-| [`suraksha-app/`](suraksha-app/) | **Next.js 16 + TypeScript + Tailwind v4 + shadcn/ui** web app: public portal, Supabase Auth, protected `/dashboard` (overview, risk events, incident review, cameras, private video upload, Leaflet/OSM hotspot map, alert devices, CSV export, `SIMULATED` TTC sandbox, system health, settings). |
-| [`supabase/`](supabase/) | Linked Supabase project (`vajbplvyvnimwnbwcpyr`, Postgres 17): 2 applied migrations (11 RLS-protected tables, `v_location_risk_summary` `security_invoker` view, 3 private Storage buckets, Realtime publication) + 3 `@supabase/server@1` Edge Functions (`health`, `ingest-risk-event`, `review-incident`). |
-| [`cv-engine/`](cv-engine/) | Python 3.14 modular computer-vision & explainable risk engine: configurable road-user classes (`auto_rickshaw` stress-test supported via config), homography calibration, rolling trajectory estimator, 2D TTC/PET calculator, cooldown deduplication, optional FastAPI server, and **9/9 passing stdlib unit tests**. |
-| [`docs/`](docs/) | System audit, security audit, database schema & RLS, AI/ML pipeline, dataset/research references, bug-fix log, deployment guide, and test results. |
-| [`RESEARCH_AND_PDF_ANALYSIS.md`](RESEARCH_AND_PDF_ANALYSIS.md) | Research traceability matrix reconciling all 3 project reports & verified statistics. |
+| [`suraksha-app/`](suraksha-app/) | **Next.js 16 + TypeScript + Tailwind v4 + shadcn/ui + Three.js** (`37` compiled routes): public research portal, Supabase Auth, protected `/dashboard` (Overview, Evaluator Command Centre with 95-Q bank, Three.js 3D Digital Twin with 6 camera presets & `S01`–`S25`, Dataset Intelligence Centre, AI Model Demo, GT Annotation Workbench, Acceptance 7-Q Evidence, Testing Lab, Leaflet/OSM Hotspot Map, Risk Events, Incident Review, Cameras, Videos, Devices, Reports/CSV, Health, Settings). |
+| [`supabase/`](supabase/) | Linked Supabase PostgreSQL 17 backend: **5 applied migrations** (RLS-protected tables, `v_location_risk_summary` `security_invoker` view, 3 private Storage buckets, Realtime publication, `simulation_scenarios`/`runs`/`events`) + **3 `@supabase/server@1` Edge Functions** (`health`, `ingest-risk-event`, `review-incident`). |
+| [`cv-engine/`](cv-engine/) | Python modular CV, risk & Digital Twin engine: **Eclipse SUMO 1.29.0 + TraCI** adapter (`simulation/`), RANSAC homography calibration, rolling trajectory estimator, 2D TTC/PET calculator, `RoadSafetyOrchestrator`, Baseline A/B/C/SURAKSHA-VRU evaluator (`evaluation/`), FastAPI service (`api.py`), SSRF-guarded worker (`worker.py`), and **53/53 passing Python tests**. |
+| [`docs/`](docs/) | Architecture, database schema, security audits, secret management, dataset provenance, model evaluation, 3D Digital Twin docs, cleanup reports, and compliance matrices. |
+| [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) | Security disclosure & rotation policy, contribution guidelines, and milestone changelog. |
 | [`safecross-dashboard/index.html`](safecross-dashboard/index.html) | Original SafeCross AI static prototype (preserved). |
-| [`SURAKSHA-VRU-Research-Library.pdf`](SURAKSHA-VRU-Research-Library.pdf) / [HTML](SURAKSHA-VRU-Research-Library.html) | Detailed research references, Indian traffic datasets, and technical resources (3 pages). |
-| [`SafeCross-AI-Research-Report.pdf`](SafeCross-AI-Research-Report.pdf) / [HTML](SafeCross-AI-Research-Report.html) | Original SafeCross AI technical, research, feasibility, and evaluator analysis (6 pages). |
+| [`SURAKSHA-VRU-Research-Library.pdf`](SURAKSHA-VRU-Research-Library.pdf) / [HTML](SURAKSHA-VRU-Research-Library.html) | Research references, Indian traffic datasets, and technical resources (3 pages). |
+| [`SafeCross-AI-Research-Report.pdf`](SafeCross-AI-Research-Report.pdf) / [HTML](SafeCross-AI-Research-Report.html) | Original SafeCross AI technical & feasibility report (6 pages). |
 
 ### Quick Start
 
 ```bash
-# 1. Run Python TTC / PET / Explainable Risk Engine unit tests (stdlib only)
+# 1. Copy environment templates (NEVER commit real .env files or secrets)
+cp suraksha-app/.env.example suraksha-app/.env.local
+cp cv-engine/.env.example cv-engine/.env
+
+# 2. Run Python CV, TTC/PET, Risk Engine & Digital Twin test suite
 cd cv-engine
 python -m unittest discover -s tests -v
 
-# 2. Configure env vars (copy from .env.example — never commit secrets)
-#    suraksha-app/.env.local -> NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-
-# 3. Run the Next.js 16 frontend & dashboard
+# 3. Start the Next.js 16 frontend & dashboard
 cd ../suraksha-app
-npm install
+npm ci
 npm run dev
 
-# 4. Verify lint & production build
+# 4. Run frontend lint & production build
 npm run lint && npm run build
 
-# 5. Deploy Supabase Edge Functions (when ready)
-npx supabase functions deploy health --no-verify-jwt
-npx supabase functions deploy ingest-risk-event --no-verify-jwt
-npx supabase functions deploy review-incident
+# 5. Optional: start FastAPI CV + SUMO simulation service locally
+cd ../cv-engine
+uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
-### Technical Documentation
+### Honest Current Implementation Status
 
-- [System Audit](docs/SYSTEM_AUDIT.md) · [Security Audit](docs/SECURITY_AUDIT.md) · [Database Schema & RLS](docs/DATABASE_SCHEMA.md)
-- [AI/ML Pipeline](docs/AI_ML_PIPELINE.md) · [Dataset & Research References](docs/DATASET_AND_RESEARCH_REFERENCES.md)
-- [Bug Fix Log](docs/BUG_FIX_LOG.md) · [Deployment Guide](docs/DEPLOYMENT_GUIDE.md) · [Test Results](docs/TEST_RESULTS.md)
-- [Research & PDF Traceability](RESEARCH_AND_PDF_ANALYSIS.md)
-
-### Current Implementation Status (Honest Summary)
-
-- **Supabase PostgreSQL, RLS, private Storage, Realtime:** Applied & advisor-checked on `vajbplvyvnimwnbwcpyr`.
-- **Python TTC/PET/Risk Engine:** 9/9 unit tests passing (live YOLO/ByteTrack inference requires optional OpenCV/Ultralytics + licensed weights).
-- **Next.js 16 Frontend:** Lint & production build verified locally (external hosting URL not yet deployed).
-- **Edge Functions:** Authored with `npm:@supabase/server@1`; deployment to remote pending.
-- **Physical warning hardware:** Schema & truthful delivery lifecycle ready; no physical hardware connected.
-
----
-
-# Full 14-Page India Road Safety Research Report
+- **Live Web App & Supabase Backend:** Deployed at https://suraksha-vru.vercel.app (`5/5` migrations, `3/3` Edge Functions, RLS enabled, anonymous REST rejected with `HTTP 401`).
+- **Digital Twin (`SIMULATION_BENCHMARK`):** Real Eclipse SUMO `1.29.0` + TraCI (`70` frames, `13` tracks, `12` conflict events) + Three.js WebGL 3D scene (`6` views, `S01`–`S25`). Simulation benchmarks do **not** prove real-world accident reduction.
+- **Computer Vision (`DATASET_REPLAY`):** Fine-tuned YOLOv8n (`F1: 0.2339 → 0.3187` on `150` held-out IDD images at `320px` CPU). Low recall (`0.203`) requires `640px+` GPU retraining before field use. Noisy `INDIAN_ROAD` auto-labels are quarantined.
+- **External Dependencies / Not Connected:** Live roadside RTSP CCTV (`LIVE CAMERA NOT CONNECTED`), physical ESP32 LED/buzzer beacon, automated face/number-plate blurring, and 200+ hand-labeled real near-miss conflict clips.
+- **Security & Secret Hygiene:** See [`SECURITY.md`](SECURITY.md), [`docs/SECRET_MANAGEMENT.md`](docs/SECRET_MANAGEMENT.md), and [`docs/GITHUB_SECURITY_AUDIT.md`](docs/GITHUB_SECURITY_AUDIT.md).
 
 ---
 

@@ -3,21 +3,53 @@
 Thumbs.db
 desktop.ini
 
-# Environment & secrets
+# Environment files & credentials (NEVER commit real secrets)
 .env
 .env.*
 !.env.example
+!suraksha-app/.env.example
+!cv-engine/.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
 
-# Editor files
+# AI assistant & local tooling configs (do not commit personal tool state)
+.gemini/
+.agents/
+skills-lock.json
+
+# Editor & IDE files
 .vscode/
 .idea/
+*.swp
+*.swo
+
+# Local deployment & cache state
+.vercel/
+.next/
+coverage/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+*.tmp
+*.bak
+tmp/
+temp/
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
 
 # Python / Node artifacts
 __pycache__/
 *.py[cod]
 .venv/
+.venv-gpu/
 venv/
 node_modules/
 dist/
@@ -41,6 +73,7 @@ training/checkpoints/
 runs/
 *.pt
 *.onnx
+*.torchscript
 *.parquet
 *.tar
 *.tar.gz

@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    name: Secret Pattern Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Scan tracked files for accidental secrets
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, sys
+          patterns = {
+              "supabase_pat": r"sbp_[A-Za-z0-9]{20,}",
+              "supabase_secret_key": r"sb_secret_[A-Za-z0-9_-]{12,}",
+              "jwt_token": r"eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}",
+              "github_pat": r"gh[pousr]_[A-Za-z0-9]{20,}",
+              "private_key": r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
+              "vercel_token": r"vcp_[A-Za-z0-9]{20,}",
+          }
+          files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          hits = []
+          for f in files:
+              if f.endswith((".png", ".jpg", ".jpeg", ".pdf", ".mp4", ".ico")):
+                  continue
+              try:
+                  txt = open(f, encoding="utf-8", errors="ignore").read()
+              except OSError:
+                  continue
+              for name, pat in patterns.items():
+                  if re.search(pat, txt):
+                      hits.append((name, f))
+          if hits:
+              print("Potential secret pattern(s) detected (values redacted):", hits)
+              sys.exit(1)
+          print("SECRET_SCAN_CLEAN")
+          PY
+
+  python-tests:
+    name: Python CV & Risk Engine Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cv-engine
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install core API & test dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  frontend-build:
+    name: Next.js Lint & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: suraksha-app
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: suraksha-app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
