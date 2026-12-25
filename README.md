@@ -2,34 +2,67 @@
 
 **AI-Powered Vulnerable Road User Collision Prevention System**
 
-> **Selected theme:** Problem Statement PS 2 — Protecting Two-Wheeler Riders and Pedestrians  
-> **Geographic scope:** India only | **Live prototype:** https://suraksha-vru.vercel.app  
-> **Status:** Research & hackathon prototype (**`READY_WITH_DOCUMENTED_LIMITATIONS`** — NOT unattended public-road deployment ready)
+> **Selected theme:** PS 2 — Protecting Two-Wheeler Riders and Pedestrians  
+> **Geographic scope:** India | **Production website:** https://suraksha-vru.vercel.app  
+> **Status:** Active prototype (`READY_WITH_DOCUMENTED_LIMITATIONS` — not certified for unattended public-road deployment)
 
-**Core objective:** A low-cost roadside computer-vision and risk-intelligence platform that detects and tracks pedestrians and two-wheelers, projects trajectories, computes mathematically defensible TTC/PET surrogate safety indicators, explains elevated risk, records anonymised events, and validates hazardous crossing scenarios inside a real **Eclipse SUMO + TraCI / Three.js 3D Digital Twin**.
+**Core proposal:** A low-cost roadside computer-vision system that detects and tracks pedestrians and two-wheelers, estimates potential movement conflicts using calibrated TTC/PET, and activates a local visual/audio warning when a defined risk condition is met.
 
 ---
 
-## Implemented Architecture & Repository Structure
+## Repository Contents & Implemented Architecture
 
 | Path | Description |
 | --- | --- |
-| [`suraksha-app/`](suraksha-app/) | **Next.js 16 + TypeScript + Tailwind v4 + shadcn/ui + Three.js** (`37` compiled routes): public research portal, Supabase Auth, protected `/dashboard` (Overview, Evaluator Command Centre with 95-Q bank, Three.js 3D Digital Twin with 6 camera presets & `S01`–`S25`, Dataset Intelligence Centre, AI Model Demo, GT Annotation Workbench, Acceptance 7-Q Evidence, Testing Lab, Leaflet/OSM Hotspot Map, Risk Events, Incident Review, Cameras, Videos, Devices, Reports/CSV, Health, Settings). |
-| [`supabase/`](supabase/) | Linked Supabase PostgreSQL 17 backend: **5 applied migrations** (RLS-protected tables, `v_location_risk_summary` `security_invoker` view, 3 private Storage buckets, Realtime publication, `simulation_scenarios`/`runs`/`events`) + **3 `@supabase/server@1` Edge Functions** (`health`, `ingest-risk-event`, `review-incident`). |
-| [`cv-engine/`](cv-engine/) | Python modular CV, risk & Digital Twin engine: **Eclipse SUMO 1.29.0 + TraCI** adapter (`simulation/`), RANSAC homography calibration, rolling trajectory estimator, 2D TTC/PET calculator, `RoadSafetyOrchestrator`, Baseline A/B/C/SURAKSHA-VRU evaluator (`evaluation/`), FastAPI service (`api.py`), SSRF-guarded worker (`worker.py`), and **53/53 passing Python tests**. |
-| [`docs/`](docs/) | Architecture, database schema, security audits, secret management, dataset provenance, model evaluation, 3D Digital Twin docs, cleanup reports, and compliance matrices. |
-| [`SECURITY.md`](SECURITY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) | Security disclosure & rotation policy, contribution guidelines, and milestone changelog. |
+| [`suraksha-app/`](suraksha-app/) | **Next.js 16 + TypeScript + Tailwind v4 + shadcn/ui** web app live on `https://suraksha-vru.vercel.app`: public research portal, Supabase Auth, protected `/dashboard` redesigned into **7 primary navigation options** preserving **all 24 screens**, Three.js 3D Digital Twin, Leaflet/OSM hotspot map, and safe CSV exports. |
+| [`supabase/`](supabase/) | Linked Supabase project (`vajbplvyvnimwnbwcpyr`, Postgres 17): **5 applied migrations** (+ 1 staged multi-tenant RLS migration `20261225180000_multi_tenant_org_rls.sql`), RLS-protected tables, private Storage buckets, Realtime publication, and **3 live Edge Functions** (`health`, `ingest-risk-event`, `review-incident`). |
+| [`cv-engine/`](cv-engine/) | Python 3.14 modular computer-vision & explainable risk engine: configurable road-user classes (`auto_rickshaw` supported via config), homography calibration, ByteTrack tracking, 2D TTC/PET calculator, local OpenCV privacy blurring (`cv_engine/privacy.py`), Eclipse SUMO 1.29 + TraCI Digital Twin, FastAPI server, and **59/59 passing tests**. |
+| [`hardware/`](hardware/) | ESP32 alert beacon scaffold (`hardware/esp32_alert_beacon/`). Physical hardware is **not yet connected**. |
+| [`docs/`](docs/) | Dashboard feature mapping & redesign report, security remediation report, 3D simulation research & validation, regression test results, owner action runbook, and final implementation report. |
+| [`RESEARCH_AND_PDF_ANALYSIS.md`](RESEARCH_AND_PDF_ANALYSIS.md) | Research traceability matrix reconciling all 3 project reports & verified statistics. |
 | [`safecross-dashboard/index.html`](safecross-dashboard/index.html) | Original SafeCross AI static prototype (preserved). |
-| [`SURAKSHA-VRU-Research-Library.pdf`](SURAKSHA-VRU-Research-Library.pdf) / [HTML](SURAKSHA-VRU-Research-Library.html) | Research references, Indian traffic datasets, and technical resources (3 pages). |
-| [`SafeCross-AI-Research-Report.pdf`](SafeCross-AI-Research-Report.pdf) / [HTML](SafeCross-AI-Research-Report.html) | Original SafeCross AI technical & feasibility report (6 pages). |
+| [`SURAKSHA-VRU-Research-Library.pdf`](SURAKSHA-VRU-Research-Library.pdf) / [HTML](SURAKSHA-VRU-Research-Library.html) | Detailed research references, Indian traffic datasets, and technical resources (3 pages). |
+| [`SafeCross-AI-Research-Report.pdf`](SafeCross-AI-Research-Report.pdf) / [HTML](SafeCross-AI-Research-Report.html) | Original SafeCross AI technical, research, feasibility, and evaluator analysis (6 pages). |
 
-### Honest Current Implementation Status
+### Current Live Implementation Status (Verified 2026-12-25)
 
-- **Live Web App & Supabase Backend:** Deployed at https://suraksha-vru.vercel.app (`5/5` migrations, `3/3` Edge Functions, RLS enabled, anonymous REST rejected with `HTTP 401`).
-- **Digital Twin (`SIMULATION_BENCHMARK`):** Real Eclipse SUMO `1.29.0` + TraCI (`70` frames, `13` tracks, `12` conflict events) + Three.js WebGL 3D scene (`6` views, `S01`–`S25`). Simulation benchmarks do **not** prove real-world accident reduction.
-- **Computer Vision (`DATASET_REPLAY`):** Fine-tuned YOLOv8n (`F1: 0.2339 → 0.3187` on `150` held-out IDD images at `320px` CPU). Low recall (`0.203`) requires `640px+` GPU retraining before field use. Noisy `INDIAN_ROAD` auto-labels are quarantined.
-- **External Dependencies / Not Connected:** Live roadside RTSP CCTV (`LIVE CAMERA NOT CONNECTED`), physical ESP32 LED/buzzer beacon, automated face/number-plate blurring, and 200+ hand-labeled real near-miss conflict clips.
-- **Security & Secret Hygiene:** See [`SECURITY.md`](SECURITY.md), [`docs/SECRET_MANAGEMENT.md`](docs/SECRET_MANAGEMENT.md), and [`docs/GITHUB_SECURITY_AUDIT.md`](docs/GITHUB_SECURITY_AUDIT.md).
+- **Production Website (`https://suraksha-vru.vercel.app`):** **LIVE** (`HTTP 200`, `/api/health` reports `supabase_configured: true`, `cv_service_configured: true`).
+- **Supabase PostgreSQL, RLS, Storage, Realtime & 3 Edge Functions:** **LIVE** on `vajbplvyvnimwnbwcpyr` (`health`, `ingest-risk-event`, `review-incident` deployed; anonymous REST denied `HTTP 401`).
+- **Python TTC/PET/Risk Engine, SUMO 1.29 Digital Twin & Privacy Blur:** **59/59 tests passing** (`accept_20261225T082604Z`).
+- **Fine-Tuned YOLOv8n (50 epochs, RTX 3050 GPU, 512px):** Held-out 517-image test `F1: 0.2927 → 0.4706`, `mAP@50 = 0.389`, `31.84 FPS` (pedestrian recall `0.2080` — higher-res retraining needed).
+- **Dashboard Navigation:** Redesigned into **7 primary options** preserving all 24 existing routes and workflows.
+- **`.gemini/` directory:** **Not tracked on GitHub `main`** (only local workspace `.gemini/settings.json` containing a non-secret MCP URL).
+- **Physical warning hardware & live roadside CCTV:** Not connected (`DISCONNECTED` / documented external blockers).
+
+### Key Engineering & Audit Reports
+
+- [Dashboard Feature Mapping](docs/DASHBOARD_FEATURE_MAPPING.md) · [Dashboard Redesign Report](docs/DASHBOARD_REDESIGN_REPORT.md)
+- [Security Remediation Report](docs/SECURITY_REMEDIATION_REPORT.md) · [Owner Action Runbook](docs/OWNER_ACTION_RUNBOOK.md)
+- [3D Simulation Research](docs/3D_SIMULATION_RESEARCH.md) · [3D Simulation Validation](docs/3D_SIMULATION_VALIDATION.md)
+- [Regression Test Results](docs/REGRESSION_TEST_RESULTS.md) · [Final Implementation Report](docs/FINAL_IMPLEMENTATION_REPORT.md)
+
+### Quick Start
+
+```bash
+# 1. Run Python TTC / PET / Privacy / Digital Twin / API test suite
+cd cv-engine
+python -m unittest discover -s tests -v
+
+# 2. Configure env vars (copy from .env.example — never commit secrets)
+#    suraksha-app/.env.local -> NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+
+# 3. Run the Next.js 16 frontend & dashboard
+cd ../suraksha-app
+npm install
+npm run dev
+
+# 4. Verify lint & production build
+npm run lint && npm run build
+```
+
+---
+
+# Full 14-Page India Road Safety Research Report
 
 ---
 
@@ -44,7 +77,10 @@
 - [6. Impact Measurement and Validation](#6-impact-measurement-and-validation)
 - [7. Feasibility, Deployment and Cost](#7-feasibility-deployment-and-cost)
 - [8. AI-Buildability Split: 20/80](#8-ai-buildability-split-2080)
-- [9. References and Research Links](#9-references-and-research-links)
+- [9. Judge Q&A; Stress Test](#9-judge-qa-stress-test)
+- [10. Execution Roadmap and Demo Plan](#10-execution-roadmap-and-demo-plan)
+- [11. Evaluation Strategy and Final Recommendation](#11-evaluation-strategy-and-final-recommendation)
+- [12. References and Research Links](#12-references-and-research-links)
 
 ---
 
@@ -366,7 +402,89 @@ An AI-generated interface can make an unvalidated risk score look authoritative.
 
 ---
 
-## 9. References and Research Links
+## 9. Judge Q&A; Stress Test
+
+| Likely question | Strong answer | Follow-up risk |
+| --- | --- | --- |
+| How do you know a collision will occur? | We do not claim certainty. We estimate a potential conflict using tracked trajectories and validated surrogate indicators such as TTC/PET, with explicit uncertainty and alert thresholds. | What if the pedestrian changes direction? Explain continuous re-estimation and degraded/uncertain states. |
+| How is this different from traffic AI products? | We acknowledge existing violation detection and monitoring. Our focus is a specific pedestrian–two-wheeler conflict workflow with local preventive warnings and measured yielding outcomes. | Could an incumbent add it? Yes; our case is focused affordability, validation and deployment fit, not an impossible-to-copy algorithm. |
+| What happens at night or in rain? | We test and report those conditions separately. If visibility or confidence degrades, the system indicates degraded operation rather than presenting an unreliable risk score. | Would you use thermal cameras? Only if a cost-benefit pilot justifies them. |
+| Can you prove fewer deaths? | Not from a hackathon prototype. We first measure detection, risk-estimation error, latency, yielding and near-miss indicators. Fatality impact requires a longer controlled field study. | What if drivers ignore alerts? Measure response and redesign alert placement/intensity. |
+| Who pays and maintains it? | Potential operators are local authorities, schools/campuses and road agencies. We will provide a site-specific bill of materials and recurring maintenance estimate. | Why choose you over an established vendor? Demonstrate targeted capability and independently measured outcomes at a lower-cost pilot site. |
+
+---
+
+## 10. Execution Roadmap and Demo Plan
+
+| Phase | Work package | Exit criteria |
+| --- | --- | --- |
+| A. Research and scope | Confirm one site scenario; review MoRTH, ITD and relevant studies; define safety use case. | One-page problem definition, evidence table, risk scenario and data plan. |
+| B. Dataset and baseline | Obtain permitted data; build annotations; benchmark detection. | Per-class precision/recall and documented test split. |
+| C. Tracking and calibration | Track objects; calibrate a controlled camera view; estimate trajectories. | Stable track IDs and repeatable coordinate transformation. |
+| D. Risk engine | Implement and validate TTC/PET or selected conflict rule. | Reference annotations, error analysis and threshold rationale. |
+| E. Warning and dashboard | Connect warning output, backend and operator dashboard. | End-to-end demo from camera to warning to event log. |
+| F. Robustness testing | Night, rain-like conditions, occlusion, dense traffic and camera failure. | Condition-wise results, false-alert analysis and degraded-state behaviour. |
+| G. Pilot readiness | Cost, permission, privacy, maintenance and evaluation plan. | Deployment proposal with responsible operator and bill of materials. |
+
+### Suggested 3-minute demonstration video
+
+- **0:00–0:20** — State the Indian road-safety problem with the official MoRTH numbers.
+- **0:20–0:45** — Show the target crossing and explain who is protected.
+- **0:45–1:30** — Show live detection and stable tracking of a pedestrian and two-wheeler.
+- **1:30–2:00** — Show the risk calculation, assumptions and trigger threshold.
+- **2:00–2:25** — Show the physical/simulated warning and event logging.
+- **2:25–2:45** — Show test metrics, including at least one failure case.
+- **2:45–3:00** — Explain pilot operator, approximate cost and next validation step.
+
+### Repository reproducibility checklist
+
+- [x] README with setup context, research scope and architecture overview.
+- [ ] Model weights and dataset references with exact licenses and attribution.
+- [ ] Configuration file for camera, classes, thresholds and warning output.
+- [ ] Sample permitted test video and expected output for offline reproduction.
+- [ ] Evaluation scripts and saved metrics, not only screenshots.
+- [x] No credentials, API keys or private footage committed to the repository.
+- [ ] Demo video must show the same code and build that are available in the repository.
+
+---
+
+## 11. Evaluation Strategy and Final Recommendation
+
+> The supplied judging rubric assigns **25%** to road-safety impact and **20%** to proof of concept. Those two areas together account for **45%** of the explicitly weighted score. The listed weights total **95%** before the unweighted 'Scalability and cost' line; confirm the missing 5% with the organiser before calculating a final score.
+
+| Criterion supplied | Weight | What SURAKSHA-VRU must prove |
+| --- | --- | --- |
+| Road-safety impact | 25% | A clear chain from conflict detection to warning to measurable safety behaviour. |
+| Proof of concept | 20% | Working end-to-end camera → tracking → risk → alert demo. |
+| Novelty and innovation | 10% | Specific Indian VRU conflict-warning focus, not generic YOLO detection. |
+| Technical soundness | 10% | Calibration, interpretable risk logic, uncertainty and failure handling. |
+| Problem understanding and evidence | 10% | MoRTH data, local observation and accurately defined user groups. |
+| Feasibility and pilot readiness | 10% | Site owner, permissions, cost, maintenance and deployment plan. |
+| Demo video | 10% | Reproducible, concise and honest demonstration. |
+| Scalability and cost | Not specified | Show a modular multi-site path and total cost of ownership. |
+
+### Major red flags to avoid
+
+- Claiming 95–99% collision prediction accuracy without a properly labelled test set.
+- Using uncalibrated pixel distance as real-world speed or collision time.
+- Showing only bounding boxes and calling it a collision-warning system.
+- Reporting synthetic test results as real Indian road outcomes.
+- Ignoring night, rain, occlusion and false alerts.
+- Claiming fatalities will fall by a fixed percentage without a field evaluation.
+- Collecting identifiable video or installing roadside hardware without permission.
+- Adding blockchain, AR/VR or unrelated features that do not improve the safety intervention.
+
+### Final verdict
+
+> **GREEN LIGHT — Select PS 2.** The strongest reason is that it combines a major Indian road-fatality burden with a prototype that can be demonstrated as a complete preventive intervention. The project remains conditional on proving that the risk logic is reliable enough to trigger useful warnings, rather than simply detecting objects.
+
+### Recommended next decision
+
+Before full development, conduct a short feasibility sprint: choose one representative crossing scenario, inspect the ITD dataset and license, collect a small permissioned video sample, benchmark pedestrian/two-wheeler detection, and manually verify whether TTC/PET can be estimated from the selected camera view. If this fails, simplify the scenario or change camera placement before building the dashboard.
+
+---
+
+## 12. References and Research Links
 
 ### Primary Indian evidence
 
