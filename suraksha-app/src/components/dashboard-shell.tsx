@@ -39,6 +39,7 @@ const NAV = [
   { href: '/dashboard/cameras', label: 'Cameras', icon: Camera },
   { href: '/dashboard/calibration', label: 'Calibration', icon: Compass },
   { href: '/dashboard/datasets', label: 'Indian Datasets', icon: Database },
+  { href: '/dashboard/annotate', label: 'GT Annotation', icon: ClipboardCheck },
   { href: '/dashboard/ai-demo', label: 'AI Model Demo', icon: PlayCircle },
   { href: '/dashboard/videos', label: 'Video Processing', icon: Upload },
   { href: '/dashboard/hotspots', label: 'Hotspot Map', icon: MapPin },
