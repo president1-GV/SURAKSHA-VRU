@@ -48,6 +48,8 @@ const NAV = [
   { href: '/dashboard/demo', label: 'Demo Console (SIM)', icon: PlayCircle },
   { href: '/dashboard/impact', label: 'Impact Calculator', icon: Calculator },
   { href: '/dashboard/models', label: 'Model Monitoring', icon: Layers },
+  { href: '/dashboard/testing', label: 'Testing Lab', icon: FlaskConical },
+  { href: '/dashboard/acceptance', label: 'Acceptance (7 Qs)', icon: ClipboardCheck },
   { href: '/dashboard/health', label: 'System Health', icon: Activity },
   { href: '/dashboard/settings', label: 'Account Settings', icon: Settings },
 ]

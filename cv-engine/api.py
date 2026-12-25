@@ -11,10 +11,13 @@ Environment variables (all optional):
 from __future__ import annotations
 
 import hmac
+import json
 import logging
 import math
 import os
+import threading
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import List, Literal, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -222,6 +225,7 @@ from simulation import (  # noqa: E402
     run_sumo_traci_episode,
 )
 
+_sim_lock = threading.Lock()
 _sim_engine = SimulationEngine(SimulationConfig(scenario_id="S04"))
 
 
@@ -267,7 +271,7 @@ def list_simulation_scenarios():
     }
 
 
-@app.post("/api/simulation/start")
+@app.post("/api/simulation/start", dependencies=[Depends(verify_api_key)])
 def start_simulation(req: SimStartRequest):
     try:
         cfg = SimulationConfig(
@@ -284,43 +288,50 @@ def start_simulation(req: SimStartRequest):
             ttc_medium_s=req.ttc_medium_s,
             duration_s=req.duration_s,
         )
-        _sim_engine.reset(cfg)
-        return _sim_engine.start()
+        with _sim_lock:
+            _sim_engine.reset(cfg)
+            return _sim_engine.start()
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@app.post("/api/simulation/step")
+@app.post("/api/simulation/step", dependencies=[Depends(verify_api_key)])
 def step_simulation(req: SimStepRequest):
-    return _sim_engine.step(req.steps)
+    with _sim_lock:
+        return _sim_engine.step(req.steps)
 
 
-@app.post("/api/simulation/pause")
+@app.post("/api/simulation/pause", dependencies=[Depends(verify_api_key)])
 def pause_simulation():
-    return _sim_engine.pause()
+    with _sim_lock:
+        return _sim_engine.pause()
 
 
-@app.post("/api/simulation/resume")
+@app.post("/api/simulation/resume", dependencies=[Depends(verify_api_key)])
 def resume_simulation():
-    return _sim_engine.resume()
+    with _sim_lock:
+        return _sim_engine.resume()
 
 
-@app.post("/api/simulation/stop")
+@app.post("/api/simulation/stop", dependencies=[Depends(verify_api_key)])
 def stop_simulation():
-    return _sim_engine.stop()
+    with _sim_lock:
+        return _sim_engine.stop()
 
 
-@app.post("/api/simulation/reset")
+@app.post("/api/simulation/reset", dependencies=[Depends(verify_api_key)])
 def reset_simulation():
-    return _sim_engine.reset(_sim_engine.config)
+    with _sim_lock:
+        return _sim_engine.reset(_sim_engine.config)
 
 
 @app.get("/api/simulation/state")
 def get_simulation_state():
-    return _sim_engine.get_state()
+    with _sim_lock:
+        return _sim_engine.get_state()
 
 
-@app.post("/api/simulation/run-sumo")
+@app.post("/api/simulation/run-sumo", dependencies=[Depends(verify_api_key)])
 def run_sumo_endpoint(seed: int = 42, duration_s: float = 14.0):
     if not (2.0 <= duration_s <= 40.0):
         raise HTTPException(status_code=400, detail="duration_s must be between 2 and 40 seconds")
@@ -331,6 +342,81 @@ def run_sumo_endpoint(seed: int = 42, duration_s: float = 14.0):
     except Exception as exc:
         logger.exception("SUMO TraCI run failed: %s", type(exc).__name__)
         raise HTTPException(status_code=500, detail="SUMO simulation failed") from exc
+
+
+# --- Ground-Truth Conflict Evaluation & Acceptance Endpoints ---
+from evaluation import GroundTruthConflict, PredictedConflict, evaluate_conflicts  # noqa: E402
+
+
+class GtConflictIn(BaseModel):
+    event_id: str = Field(min_length=1, max_length=64)
+    scenario_id: str = Field(min_length=1, max_length=64)
+    start_time_s: float
+    end_time_s: float
+    x_m: Optional[float] = None
+    y_m: Optional[float] = None
+    event_class: str = "pedestrian_two_wheeler_conflict"
+    source_type: Literal["SIMULATION", "REAL_ANNOTATED"] = "SIMULATION"
+
+
+class PredConflictIn(BaseModel):
+    event_id: str = Field(min_length=1, max_length=64)
+    scenario_id: str = Field(min_length=1, max_length=64)
+    detected_time_s: float
+    risk_state: Literal["NORMAL", "CAUTION", "HIGH_RISK", "DEGRADED", "UNKNOWN", "HIGH", "MEDIUM", "LOW"]
+    x_m: Optional[float] = None
+    y_m: Optional[float] = None
+    event_class: str = "pedestrian_two_wheeler_conflict"
+    source_type: Literal["SIMULATION", "REAL_ANNOTATED"] = "SIMULATION"
+
+
+class ConflictEvalRequest(BaseModel):
+    exposure_duration_s: float = Field(gt=0.0, le=86400.0)
+    time_tolerance_s: float = Field(default=1.5, ge=0.0, le=10.0)
+    spatial_tolerance_m: Optional[float] = Field(default=6.0, ge=0.0, le=50.0)
+    ground_truth: List[GtConflictIn] = Field(max_length=500)
+    predictions: List[PredConflictIn] = Field(max_length=1000)
+
+
+@app.post("/api/evaluation/conflicts", dependencies=[Depends(verify_api_key)])
+def evaluate_conflicts_endpoint(req: ConflictEvalRequest):
+    gt = [GroundTruthConflict(**item.model_dump()) for item in req.ground_truth]
+    preds = [PredictedConflict(**item.model_dump()) for item in req.predictions]
+    return evaluate_conflicts(
+        gt,
+        preds,
+        exposure_duration_s=req.exposure_duration_s,
+        time_tolerance_s=req.time_tolerance_s,
+        spatial_tolerance_m=req.spatial_tolerance_m,
+    ).to_dict()
+
+
+@app.get("/api/acceptance/latest")
+def get_latest_acceptance_report():
+    report_path = (
+        Path(__file__).resolve().parent.parent
+        / "suraksha-app"
+        / "public"
+        / "pipeline"
+        / "acceptance_report.json"
+    )
+    if not report_path.is_file():
+        raise HTTPException(status_code=404, detail="Acceptance report not generated yet. Run evaluation/run_acceptance_suite.py")
+    return json.loads(report_path.read_text(encoding="utf-8"))
+
+
+@app.get("/api/testing/latest")
+def get_latest_test_report():
+    report_path = (
+        Path(__file__).resolve().parent.parent
+        / "suraksha-app"
+        / "public"
+        / "pipeline"
+        / "test_report.json"
+    )
+    if not report_path.is_file():
+        raise HTTPException(status_code=404, detail="Test report not generated yet. Run evaluation/run_acceptance_suite.py")
+    return json.loads(report_path.read_text(encoding="utf-8"))
 
 
 @app.get("/api/datasets/registry")

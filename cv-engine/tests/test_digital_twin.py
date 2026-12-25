@@ -20,9 +20,31 @@ from simulation import (  # noqa: E402
 
 
 class DigitalTwinEngineTests(unittest.TestCase):
-    def test_fifteen_scenarios_present(self) -> None:
+    def test_twenty_scenarios_present(self) -> None:
         ids = [s.scenario_id for s in SIMULATION_SCENARIOS]
-        self.assertEqual(ids, [f"S{i:02d}" for i in range(1, 16)])
+        self.assertEqual(ids, [f"S{i:02d}" for i in range(1, 21)])
+
+    def test_s16_sudden_direction_change(self) -> None:
+        eng = SimulationEngine(SimulationConfig(scenario_id="S16"))
+        eng.start()
+        fr = eng.step(20)
+        ped = next(a for a in fr["actors"] if a["track_id"] == "ped_1")
+        self.assertGreater(ped["vy"], 1.0)
+
+    def test_s17_worker_restart_recovery_window(self) -> None:
+        eng = SimulationEngine(SimulationConfig(scenario_id="S17"))
+        eng.start()
+        fr_mid = eng.step(10)  # t=2.0s inside restart window
+        self.assertEqual(fr_mid["risk_state"], "DEGRADED")
+        self.assertIn("WORKER_RESTART_RECOVERY_WINDOW", fr_mid["reason_codes"])
+
+    def test_s19_and_s20_safe_no_false_alarm(self) -> None:
+        for sid in ("S19", "S20"):
+            eng = SimulationEngine(SimulationConfig(scenario_id=sid))
+            eng.start()
+            for _ in range(30):
+                fr = eng.step(1)
+                self.assertFalse(fr["conflict_detected"], f"{sid} must not fire false high-risk alert")
 
     def test_s01_safe_crossing_normal(self) -> None:
         eng = SimulationEngine(SimulationConfig(scenario_id="S01"))
