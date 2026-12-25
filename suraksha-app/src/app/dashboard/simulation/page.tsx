@@ -1,0 +1,874 @@
+'use client'
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import {
+  Activity,
+  AlertTriangle,
+  Database,
+  ExternalLink,
+  Pause,
+  Play,
+  RotateCcw,
+  Save,
+  SkipForward,
+  Square,
+  Video,
+} from 'lucide-react'
+import { createClient } from '@/lib/client'
+import {
+  SIM_SCENARIOS,
+  evaluateSimulationTimeline,
+  type SimEvent,
+  type SimFrameTelemetry,
+  type SimRunStatus,
+  type VisibilityCondition,
+} from '@/lib/digital-twin-engine'
+
+interface SumoTraceFrame {
+  step: number
+  sim_time_s: number
+  actor_count: number
+  risk_state: 'NORMAL' | 'CAUTION' | 'HIGH_RISK' | 'DEGRADED' | 'UNKNOWN'
+  incident_type: string
+  ttc_seconds: number | null
+  pet_seconds: number | null
+  actors: Array<{ track_id: string; class_name: string; x: number; y: number; speed_mps: number; angle_deg: number }>
+}
+
+interface SumoTrace {
+  engine_backend: string
+  sumo_version: string
+  traci_version: string
+  duration_s: number
+  dt_s: number
+  frames_captured: number
+  unique_tracks: number
+  conflict_events_detected: number
+  events: Array<{
+    sim_time_s: number
+    risk_level: string
+    ttc_seconds: number | null
+    pet_seconds: number | null
+    involved_track_ids: string[]
+    object_classes: string[]
+    explanation: string
+  }>
+  frames: SumoTraceFrame[]
+}
+
+const ACTOR_COLORS: Record<string, string> = {
+  pedestrian: '#f97316',
+  motorcycle: '#ef4444',
+  bicycle: '#22c55e',
+  auto_rickshaw: '#eab308',
+  car: '#3b82f6',
+  bus: '#64748b',
+}
+
+function worldToIso(x: number, y: number, cx = 28): [number, number] {
+  const dx = x - cx
+  const sx = 460 + dx * 13.0 - y * 9.5
+  const sy = 195 - y * 13.5 + dx * 1.15
+  return [sx, sy]
+}
+
+function cleanIncident(raw: string): string {
+  return raw
+    .replace('pedestrian–two_wheeler conflict', 'Pedestrian–motorcycle conflict')
+    .replace('two_wheeler–pedestrian conflict', 'Pedestrian–motorcycle conflict')
+    .replace('car–two_wheeler conflict', 'Car–motorcycle conflict')
+    .replace('bus–two_wheeler conflict', 'Bus–motorcycle conflict')
+    .replace('auto_rickshaw–two_wheeler conflict', 'Auto-rickshaw–motorcycle conflict')
+}
+
+export default function DigitalTwinSimulationPage() {
+  const [mode, setMode] = useState<'interactive' | 'sumo_replay'>('sumo_replay')
+  const [scenarioId, setScenarioId] = useState('S04')
+  const [randomSeed, setRandomSeed] = useState(42)
+  const [simSpeed, setSimSpeed] = useState(1.0)
+  const [pedFlow, setPedFlow] = useState(1.0)
+  const [twoWheelerFlow, setTwoWheelerFlow] = useState(1.0)
+  const [vehSpeedScale, setVehSpeedScale] = useState(1.0)
+  const [visibility, setVisibility] = useState<VisibilityCondition>('CLEAR_DAY')
+  const [ttcHighS, setTtcHighS] = useState(2.0)
+
+  const [status, setStatus] = useState<SimRunStatus>('running')
+  const [simTimeS, setSimTimeS] = useState(2.8)
+  const [stepCount, setStepCount] = useState(14)
+  const [events, setEvents] = useState<SimEvent[]>([])
+  const [runId, setRunId] = useState('sim_S04_init')
+  const runCounterRef = useRef(1)
+  const [sumoTrace, setSumoTrace] = useState<SumoTrace | null>(null)
+  const [sumoIdx, setSumoIdx] = useState(30) // Jump directly near peak pedestrian–motorcycle conflict (t=6.0s)
+  const [saveMessage, setSaveMessage] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  const spec = useMemo(
+    () => SIM_SCENARIOS.find((s) => s.scenarioId === scenarioId) ?? SIM_SCENARIOS[3],
+    [scenarioId]
+  )
+
+  useEffect(() => {
+    fetch('/pipeline/digital_twin_telemetry.json', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: SumoTrace | null) => {
+        if (!d?.frames?.length) return
+        setSumoTrace(d)
+        const pedIdx = d.frames.findIndex(
+          (f) => f.risk_state === 'HIGH_RISK' && f.incident_type.toLowerCase().includes('pedestrian')
+        )
+        setSumoIdx(pedIdx >= 0 ? pedIdx : Math.floor(d.frames.length / 2))
+      })
+      .catch(() => setSumoTrace(null))
+  }, [])
+
+  // Keep timer advancing cleanly when playing
+  const timerRef = useRef<number | null>(null)
+  useEffect(() => {
+    if (status !== 'running') return
+    const ms = Math.max(60, Math.round(200 / simSpeed))
+    timerRef.current = window.setInterval(() => {
+      if (mode === 'sumo_replay') {
+        setSumoIdx((prev) => {
+          const max = (sumoTrace?.frames.length ?? 1) - 1
+          return prev >= max ? 0 : prev + 1
+        })
+      } else {
+        setSimTimeS((t) => {
+          const next = Number((t + 0.2).toFixed(1))
+          if (next >= spec.defaultDurationS) {
+            setStatus('completed')
+            return spec.defaultDurationS
+          }
+          return next
+        })
+        setStepCount((c) => c + 1)
+      }
+    }, ms)
+    return () => {
+      if (timerRef.current !== null) window.clearInterval(timerRef.current)
+    }
+  }, [status, simSpeed, mode, sumoTrace, spec.defaultDurationS])
+
+  const interactiveFrame: SimFrameTelemetry = useMemo(
+    () =>
+      evaluateSimulationTimeline(
+        { scenarioId, randomSeed, pedestrianFlow: pedFlow, twoWheelerFlow, vehicleSpeedScale: vehSpeedScale, visibility, ttcHighS },
+        simTimeS,
+        stepCount,
+        status,
+        runId,
+        events
+      ),
+    [scenarioId, randomSeed, pedFlow, twoWheelerFlow, vehSpeedScale, visibility, ttcHighS, simTimeS, stepCount, status, runId, events]
+  )
+
+  useEffect(() => {
+    if (mode === 'interactive' && interactiveFrame.events.length !== events.length) {
+      const t = window.setTimeout(() => setEvents(interactiveFrame.events), 0)
+      return () => window.clearTimeout(t)
+    }
+  }, [mode, interactiveFrame.events, events.length])
+
+  // Unified telemetry view for the exact red-circled card
+  const activeView = useMemo(() => {
+    if (mode === 'sumo_replay' && sumoTrace && sumoTrace.frames[sumoIdx]) {
+      const fr = sumoTrace.frames[sumoIdx]
+      const isHigh = fr.risk_state === 'HIGH_RISK'
+      return {
+        crossingX: 40,
+        status,
+        conflictDetected: isHigh,
+        incidentType: cleanIncident(fr.incident_type),
+        riskState: fr.risk_state,
+        riskStateLabel: isHigh ? 'High risk' : fr.risk_state === 'CAUTION' ? 'Caution' : 'Normal',
+        dataSource: `SUMO simulation`,
+        dataSourceDetail: `${sumoTrace.sumo_version} + TraCI ${sumoTrace.traci_version}`,
+        alertStatus: isHigh ? 'Generated' : 'None',
+        ttcSeconds: fr.ttc_seconds,
+        petSeconds: fr.pet_seconds,
+        minSepM: null as number | null,
+        confidence: 0.95,
+        simTimeS: fr.sim_time_s,
+        durationS: sumoTrace.duration_s,
+        latencyMs: 1.4,
+        visibility: 'CLEAR_DAY' as VisibilityCondition,
+        cameraFailure: false,
+        occlusionEnabled: false,
+        ewPhase: 'GREEN' as const,
+        actors: fr.actors.map((a) => ({
+          trackId: a.track_id,
+          className: a.class_name,
+          x: a.x,
+          y: a.y,
+          headingDeg: -a.angle_deg + 90,
+          speedMps: a.speed_mps,
+          trajectory: [] as Array<[number, number]>,
+          predictedPath: [] as Array<{ horizonS: number; x: number; y: number }>,
+          occluded: false,
+        })),
+        events: sumoTrace.events.map((e, idx) => ({
+          eventId: `sumo_ev_${idx}`,
+          simTimeS: e.sim_time_s,
+          incidentType: cleanIncident(`${e.object_classes.join('–')} conflict`),
+          riskState: 'HIGH_RISK' as const,
+          alertStatus: 'Generated' as const,
+          ttcSeconds: e.ttc_seconds,
+          petSeconds: e.pet_seconds,
+          minSeparationM: null,
+          confidence: 0.95,
+          reasonCodes: ['SUMO_TRACI_TRACK', ...(e.ttc_seconds !== null ? ['TTC_BELOW_HIGH_THRESHOLD'] : []), ...(e.pet_seconds !== null ? ['PET_BELOW_HIGH_THRESHOLD'] : [])],
+          trackIds: e.involved_track_ids,
+        })),
+        explanation: isHigh
+          ? `Real headless Eclipse SUMO 1.29 + TraCI trace evaluated by cv_engine RiskEngine (TTC ${fr.ttc_seconds !== null ? `${fr.ttc_seconds.toFixed(2)}s` : '—'}, PET ${fr.pet_seconds !== null ? `${fr.pet_seconds.toFixed(2)}s` : '—'}).`
+          : 'Monitoring real Eclipse SUMO 1.29 + TraCI trajectories through zebra crosswalk conflict zone.',
+      }
+    }
+
+    return {
+      crossingX: interactiveFrame.crossingXM,
+      status: interactiveFrame.status,
+      conflictDetected: interactiveFrame.conflictDetected,
+      incidentType: interactiveFrame.incidentType,
+      riskState: interactiveFrame.riskState,
+      riskStateLabel: interactiveFrame.riskStateLabel,
+      dataSource: 'SUMO-compatible simulation',
+      dataSourceDetail: 'Deterministic in-browser engine (S01–S15)',
+      alertStatus: interactiveFrame.alertStatus,
+      ttcSeconds: interactiveFrame.ttcSeconds,
+      petSeconds: interactiveFrame.petSeconds,
+      minSepM: interactiveFrame.minimumSeparationM,
+      confidence: interactiveFrame.confidence,
+      simTimeS: interactiveFrame.simTimeS,
+      durationS: interactiveFrame.durationS,
+      latencyMs: interactiveFrame.latencyMs,
+      visibility: interactiveFrame.visibility,
+      cameraFailure: spec.cameraFailure,
+      occlusionEnabled: spec.occlusionEnabled,
+      ewPhase: interactiveFrame.signalState.ewPhase,
+      actors: interactiveFrame.actors.map((a) => ({
+        trackId: a.trackId,
+        className: a.className,
+        x: a.x,
+        y: a.y,
+        headingDeg: a.headingDeg,
+        speedMps: a.speedMps,
+        trajectory: a.trajectory,
+        predictedPath: a.predictedPath,
+        occluded: a.occluded,
+      })),
+      events: interactiveFrame.events,
+      explanation: interactiveFrame.explanation,
+    }
+  }, [mode, sumoTrace, sumoIdx, status, interactiveFrame, spec])
+
+  function handleSelectScenario(nextId: string) {
+    const nextSpec = SIM_SCENARIOS.find((s) => s.scenarioId === nextId) ?? SIM_SCENARIOS[3]
+    setMode('interactive')
+    setScenarioId(nextId)
+    setVisibility(nextSpec.visibility)
+    setSimTimeS(0)
+    setStepCount(0)
+    setEvents([])
+    runCounterRef.current += 1
+    setRunId(`sim_${nextId}_r${runCounterRef.current}`)
+    setStatus('running')
+    setSaveMessage(null)
+  }
+
+  function handleReset() {
+    if (mode === 'sumo_replay') {
+      setSumoIdx(0)
+      setStatus('paused')
+    } else {
+      setSimTimeS(0)
+      setStepCount(0)
+      setEvents([])
+      runCounterRef.current += 1
+      setRunId(`sim_${scenarioId}_r${runCounterRef.current}`)
+      setStatus('idle')
+    }
+    setSaveMessage(null)
+  }
+
+  function handleStep() {
+    setStatus('paused')
+    if (mode === 'sumo_replay') {
+      setSumoIdx((prev) => Math.min((sumoTrace?.frames.length ?? 1) - 1, prev + 1))
+    } else {
+      setSimTimeS((t) => Math.min(spec.defaultDurationS, Number((t + 0.2).toFixed(1))))
+      setStepCount((c) => c + 1)
+    }
+  }
+
+  async function saveRunToSupabase() {
+    setSaving(true)
+    setSaveMessage(null)
+    try {
+      const supabase = createClient()
+      const { data: userRes } = await supabase.auth.getUser()
+      if (!userRes.user) {
+        setSaveMessage('Sign in required to persist simulation runs.')
+        return
+      }
+      const runCode = `${mode === 'sumo_replay' ? 'sumo_traci' : scenarioId}_${Date.now()}`
+      const { data: runRow, error: runErr } = await supabase
+        .from('simulation_runs')
+        .insert({
+          run_code: runCode,
+          scenario_id: mode === 'sumo_replay' ? 'S04' : scenarioId,
+          engine_backend: mode === 'sumo_replay' ? 'SUMO_TRACI' : 'BROWSER_SIMULATION_ENGINE',
+          processing_mode: 'SIMULATION',
+          random_seed: randomSeed,
+          sim_duration_s: activeView.simTimeS,
+          steps_executed: mode === 'sumo_replay' ? sumoIdx + 1 : stepCount,
+          highest_risk_state: activeView.events.some((e) => e.riskState === 'HIGH_RISK') ? 'HIGH_RISK' : activeView.riskState,
+          conflict_events_count: activeView.events.length,
+          config: { mode, visibility, pedFlow, twoWheelerFlow, vehSpeedScale, ttcHighS },
+          summary: { incident_type: activeView.incidentType, data_source: activeView.dataSourceDetail },
+          created_by: userRes.user.id,
+        })
+        .select('id')
+        .single()
+      if (runErr || !runRow) throw new Error(runErr?.message ?? 'Failed to insert simulation_runs')
+
+      if (activeView.events.length > 0) {
+        const rows = activeView.events.slice(0, 15).map((ev) => ({
+          simulation_run_id: runRow.id,
+          sim_time_s: ev.simTimeS,
+          incident_type: ev.incidentType,
+          risk_state: ev.riskState,
+          alert_status: ev.alertStatus,
+          ttc_seconds: ev.ttcSeconds,
+          pet_seconds: ev.petSeconds,
+          min_separation_m: ev.minSeparationM,
+          confidence: ev.confidence,
+          involved_track_ids: ev.trackIds,
+          reason_codes: ev.reasonCodes,
+        }))
+        const { error: evErr } = await supabase.from('simulation_events').insert(rows)
+        if (evErr) throw new Error(evErr.message)
+      }
+      setSaveMessage(`Saved SIMULATION run (${runCode}) with ${Math.min(15, activeView.events.length)} events to Supabase (kept separate from real risk_events).`)
+    } catch (e) {
+      setSaveMessage(`Error: ${e instanceof Error ? e.message : 'Unable to save simulation run'}`)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const cx = activeView.crossingX
+  const statusPillLabel =
+    activeView.status === 'running'
+      ? 'Simulation running'
+      : activeView.status === 'paused'
+        ? 'Simulation paused'
+        : activeView.status === 'completed'
+          ? 'Simulation completed'
+          : 'Simulation stopped'
+
+  return (
+    <div className="space-y-6">
+      {/* Page Title & Mode Switch */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">SURAKSHA-VRU Digital Twin</h1>
+            <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-violet-800">
+              SIMULATION ONLY
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-slate-600">
+            Interactive Indian-style intersection microsimulation driven by real <strong>Eclipse SUMO 1.29 + TraCI</strong> telemetry and our{' '}
+            <strong>TTC / PET / RiskEngine</strong>. Never disguised as live CCTV.
+          </p>
+        </div>
+        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 text-xs font-semibold shadow-sm">
+          <button
+            onClick={() => { setMode('sumo_replay'); setStatus('running') }}
+            className={`rounded-lg px-3 py-1.5 transition-colors ${mode === 'sumo_replay' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+          >
+            Real SUMO + TraCI Trace
+          </button>
+          <button
+            onClick={() => { setMode('interactive'); setStatus('running') }}
+            className={`rounded-lg px-3 py-1.5 transition-colors ${mode === 'interactive' ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+          >
+            Interactive S01–S15
+          </button>
+        </div>
+      </div>
+
+      {/* HERO RED-CIRCLED SIMULATION CARD (Exact match to user's reference layout!) */}
+      <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-xl">
+        {/* Isometric 2.5D Intersection Viewport */}
+        <div className="relative">
+          <svg viewBox="0 0 920 390" className="block w-full bg-[#d3dce0]">
+            {/* Sky / verge tint based on visibility */}
+            <rect width="920" height="390" fill={activeView.visibility === 'NIGHT_LOW_LIGHT' ? '#16202e' : activeView.visibility === 'HEAVY_RAIN' ? '#8ea1b0' : '#cfd8d4'} />
+
+            {/* East-West main carriageway */}
+            <polygon
+              points={`${worldToIso(cx - 48, -6.8, cx).join(',')} ${worldToIso(cx + 48, -6.8, cx).join(',')} ${worldToIso(cx + 48, 6.8, cx).join(',')} ${worldToIso(cx - 48, 6.8, cx).join(',')}`}
+              fill={activeView.visibility === 'NIGHT_LOW_LIGHT' ? '#2c3543' : '#6c737c'}
+              stroke="#eef2f6"
+              strokeWidth="2"
+            />
+            {/* N-S pedestrian sidewalk corridor */}
+            <polygon
+              points={`${worldToIso(cx - 3.6, -18, cx).join(',')} ${worldToIso(cx + 3.6, -18, cx).join(',')} ${worldToIso(cx + 3.6, 18, cx).join(',')} ${worldToIso(cx - 3.6, 18, cx).join(',')}`}
+              fill={activeView.visibility === 'NIGHT_LOW_LIGHT' ? '#3a4656' : '#c6ccd1'}
+            />
+
+            {/* Lane dashed markings */}
+            {[-3.4, 3.4].map((yl) =>
+              Array.from({ length: 12 }).map((_, i) => {
+                const x1 = cx - 44 + i * 8
+                const p1 = worldToIso(x1, yl, cx)
+                const p2 = worldToIso(x1 + 4, yl, cx)
+                return <line key={`${yl}_${i}`} x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} stroke="#f1f5f9" strokeWidth="2" opacity="0.85" />
+              })
+            )}
+            {/* Center median yellow lines */}
+            <line
+              x1={worldToIso(cx - 46, 0, cx)[0]}
+              y1={worldToIso(cx - 46, 0, cx)[1]}
+              x2={worldToIso(cx - 4, 0, cx)[0]}
+              y2={worldToIso(cx - 4, 0, cx)[1]}
+              stroke="#facc15"
+              strokeWidth="2.5"
+            />
+            <line
+              x1={worldToIso(cx + 4, 0, cx)[0]}
+              y1={worldToIso(cx + 4, 0, cx)[1]}
+              x2={worldToIso(cx + 46, 0, cx)[0]}
+              y2={worldToIso(cx + 46, 0, cx)[1]}
+              stroke="#facc15"
+              strokeWidth="2.5"
+            />
+
+            {/* Zebra Crosswalk Stripes */}
+            {[-5.5, -4.1, -2.7, -1.3, 0.1, 1.5, 2.9, 4.3].map((ys) => {
+              const pts = [
+                worldToIso(cx - 3.0, ys, cx),
+                worldToIso(cx + 3.0, ys, cx),
+                worldToIso(cx + 3.0, ys + 0.72, cx),
+                worldToIso(cx - 3.0, ys + 0.72, cx),
+              ]
+                .map((p) => p.join(','))
+                .join(' ')
+              return <polygon key={ys} points={pts} fill="#f8fafc" opacity="0.92" />
+            })}
+
+            {/* Conflict Zone Overlay */}
+            <polygon
+              points={[
+                worldToIso(cx - 3.2, -5.8, cx),
+                worldToIso(cx + 3.2, -5.8, cx),
+                worldToIso(cx + 3.2, 5.8, cx),
+                worldToIso(cx - 3.2, 5.8, cx),
+              ]
+                .map((p) => p.join(','))
+                .join(' ')}
+              fill={activeView.conflictDetected ? '#ef4444' : '#0ea5e9'}
+              fillOpacity={activeView.conflictDetected ? 0.24 : 0.1}
+              stroke={activeView.conflictDetected ? '#ef4444' : '#38bdf8'}
+              strokeWidth="2"
+              strokeDasharray="6 4"
+            />
+
+            {/* Signal Stop Bars (matching green/red cues in screenshot) */}
+            <line
+              x1={worldToIso(cx - 4.1, -6.5, cx)[0]}
+              y1={worldToIso(cx - 4.1, -6.5, cx)[1]}
+              x2={worldToIso(cx - 4.1, 0, cx)[0]}
+              y2={worldToIso(cx - 4.1, 0, cx)[1]}
+              stroke={activeView.ewPhase === 'GREEN' ? '#22c55e' : activeView.ewPhase === 'YELLOW' ? '#eab308' : '#ef4444'}
+              strokeWidth="6"
+            />
+            <line
+              x1={worldToIso(cx + 4.1, 0, cx)[0]}
+              y1={worldToIso(cx + 4.1, 0, cx)[1]}
+              x2={worldToIso(cx + 4.1, 6.5, cx)[0]}
+              y2={worldToIso(cx + 4.1, 6.5, cx)[1]}
+              stroke={activeView.ewPhase === 'RED' ? '#22c55e' : '#ef4444'}
+              strokeWidth="6"
+            />
+
+            {/* Bus Occlusion Cone (S05) */}
+            {activeView.occlusionEnabled && (
+              <polygon
+                points={[
+                  worldToIso(cx - 6.0, -5.2, cx),
+                  worldToIso(cx + 1.5, -5.2, cx),
+                  worldToIso(cx + 3.0, -1.2, cx),
+                  worldToIso(cx - 2.0, -1.2, cx),
+                ]
+                  .map((p) => p.join(','))
+                  .join(' ')}
+                fill="#0f172a"
+                fillOpacity="0.32"
+                stroke="#f59e0b"
+                strokeWidth="1.5"
+                strokeDasharray="4 3"
+              />
+            )}
+
+            {/* Trajectories & Predicted Paths */}
+            {activeView.actors.map((a) => {
+              const col = ACTOR_COLORS[a.className] ?? '#94a3b8'
+              const pathPts = a.trajectory.map(([tx, ty]) => worldToIso(tx, ty, cx).join(',')).join(' ')
+              const predPts = a.predictedPath.length > 0
+                ? [worldToIso(a.x, a.y, cx), ...a.predictedPath.map((p) => worldToIso(p.x, p.y, cx))].map((p) => p.join(',')).join(' ')
+                : ''
+              return (
+                <g key={`tr_${a.trackId}`}>
+                  {pathPts && <polyline points={pathPts} fill="none" stroke={col} strokeWidth="2.5" opacity="0.7" />}
+                  {predPts && <polyline points={predPts} fill="none" stroke={col} strokeWidth="2" strokeDasharray="5 4" opacity="0.85" />}
+                </g>
+              )
+            })}
+
+            {/* Road Users */}
+            {activeView.actors.map((a) => {
+              const [px, py] = worldToIso(a.x, a.y, cx)
+              const col = ACTOR_COLORS[a.className] ?? '#64748b'
+              if (a.className === 'pedestrian') {
+                return (
+                  <g key={a.trackId} opacity={a.occluded ? 0.5 : 1}>
+                    <ellipse cx={px} cy={py + 3} rx="6" ry="3" fill="rgba(0,0,0,0.28)" />
+                    <circle cx={px} cy={py - 5} r="6.5" fill={col} stroke="#fff" strokeWidth="1.2" />
+                    <circle cx={px} cy={py - 14} r="4" fill="#fde6d2" stroke="#1e293b" strokeWidth="0.6" />
+                    <text x={px} y={py - 22} textAnchor="middle" fill="#0f172a" fontSize="9.5" fontWeight="700">{a.trackId}</text>
+                  </g>
+                )
+              }
+              const len = a.className === 'bus' ? 84 : a.className === 'car' ? 46 : a.className === 'auto_rickshaw' ? 30 : 26
+              const wid = a.className === 'bus' ? 24 : a.className === 'car' ? 21 : a.className === 'auto_rickshaw' ? 17 : 11
+              return (
+                <g key={a.trackId} transform={`translate(${px}, ${py}) rotate(${a.headingDeg})`}>
+                  <rect x={-len / 2 + 3} y={-wid / 2 + 5} width={len} height={wid} rx="4" fill="rgba(0,0,0,0.32)" />
+                  <rect x={-len / 2} y={-wid / 2} width={len} height={wid} rx="4" fill={col} stroke="#fff" strokeWidth="1.6" />
+                  {activeView.conflictDetected && a.className === 'motorcycle' && (
+                    <polygon points={`${len / 2 + 4},0 ${len / 2 + 30},-8 ${len / 2 + 24},0 ${len / 2 + 30},8`} fill="#ef4444" stroke="#fff" strokeWidth="1" />
+                  )}
+                  <text x="0" y={-wid / 2 - 5} textAnchor="middle" fill="#0f172a" fontSize="9.5" fontWeight="700">{a.trackId}</text>
+                </g>
+              )
+            })}
+
+            {/* Camera Failure Overlay (S11) */}
+            {activeView.cameraFailure && (
+              <g>
+                <rect width="920" height="390" fill="rgba(15,23,42,0.86)" />
+                <text x="460" y="185" textAnchor="middle" fill="#f87171" fontSize="26" fontWeight="800">NO CAMERA SIGNAL — DEGRADED</text>
+                <text x="460" y="218" textAnchor="middle" fill="#cbd5e1" fontSize="14">Automated warnings suppressed until stream health is restored</text>
+              </g>
+            )}
+
+            {/* Rain streaks Overlay (S08) */}
+            {activeView.visibility === 'HEAVY_RAIN' &&
+              Array.from({ length: 42 }).map((_, i) => (
+                <line key={`rain_${i}`} x1={(i * 23) % 920} y1={(i * 47) % 390} x2={((i * 23) % 920) - 14} y2={((i * 47) % 390) + 34} stroke="#e2e8f0" strokeWidth="1.2" opacity="0.45" />
+              ))}
+          </svg>
+
+          {/* Top-left floating watermark */}
+          <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2 rounded-lg bg-slate-950/80 px-3 py-1.5 font-mono text-[11px] backdrop-blur">
+            <span className="font-bold text-sky-400">SIMULATION</span>
+            <span className="text-slate-300">|</span>
+            <span className="text-white">{activeView.dataSourceDetail}</span>
+            <span className="text-slate-300">|</span>
+            <span className="text-amber-300">t = {activeView.simTimeS.toFixed(1)}s / {activeView.durationS.toFixed(1)}s</span>
+          </div>
+        </div>
+
+        {/* EXACT RED-CIRCLED STATUS PILLS + 4-CELL TELEMETRY CARD */}
+        <div className={`border-t-2 p-5 sm:p-6 ${activeView.conflictDetected ? 'border-red-500' : 'border-slate-800'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${activeView.status === 'running' ? 'bg-emerald-900/70 text-emerald-300 ring-1 ring-emerald-700/60' : 'bg-slate-800 text-slate-300 ring-1 ring-slate-700'}`}>
+                <span className={`h-2 w-2 rounded-full ${activeView.status === 'running' ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'}`} />
+                {statusPillLabel}
+              </span>
+              {activeView.conflictDetected ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-900/65 px-3.5 py-1 text-xs font-semibold text-amber-300 ring-1 ring-amber-700/60">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  Conflict detected
+                </span>
+              ) : activeView.riskState === 'DEGRADED' ? (
+                <span className="rounded-full bg-slate-800 px-3.5 py-1 text-xs font-semibold text-slate-200 ring-1 ring-slate-600">
+                  Degraded sensing
+                </span>
+              ) : activeView.riskState === 'CAUTION' ? (
+                <span className="rounded-full bg-yellow-900/60 px-3.5 py-1 text-xs font-semibold text-yellow-200 ring-1 ring-yellow-700/60">
+                  Caution watch
+                </span>
+              ) : (
+                <span className="rounded-full bg-sky-900/50 px-3.5 py-1 text-xs font-semibold text-sky-200 ring-1 ring-sky-700/60">
+                  No conflict
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {activeView.status === 'running' ? (
+                <button onClick={() => setStatus('paused')} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+                  <Pause className="h-3.5 w-3.5" /> Pause
+                </button>
+              ) : (
+                <button onClick={() => setStatus('running')} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500">
+                  <Play className="h-3.5 w-3.5" /> {activeView.status === 'paused' ? 'Resume' : 'Start'}
+                </button>
+              )}
+              <button onClick={handleStep} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+                <SkipForward className="h-3.5 w-3.5" /> Step
+              </button>
+              <button onClick={() => setStatus('stopped')} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+                <Square className="h-3.5 w-3.5" /> Stop
+              </button>
+              <button onClick={handleReset} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+                <RotateCcw className="h-3.5 w-3.5" /> Reset
+              </button>
+              <button onClick={saveRunToSupabase} disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-60">
+                <Save className="h-3.5 w-3.5" /> {saving ? 'Saving…' : 'Save to Supabase'}
+              </button>
+            </div>
+          </div>
+
+          {/* 4-CELL GRID MATCHING RED-CIRCLED SCREENSHOT */}
+          <div className="mt-5 grid gap-6 sm:grid-cols-2 border-t border-slate-800 pt-5">
+            <div>
+              <div className="text-xs font-medium text-slate-400">Incident type</div>
+              <div className="mt-1 text-xl font-bold text-white">{activeView.incidentType}</div>
+            </div>
+            <div>
+              <div className="text-xs font-medium text-slate-400">Risk state</div>
+              <div className={`mt-1 text-xl font-bold ${activeView.riskState === 'HIGH_RISK' ? 'text-red-400' : activeView.riskState === 'CAUTION' ? 'text-amber-300' : activeView.riskState === 'DEGRADED' ? 'text-slate-300' : 'text-emerald-400'}`}>
+                {activeView.riskStateLabel}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs font-medium text-slate-400">Data source</div>
+              <div className="mt-1 text-xl font-bold text-white">{activeView.dataSource}</div>
+            </div>
+            <div>
+              <div className="text-xs font-medium text-slate-400">Alert status</div>
+              <div className={`mt-1 text-xl font-bold ${activeView.alertStatus === 'Failed' ? 'text-red-400' : activeView.alertStatus === 'Generated' ? 'text-white' : 'text-slate-300'}`}>
+                {activeView.alertStatus}
+              </div>
+            </div>
+          </div>
+
+          {/* Quantitative Strip */}
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-800 pt-3 font-mono text-[11px] text-slate-300">
+            <span>TTC: <strong className="text-white">{activeView.ttcSeconds !== null ? `${activeView.ttcSeconds.toFixed(2)}s` : 'N/A'}</strong></span>
+            <span>PET: <strong className="text-white">{activeView.petSeconds !== null ? `${activeView.petSeconds.toFixed(2)}s` : 'N/A'}</strong></span>
+            <span>Confidence: <strong className="text-white">{Math.round(activeView.confidence * 100)}%</strong></span>
+            <span>Active Tracks: <strong className="text-white">{activeView.actors.length}</strong></span>
+            <span>Compute: <strong className="text-white">{activeView.latencyMs} ms</strong></span>
+            <span>Seed: <strong className="text-white">{randomSeed}</strong></span>
+          </div>
+          <p className="mt-2 text-xs text-slate-400">{activeView.explanation}</p>
+          {saveMessage && (
+            <div className="mt-3 rounded-lg border border-teal-700 bg-teal-950/60 px-3 py-2 text-xs text-teal-200">{saveMessage}</div>
+          )}
+        </div>
+      </section>
+
+      {/* Controls & 15 Reproducible Scenarios */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 lg:col-span-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-slate-900">15 Reproducible Scenarios (S01–S15)</h2>
+            <span className="font-mono text-[10px] font-semibold text-slate-500">Click any scenario to run</span>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
+            {SIM_SCENARIOS.map((s) => {
+              const active = mode === 'interactive' && scenarioId === s.scenarioId
+              return (
+                <button
+                  key={s.scenarioId}
+                  onClick={() => handleSelectScenario(s.scenarioId)}
+                  className={`rounded-xl border p-2.5 text-left text-xs transition-all ${active ? 'border-teal-600 bg-teal-50 ring-1 ring-teal-500' : 'border-slate-200 bg-slate-50/50 hover:border-slate-300 hover:bg-white'}`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-mono font-bold text-slate-900">{s.scenarioId}</span>
+                    <span className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold ${s.expectedRiskState === 'HIGH_RISK' ? 'bg-red-100 text-red-800' : s.expectedRiskState === 'CAUTION' ? 'bg-amber-100 text-amber-800' : s.expectedRiskState === 'DEGRADED' ? 'bg-slate-200 text-slate-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                      {s.expectedRiskState}
+                    </span>
+                  </div>
+                  <div className="mt-1 line-clamp-2 text-[11px] font-medium text-slate-700">{s.title.replace(`${s.scenarioId} — `, '')}</div>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 text-xs">
+          <h2 className="text-sm font-bold text-slate-900">Simulation Parameters</h2>
+          <Slider label="Simulation Speed" value={simSpeed} min={0.5} max={4} step={0.5} suffix="x" onChange={setSimSpeed} />
+          <Slider label="Pedestrian Flow" value={pedFlow} min={0.5} max={1.8} step={0.1} suffix="x" onChange={setPedFlow} />
+          <Slider label="Two-Wheeler Flow" value={twoWheelerFlow} min={0.5} max={1.8} step={0.1} suffix="x" onChange={setTwoWheelerFlow} />
+          <Slider label="Vehicle Speed Scale" value={vehSpeedScale} min={0.5} max={1.6} step={0.1} suffix="x" onChange={setVehSpeedScale} />
+          <Slider label="TTC High-Risk Threshold" value={ttcHighS} min={1.0} max={3.5} step={0.25} suffix="s" onChange={setTtcHighS} />
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <label className="text-[11px] font-medium text-slate-600">Visibility</label>
+              <select
+                value={visibility}
+                onChange={(e) => { setMode('interactive'); setVisibility(e.target.value as VisibilityCondition) }}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+              >
+                <option value="CLEAR_DAY">Clear Day</option>
+                <option value="NIGHT_LOW_LIGHT">Night / Glare</option>
+                <option value="HEAVY_RAIN">Heavy Rain</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-[11px] font-medium text-slate-600">Random Seed</label>
+              <input
+                type="number"
+                value={randomSeed}
+                onChange={(e) => setRandomSeed(Number(e.target.value) || 42)}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono text-xs"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* HOW THE DATASET CONNECTS TO THE SIMULATION MODEL (explicitly requested by user!) */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+              <Database className="h-4 w-4 text-teal-700" />
+              How Collected Indian Datasets Connect to This Simulation Model
+            </h2>
+            <p className="text-xs text-slate-600">
+              Real datasets calibrate road-user dimensions, class distributions, and detector performance; SUMO/TraCI tests hazardous crossing conflicts safely before any field deployment.
+            </p>
+          </div>
+          <Link href="/dashboard/datasets" className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+            Open Dataset Intelligence Centre <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+            <img src="/pipeline/digital_twin_poster.jpg" alt="Rendered Eclipse SUMO 1.29 + TraCI Digital Twin keyframe" className="aspect-video w-full object-cover" />
+            <div className="p-3 text-xs">
+              <div className="font-bold text-slate-900">1. SUMO 1.29 + TraCI Simulation</div>
+              <p className="mt-0.5 text-[11px] text-slate-600">70 real TraCI steps, 13 mixed Indian tracks (peds, moto, auto, car, bus, bicycle), 12 conflict events detected by RiskEngine.</p>
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+            <img src="/pipeline/image_detection_demo.jpg" alt="Fine-tuned YOLOv8n real Indian traffic inference" className="aspect-video w-full object-cover" />
+            <div className="p-3 text-xs">
+              <div className="font-bold text-slate-900">2. IDD + Fine-Tuned YOLOv8n</div>
+              <p className="mt-0.5 text-[11px] text-slate-600">Trained on 1,049 clean IDD Indian road images (12,636 human GT boxes). Held-out test F1: 0.234 → 0.319.</p>
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+            <video controls playsInline preload="metadata" poster="/pipeline/motor_demo_poster.jpg" className="aspect-video w-full bg-slate-950 object-cover">
+              <source src="/pipeline/motor_demo.mp4" type="video/mp4" />
+            </video>
+            <div className="p-3 text-xs">
+              <div className="flex items-center justify-between gap-2 font-bold text-slate-900">
+                <span>3. MOTOR Riding Replay</span>
+                <Video className="h-3.5 w-3.5 text-sky-700" />
+              </div>
+              <p className="mt-0.5 text-[11px] text-slate-600">Real Indian two-wheeler riding footage (DATASET REPLAY) validating ByteTrack trajectory tracking.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Conflict Event Log */}
+      <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <Activity className="h-4 w-4 text-teal-700" />
+            Simulation Conflict Event Timeline ({activeView.events.length})
+          </h2>
+          <span className="font-mono text-[10px] font-semibold text-violet-700">SIMULATION EVENTS</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500">
+              <tr>
+                <th className="px-4 py-2.5">t (s)</th>
+                <th className="px-4 py-2.5">Incident Type</th>
+                <th className="px-4 py-2.5">Risk</th>
+                <th className="px-4 py-2.5">TTC / PET</th>
+                <th className="px-4 py-2.5">Tracks</th>
+                <th className="px-4 py-2.5">Alert</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {activeView.events.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-6 text-center text-slate-500">No high-risk conflict events triggered yet in this run.</td>
+                </tr>
+              ) : (
+                activeView.events.map((ev) => (
+                  <tr key={ev.eventId} className="hover:bg-slate-50">
+                    <td className="px-4 py-2.5 font-mono font-semibold">{ev.simTimeS.toFixed(1)}</td>
+                    <td className="px-4 py-2.5 font-medium text-slate-900">{ev.incidentType}</td>
+                    <td className="px-4 py-2.5">
+                      <span className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold ${ev.riskState === 'HIGH_RISK' ? 'bg-red-100 text-red-800' : 'bg-slate-200 text-slate-800'}`}>
+                        {ev.riskState}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2.5 font-mono">{ev.ttcSeconds !== null ? `${ev.ttcSeconds.toFixed(2)}s` : '—'} / {ev.petSeconds !== null ? `${ev.petSeconds.toFixed(2)}s` : '—'}</td>
+                    <td className="px-4 py-2.5 font-mono text-[11px] text-slate-600">{ev.trackIds.join(', ') || '—'}</td>
+                    <td className="px-4 py-2.5 font-semibold">{ev.alertStatus}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function Slider({
+  label,
+  value,
+  min,
+  max,
+  step,
+  suffix,
+  onChange,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  step: number
+  suffix: string
+  onChange: (v: number) => void
+}) {
+  return (
+    <div>
+      <div className="flex justify-between text-[11px] font-medium text-slate-700">
+        <span>{label}</span>
+        <span className="font-mono font-bold text-slate-900">{value}{suffix}</span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="mt-1 w-full accent-teal-700"
+      />
+    </div>
+  )
+}

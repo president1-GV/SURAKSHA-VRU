@@ -32,6 +32,7 @@ import { createClient } from '@/lib/client'
 const NAV = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
   { href: '/dashboard/live', label: 'Live Monitoring', icon: Radio },
+  { href: '/dashboard/simulation', label: 'Digital Twin (SIM)', icon: FlaskConical },
   { href: '/dashboard/risk-events', label: 'Risk Events', icon: AlertTriangle },
   { href: '/dashboard/incidents', label: 'Incident Review', icon: ClipboardCheck },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },

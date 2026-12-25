@@ -213,6 +213,137 @@ def list_demo_scenarios():
     return {"processing_mode": "DEMO", "scenarios": SCENARIO_CATALOG}
 
 
+# --- Digital Twin Simulation Endpoints (S01-S15, SUMO/TraCI + deterministic fallback) ---
+from simulation import (  # noqa: E402
+    SIMULATION_SCENARIOS,
+    SimulationConfig,
+    SimulationEngine,
+    check_sumo_availability,
+    run_sumo_traci_episode,
+)
+
+_sim_engine = SimulationEngine(SimulationConfig(scenario_id="S04"))
+
+
+class SimStartRequest(BaseModel):
+    scenario_id: str = Field(default="S04", min_length=2, max_length=12)
+    random_seed: int = Field(default=42, ge=0, le=999999)
+    sim_speed: float = Field(default=1.0, ge=0.25, le=4.0)
+    pedestrian_flow: float = Field(default=1.0, ge=0.5, le=2.0)
+    two_wheeler_flow: float = Field(default=1.0, ge=0.5, le=2.0)
+    traffic_density: float = Field(default=0.5, ge=0.1, le=1.0)
+    vehicle_speed_scale: float = Field(default=1.0, ge=0.5, le=1.8)
+    crossing_x_m: float = Field(default=28.0, ge=18.0, le=42.0)
+    visibility: Literal["CLEAR_DAY", "NIGHT_LOW_LIGHT", "HEAVY_RAIN"] = "CLEAR_DAY"
+    ttc_high_s: float = Field(default=2.0, ge=0.5, le=4.0)
+    ttc_medium_s: float = Field(default=4.0, ge=1.0, le=6.0)
+    duration_s: float = Field(default=8.0, ge=3.0, le=30.0)
+
+
+class SimStepRequest(BaseModel):
+    steps: int = Field(default=1, ge=1, le=50)
+
+
+@app.get("/api/simulation/status")
+def simulation_status():
+    return {
+        "sumo": check_sumo_availability(),
+        "current_run": {
+            "run_id": _sim_engine.run_id,
+            "scenario_id": _sim_engine.config.scenario_id,
+            "status": _sim_engine.status,
+            "sim_time_s": _sim_engine.sim_time_s,
+            "backend": _sim_engine.backend,
+        },
+    }
+
+
+@app.get("/api/simulation/scenarios")
+def list_simulation_scenarios():
+    return {
+        "processing_mode": "SIMULATION",
+        "sumo": check_sumo_availability(),
+        "scenarios": [s.to_dict() for s in SIMULATION_SCENARIOS],
+    }
+
+
+@app.post("/api/simulation/start")
+def start_simulation(req: SimStartRequest):
+    try:
+        cfg = SimulationConfig(
+            scenario_id=req.scenario_id,
+            random_seed=req.random_seed,
+            sim_speed=req.sim_speed,
+            pedestrian_flow=req.pedestrian_flow,
+            two_wheeler_flow=req.two_wheeler_flow,
+            traffic_density=req.traffic_density,
+            vehicle_speed_scale=req.vehicle_speed_scale,
+            crossing_x_m=req.crossing_x_m,
+            visibility=req.visibility,
+            ttc_high_s=req.ttc_high_s,
+            ttc_medium_s=req.ttc_medium_s,
+            duration_s=req.duration_s,
+        )
+        _sim_engine.reset(cfg)
+        return _sim_engine.start()
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/simulation/step")
+def step_simulation(req: SimStepRequest):
+    return _sim_engine.step(req.steps)
+
+
+@app.post("/api/simulation/pause")
+def pause_simulation():
+    return _sim_engine.pause()
+
+
+@app.post("/api/simulation/resume")
+def resume_simulation():
+    return _sim_engine.resume()
+
+
+@app.post("/api/simulation/stop")
+def stop_simulation():
+    return _sim_engine.stop()
+
+
+@app.post("/api/simulation/reset")
+def reset_simulation():
+    return _sim_engine.reset(_sim_engine.config)
+
+
+@app.get("/api/simulation/state")
+def get_simulation_state():
+    return _sim_engine.get_state()
+
+
+@app.post("/api/simulation/run-sumo")
+def run_sumo_endpoint(seed: int = 42, duration_s: float = 14.0):
+    if not (2.0 <= duration_s <= 40.0):
+        raise HTTPException(status_code=400, detail="duration_s must be between 2 and 40 seconds")
+    try:
+        return run_sumo_traci_episode(seed=seed, duration_s=duration_s)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("SUMO TraCI run failed: %s", type(exc).__name__)
+        raise HTTPException(status_code=500, detail="SUMO simulation failed") from exc
+
+
+@app.get("/api/datasets/registry")
+def get_dataset_registry():
+    import json
+    from pathlib import Path
+
+    reg_path = Path(__file__).resolve().parent / "datasets" / "registry.json"
+    if not reg_path.is_file():
+        raise HTTPException(status_code=404, detail="Dataset registry not found")
+    return json.loads(reg_path.read_text(encoding="utf-8"))
+
+
 class DemoRunRequest(BaseModel):
     scenario_id: str = Field(default="demo_4_critical", min_length=1, max_length=64)
 
