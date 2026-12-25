@@ -65,7 +65,13 @@ async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSON
 
 def verify_api_key(x_api_key: Optional[str] = Header(default=None, alias="X-API-Key")) -> None:
     expected = os.getenv("CV_API_KEY", "").strip()
+    env_mode = os.getenv("CV_ENV", "").strip().lower()
     if not expected:
+        if env_mode == "production":
+            raise HTTPException(
+                status_code=503,
+                detail="CV_API_KEY must be configured when CV_ENV=production",
+            )
         return
     if not x_api_key or not hmac.compare_digest(x_api_key, expected):
         raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key header")
@@ -461,7 +467,11 @@ async def infer_image(request: Request, conf: float = 0.25):
         raise HTTPException(status_code=415, detail="Unsupported Content-Type; send image/jpeg, image/png, or image/webp")
 
     root = Path(__file__).resolve().parents[1]
-    weights = root / "models" / "trained" / "suraksha_vru_yolov8n.pt"
+    weights = root / "models" / "trained" / "suraksha_vru_yolov8n_50ep_gpu.pt"
+    infer_imgsz = 512
+    if not weights.is_file():
+        weights = root / "models" / "trained" / "suraksha_vru_yolov8n.pt"
+        infer_imgsz = 320
     if not weights.is_file():
         weights = root / "models" / "pretrained" / "yolov8n.pt"
     if not weights.is_file():
@@ -477,7 +487,7 @@ async def infer_image(request: Request, conf: float = 0.25):
             rgb = im.convert("RGB")
             model = YOLO(str(weights))
             t0 = time.perf_counter()
-            res = model.predict(rgb, imgsz=320, conf=conf, verbose=False)
+            res = model.predict(rgb, imgsz=infer_imgsz, conf=conf, verbose=False)
             latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         dets = []
         if res and res[0].boxes is not None:

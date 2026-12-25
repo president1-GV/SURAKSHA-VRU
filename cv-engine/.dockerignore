@@ -1,9 +1,11 @@
-# Never bake local secrets, environments, or caches into container images
+# Never bake local secrets, environments, logs, or caches into container images
 .env
 .env.*
 !.env.example
 *.pem
 *.key
+*.log
+logs/
 __pycache__/
 *.py[cod]
 .venv/
