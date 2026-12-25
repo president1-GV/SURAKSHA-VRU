@@ -1,7 +1,7 @@
 # Core API & tests (optional — core geometry/TTC/PET/risk engine uses Python stdlib only)
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
-pydantic>=2.7.0
+pydantic>=2.14.4
 
 # Uncomment when ready for live video inference & homography solving (requires licensed YOLO weights):
 # numpy>=1.26.0
