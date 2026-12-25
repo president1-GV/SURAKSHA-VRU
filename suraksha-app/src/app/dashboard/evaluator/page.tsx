@@ -127,7 +127,7 @@ export default function EvaluatorCommandCentrePage() {
     { title: 'False-positive evaluation', status: 'BENCHMARK', desc: 'Baseline A vs B vs C vs SURAKSHA-VRU on S01–S25.', href: '#baselines', icon: Activity },
     { title: 'Security & auth tests', status: 'RLS + SSRF', desc: 'Anonymous 401, ZipSlip, SSRF, secret scan clean.', href: '/dashboard/testing', icon: ShieldCheck },
     { title: 'Execution evidence & reports', status: acceptance ? acceptance.run_id.slice(0, 14) : 'EXPORT', desc: 'Download CSV/JSON/HTML verification artifacts.', href: '/dashboard/reports', icon: Database },
-    { title: 'Guided live demonstration', status: '14 STEPS', desc: 'Step-by-step SIH evaluator walkthrough.', href: '#demo-guide', icon: PlayCircle },
+    { title: 'Guided live demonstration', status: '14 STEPS', desc: 'Step-by-step technical evaluator walkthrough.', href: '#demo-guide', icon: PlayCircle },
   ]
 
   return (
@@ -136,7 +136,7 @@ export default function EvaluatorCommandCentrePage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Evaluator Command Centre</h1>
           <p className="mt-1 text-sm text-slate-600">
-            One-stop SIH verification hub — every status reflects actual executed tests, real datasets, and honest gaps.
+            One-stop verification hub — every status reflects actual executed tests, real datasets, and honest gaps.
             Zero fabricated results.
           </p>
         </div>
@@ -199,7 +199,7 @@ export default function EvaluatorCommandCentrePage() {
       {/* Guided 14-Step Live Demonstration Drawer */}
       {showDemoGuide && (
         <section id="demo-guide" className="rounded-2xl border border-teal-200 bg-teal-50/50 p-5 space-y-3">
-          <h2 className="text-sm font-bold text-teal-950">Guided 14-Step SIH Live Demonstration</h2>
+          <h2 className="text-sm font-bold text-teal-950">Guided 14-Step Live Demonstration</h2>
           <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
             {[
               ['1. Problem overview', '/'],

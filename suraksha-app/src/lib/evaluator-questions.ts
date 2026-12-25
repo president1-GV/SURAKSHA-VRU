@@ -1,4 +1,4 @@
-// Complete 95-question extended SIH evaluator bank grounded strictly in actual
+// Complete 95-question extended technical evaluator bank grounded strictly in actual
 // repository evidence. Every item without empirical verification is honestly
 // tagged 'NOT YET VERIFIED' or 'IMPLEMENTED_UNVERIFIED'.
 

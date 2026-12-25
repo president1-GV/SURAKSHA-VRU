@@ -35,7 +35,7 @@ export default function HomePage() {
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1 text-xs font-medium text-teal-200">
-                Smart India Hackathon · PS 2 · India-First Road Safety
+                PS 2 · India-First Road Safety Research Prototype
               </span>
               <h1 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">
                 Preventive conflict warning for two-wheeler riders &amp; pedestrians
