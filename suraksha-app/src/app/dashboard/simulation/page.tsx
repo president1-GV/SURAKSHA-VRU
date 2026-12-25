@@ -24,6 +24,8 @@ import {
   type SimRunStatus,
   type VisibilityCondition,
 } from '@/lib/digital-twin-engine'
+import { DigitalTwin3D, type CameraPreset } from '@/components/digital-twin/DigitalTwin3D'
+import { TtcPetAndWhatIfPanel } from '@/components/digital-twin/TtcPetAndWhatIfPanel'
 
 interface SumoTraceFrame {
   step: number
@@ -103,6 +105,12 @@ export default function DigitalTwinSimulationPage() {
   const [sumoIdx, setSumoIdx] = useState(30) // Jump directly near peak pedestrian–motorcycle conflict (t=6.0s)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [renderMode, setRenderMode] = useState<'3d' | '25d'>('3d')
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('iso_sumo')
+  const [showTrajectories, setShowTrajectories] = useState(true)
+  const [showPredictedPaths, setShowPredictedPaths] = useState(true)
+  const [showSignalCones, setShowSignalCones] = useState(true)
+  const [showRelationColors, setShowRelationColors] = useState(false)
 
   const spec = useMemo(
     () => SIM_SCENARIOS.find((s) => s.scenarioId === scenarioId) ?? SIM_SCENARIOS[3],
@@ -401,10 +409,64 @@ export default function DigitalTwinSimulationPage() {
         </div>
       </div>
 
-      {/* HERO RED-CIRCLED SIMULATION CARD (Exact match to user's reference layout!) */}
+      {/* HERO 3D DIGITAL TWIN CARD (All 12 reference views + exact red-circled HUD!) */}
       <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-xl">
-        {/* Isometric 2.5D Intersection Viewport */}
+        {/* Camera Preset & Scientific Overlay Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-1">
+            {([
+              ['iso_sumo', 'SUMO 3D Iso'],
+              ['street_crossing', 'Street Crossing'],
+              ['driver_hud', 'Driver / Ego HUD'],
+              ['top_down', 'Top-Down SUMO'],
+              ['mumbai_cctv', 'Mumbai CCTV'],
+              ['free_orbit', 'Free Orbit'],
+            ] as Array<[CameraPreset, string]>).map(([id, label]) => (
+              <button
+                key={id}
+                onClick={() => { setRenderMode('3d'); setCameraPreset(id) }}
+                className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${renderMode === '3d' && cameraPreset === id ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+              >
+                {label}
+              </button>
+            ))}
+            <button
+              onClick={() => setRenderMode('25d')}
+              className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${renderMode === '25d' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+            >
+              2.5D SVG
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-[10px]">
+            <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showTrajectories} onChange={(e) => setShowTrajectories(e.target.checked)} className="accent-teal-500" />Trails</label>
+            <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showPredictedPaths} onChange={(e) => setShowPredictedPaths(e.target.checked)} className="accent-teal-500" />Forecast</label>
+            <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showSignalCones} onChange={(e) => setShowSignalCones(e.target.checked)} className="accent-teal-500" />Cones</label>
+            <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showRelationColors} onChange={(e) => setShowRelationColors(e.target.checked)} className="accent-teal-500" />InterSim</label>
+          </div>
+        </div>
+
+        {/* Viewport: True WebGL Three.js 3D OR 2.5D Isometric SVG */}
         <div className="relative">
+          {renderMode === '3d' ? (
+            <DigitalTwin3D
+              actors={activeView.actors}
+              crossingX={cx}
+              ewPhase={activeView.ewPhase}
+              conflictDetected={activeView.conflictDetected}
+              riskState={activeView.riskState}
+              ttcSeconds={activeView.ttcSeconds}
+              petSeconds={activeView.petSeconds}
+              visibility={activeView.visibility}
+              occlusionEnabled={activeView.occlusionEnabled}
+              cameraFailure={activeView.cameraFailure}
+              simTimeS={activeView.simTimeS}
+              cameraPreset={cameraPreset}
+              showTrajectories={showTrajectories}
+              showPredictedPaths={showPredictedPaths}
+              showSignalCones={showSignalCones}
+              showRelationColors={showRelationColors}
+            />
+          ) : (
           <svg viewBox="0 0 920 390" className="block w-full bg-[#d3dce0]">
             {/* Sky / verge tint based on visibility */}
             <rect width="920" height="390" fill={activeView.visibility === 'NIGHT_LOW_LIGHT' ? '#16202e' : activeView.visibility === 'HEAVY_RAIN' ? '#8ea1b0' : '#cfd8d4'} />
@@ -574,6 +636,7 @@ export default function DigitalTwinSimulationPage() {
                 <line key={`rain_${i}`} x1={(i * 23) % 920} y1={(i * 47) % 390} x2={((i * 23) % 920) - 14} y2={((i * 47) % 390) + 34} stroke="#e2e8f0" strokeWidth="1.2" opacity="0.45" />
               ))}
           </svg>
+          )}
 
           {/* Top-left floating watermark */}
           <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2 rounded-lg bg-slate-950/80 px-3 py-1.5 font-mono text-[11px] backdrop-blur">
@@ -682,8 +745,8 @@ export default function DigitalTwinSimulationPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 lg:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-900">15 Reproducible Scenarios (S01–S15)</h2>
-            <span className="font-mono text-[10px] font-semibold text-slate-500">Click any scenario to run</span>
+            <h2 className="text-sm font-bold text-slate-900">25 Reproducible Scenarios (S01–S25)</h2>
+            <span className="font-mono text-[10px] font-semibold text-slate-500">Click any scenario to run in 3D</span>
           </div>
           <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
             {SIM_SCENARIOS.map((s) => {
@@ -739,6 +802,9 @@ export default function DigitalTwinSimulationPage() {
           </div>
         </div>
       </div>
+
+      {/* Scientific TTC vs PET Geometry & What-If Reactive Digital Twin */}
+      <TtcPetAndWhatIfPanel />
 
       {/* HOW THE DATASET CONNECTS TO THE SIMULATION MODEL (explicitly requested by user!) */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">

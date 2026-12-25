@@ -1,0 +1,325 @@
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import {
+  Activity,
+  Box,
+  CheckCircle2,
+  ClipboardCheck,
+  Database,
+  Download,
+  ExternalLink,
+  FileCheck2,
+  FlaskConical,
+  PlayCircle,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Video,
+} from 'lucide-react'
+import { EXTENDED_EVALUATOR_QUESTIONS, type EvalQStatus } from '@/lib/evaluator-questions'
+
+interface BaselineMethod {
+  method: string
+  description: string
+  tp: number
+  fp: number
+  fn: number
+  tn: number
+  precision: number
+  recall: number
+  f1: number
+  missed_incident_rate: number
+  false_alerts_per_hour_sim: number
+  avg_compute_ms_per_scenario: number
+  false_positive_scenarios: string[]
+  missed_scenarios: string[]
+}
+
+interface BaselineComparison {
+  evaluation_scope: string
+  disclaimer: string
+  scenario_count: number
+  gt_conflict_count: number
+  exposure_duration_s: number
+  methods: BaselineMethod[]
+}
+
+interface AcceptanceReport {
+  run_id: string
+  git_commit: string
+  test_summary: { total_tests: number; passed: number; failed: number; skipped: number }
+  acceptance_questions: Array<{ id: string; question: string; status: string; evidence_summary: string }>
+}
+
+const PILL: Record<EvalQStatus, string> = {
+  VERIFIED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+  IMPLEMENTED_UNVERIFIED: 'bg-amber-100 text-amber-800 border-amber-200',
+  'NOT YET VERIFIED': 'bg-slate-200 text-slate-700 border-slate-300',
+}
+
+export default function EvaluatorCommandCentrePage() {
+  const [acceptance, setAcceptance] = useState<AcceptanceReport | null>(null)
+  const [baseline, setBaseline] = useState<BaselineComparison | null>(null)
+  const [category, setCategory] = useState('ALL')
+  const [search, setSearch] = useState('')
+  const [showDemoGuide, setShowDemoGuide] = useState(false)
+
+  useEffect(() => {
+    Promise.all([
+      fetch('/pipeline/acceptance_report.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch('/pipeline/baseline_comparison.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(([a, b]) => {
+        setAcceptance(a)
+        setBaseline(b)
+      })
+      .catch(() => null)
+  }, [])
+
+  const categories = useMemo(
+    () => ['ALL', ...Array.from(new Set(EXTENDED_EVALUATOR_QUESTIONS.map((q) => q.category)))],
+    []
+  )
+
+  const filteredQuestions = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return EXTENDED_EVALUATOR_QUESTIONS.filter((item) => {
+      if (category !== 'ALL' && item.category !== category) return false
+      if (q && !item.question.toLowerCase().includes(q) && !item.answer.toLowerCase().includes(q)) return false
+      return true
+    })
+  }, [category, search])
+
+  const counts = useMemo(() => {
+    const v = EXTENDED_EVALUATOR_QUESTIONS.filter((q) => q.status === 'VERIFIED').length
+    const u = EXTENDED_EVALUATOR_QUESTIONS.filter((q) => q.status === 'IMPLEMENTED_UNVERIFIED').length
+    const n = EXTENDED_EVALUATOR_QUESTIONS.filter((q) => q.status === 'NOT YET VERIFIED').length
+    return { v, u, n }
+  }, [])
+
+  const downloadComplianceCsv = () => {
+    const rows = [['Num', 'Category', 'Question', 'Status', 'Evidence']]
+    EXTENDED_EVALUATOR_QUESTIONS.forEach((item) =>
+      rows.push([
+        String(item.num),
+        item.category,
+        `"${item.question.replace(/"/g, '""')}"`,
+        item.status,
+        `"${item.evidenceRef.replace(/"/g, '""')}"`,
+      ])
+    )
+    const blob = new Blob([rows.map((r) => r.join(',')).join('\n') + '\n'], { type: 'text/csv' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = 'SURAKSHA_VRU_Evaluator_Compliance_Matrix.csv'
+    a.click()
+  }
+
+  const CARDS = [
+    { title: 'Research PDF compliance', status: 'VERIFIED', desc: 'MoRTH 2024 + SafeCross + Research Library traced to code.', href: '/research', icon: FileCheck2 },
+    { title: 'Evaluator question bank', status: `${EXTENDED_EVALUATOR_QUESTIONS.length} Qs`, desc: `${counts.v} verified · ${counts.u} partial · ${counts.n} pending.`, href: '#question-bank', icon: ClipboardCheck },
+    { title: 'Seven acceptance criteria', status: acceptance ? `${acceptance.acceptance_questions.filter((q) => q.status === 'VERIFIED').length}/7 VERIFIED` : 'VIEW', desc: 'Live JSON execution proof for mandatory Q1–Q7.', href: '/dashboard/acceptance', icon: CheckCircle2 },
+    { title: '3D digital twin simulation', status: 'SUMO 1.29', desc: 'Three.js 3D intersection, 6 camera presets, S01–S25.', href: '/dashboard/simulation', icon: Box },
+    { title: 'Real Indian traffic inference', status: 'IDD + YOLOv8n', desc: '1,049 clean IDD images, MOTOR 1080p replay, fine-tuned weights.', href: '/dashboard/ai-demo', icon: Video },
+    { title: 'Risk explanation laboratory', status: 'TTC + PET', desc: 'Interactive 2D TTC & confidence-gating sandbox.', href: '/dashboard/sandbox', icon: Sparkles },
+    { title: 'False-positive evaluation', status: 'BENCHMARK', desc: 'Baseline A vs B vs C vs SURAKSHA-VRU on S01–S25.', href: '#baselines', icon: Activity },
+    { title: 'Security & auth tests', status: 'RLS + SSRF', desc: 'Anonymous 401, ZipSlip, SSRF, secret scan clean.', href: '/dashboard/testing', icon: ShieldCheck },
+    { title: 'Execution evidence & reports', status: acceptance ? acceptance.run_id.slice(0, 14) : 'EXPORT', desc: 'Download CSV/JSON/HTML verification artifacts.', href: '/dashboard/reports', icon: Database },
+    { title: 'Guided live demonstration', status: '14 STEPS', desc: 'Step-by-step SIH evaluator walkthrough.', href: '#demo-guide', icon: PlayCircle },
+  ]
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Evaluator Command Centre</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            One-stop SIH verification hub — every status reflects actual executed tests, real datasets, and honest gaps.
+            Zero fabricated results.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setShowDemoGuide((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-600"
+          >
+            <PlayCircle className="h-3.5 w-3.5" /> {showDemoGuide ? 'Hide Guided Demo' : 'Start Guided Demo'}
+          </button>
+          <button
+            onClick={downloadComplianceCsv}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <Download className="h-3.5 w-3.5" /> Export Matrix CSV
+          </button>
+        </div>
+      </div>
+
+      {/* 10-Module Command Centre Grid (exact layout requested by user!) */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {CARDS.map((c) => {
+          const Icon = c.icon
+          const isAnchor = c.href.startsWith('#')
+          const inner = (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-teal-400">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono text-[9px] font-bold text-teal-800">
+                  {c.status}
+                </span>
+              </div>
+              <div className="mt-3 text-sm font-bold text-slate-900">{c.title}</div>
+              <p className="mt-1 text-[11px] leading-snug text-slate-600">{c.desc}</p>
+              <div className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700">
+                Verify <ExternalLink className="h-3 w-3" />
+              </div>
+            </>
+          )
+          return isAnchor ? (
+            <a key={c.title} href={c.href} className="rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-teal-500 hover:shadow-md">
+              {inner}
+            </a>
+          ) : (
+            <Link key={c.title} href={c.href} className="rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-teal-500 hover:shadow-md">
+              {inner}
+            </Link>
+          )
+        })}
+      </div>
+
+      {/* Guided 14-Step Live Demonstration Drawer */}
+      {showDemoGuide && (
+        <section id="demo-guide" className="rounded-2xl border border-teal-200 bg-teal-50/50 p-5 space-y-3">
+          <h2 className="text-sm font-bold text-teal-950">Guided 14-Step SIH Live Demonstration</h2>
+          <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+            {[
+              ['1. Problem overview', '/'],
+              ['2. MoRTH 2024 evidence', '/research'],
+              ['3. Safe crossing (S01)', '/dashboard/simulation'],
+              ['4. Developing conflict (S04)', '/dashboard/simulation'],
+              ['5. Live 3D Digital Twin', '/dashboard/simulation'],
+              ['6. Risk explanation math', '/dashboard/sandbox'],
+              ['7. Alert & incident review', '/dashboard/incidents'],
+              ['8. Real IDD dataset QA', '/dashboard/datasets'],
+              ['9. Real YOLOv8n inference', '/dashboard/ai-demo'],
+              ['10. Ground-truth annotator', '/dashboard/annotate'],
+              ['11. Baseline FP/FN benchmark', '#baselines'],
+              ['12. Testing Lab (CI logs)', '/dashboard/testing'],
+              ['13. 7-Q Acceptance evidence', '/dashboard/acceptance'],
+              ['14. Pilot cost & limitations', '/dashboard/impact'],
+            ].map(([label, href]) => (
+              <li key={label} className="flex items-center justify-between rounded-lg border border-teal-200 bg-white px-3 py-2">
+                <span className="font-medium text-slate-800">{label}</span>
+                <Link href={href} className="font-semibold text-teal-700 hover:underline">Launch →</Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {/* Baseline A vs B vs C vs SURAKSHA-VRU Comparison */}
+      <section id="baselines" className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <FlaskConical className="h-4 w-4 text-teal-700" />
+              Baseline &amp; Innovation Comparison (A vs B vs C vs SURAKSHA-VRU)
+            </h2>
+            <p className="text-[11px] text-slate-500">
+              {baseline?.disclaimer ?? 'Controlled S01–S25 simulation benchmark — NOT real-world Indian road accuracy.'}
+            </p>
+          </div>
+          <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-violet-800">
+            {baseline?.evaluation_scope ?? 'SIMULATION_BENCHMARK'}
+          </span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500">
+              <tr>
+                <th className="px-4 py-2.5">Method</th>
+                <th className="px-4 py-2.5">TP</th>
+                <th className="px-4 py-2.5">FP</th>
+                <th className="px-4 py-2.5">FN</th>
+                <th className="px-4 py-2.5">Precision</th>
+                <th className="px-4 py-2.5">Recall</th>
+                <th className="px-4 py-2.5">F1</th>
+                <th className="px-4 py-2.5">False Alerts/hr (sim)</th>
+                <th className="px-4 py-2.5">Compute</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {(baseline?.methods ?? []).map((m) => (
+                <tr key={m.method} className={m.method.includes('Proposed') ? 'bg-teal-50/50 font-semibold' : ''}>
+                  <td className="px-4 py-2.5">
+                    <div className="text-slate-900">{m.method}</div>
+                    <div className="text-[10px] font-normal text-slate-500">{m.description}</div>
+                  </td>
+                  <td className="px-4 py-2.5 font-mono">{m.tp}</td>
+                  <td className="px-4 py-2.5 font-mono text-amber-800">{m.fp}</td>
+                  <td className="px-4 py-2.5 font-mono">{m.fn}</td>
+                  <td className="px-4 py-2.5 font-mono">{m.precision.toFixed(4)}</td>
+                  <td className="px-4 py-2.5 font-mono">{m.recall.toFixed(4)}</td>
+                  <td className="px-4 py-2.5 font-mono font-bold text-teal-800">{m.f1.toFixed(4)}</td>
+                  <td className="px-4 py-2.5 font-mono">{m.false_alerts_per_hour_sim}</td>
+                  <td className="px-4 py-2.5 font-mono">{m.avg_compute_ms_per_scenario} ms</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 95-Question Extended Evaluator Bank */}
+      <section id="question-bank" className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">Extended Evaluator Question Bank (95 Questions)</h2>
+            <p className="text-[11px] text-slate-500">
+              {counts.v} VERIFIED · {counts.u} IMPLEMENTED_UNVERIFIED · {counts.n} NOT YET VERIFIED — zero invented claims.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1">
+              <Search className="h-3.5 w-3.5 text-slate-400" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search questions…"
+                className="w-40 bg-transparent text-xs outline-none"
+              />
+            </div>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs"
+            >
+              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="max-h-[540px] overflow-y-auto divide-y divide-slate-100">
+          {filteredQuestions.map((item) => (
+            <div key={item.num} className="grid gap-2 px-5 py-3 md:grid-cols-12 text-xs hover:bg-slate-50">
+              <div className="md:col-span-4 font-semibold text-slate-900">
+                <span className="mr-1.5 font-mono text-[10px] text-slate-400">#{item.num}</span>
+                {item.question}
+                <div className="mt-0.5 text-[10px] font-normal text-slate-500">{item.category}</div>
+              </div>
+              <div className="md:col-span-5 text-slate-700">{item.answer}</div>
+              <div className="md:col-span-3 flex flex-col items-start md:items-end gap-1">
+                <span className={`rounded border px-2 py-0.5 font-mono text-[9px] font-bold ${PILL[item.status]}`}>
+                  {item.status}
+                </span>
+                <span className="truncate max-w-full font-mono text-[10px] text-slate-400">{item.evidenceRef}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}

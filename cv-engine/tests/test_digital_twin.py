@@ -20,9 +20,21 @@ from simulation import (  # noqa: E402
 
 
 class DigitalTwinEngineTests(unittest.TestCase):
-    def test_twenty_scenarios_present(self) -> None:
+    def test_twenty_five_scenarios_present(self) -> None:
         ids = [s.scenario_id for s in SIMULATION_SCENARIOS]
-        self.assertEqual(ids, [f"S{i:02d}" for i in range(1, 21)])
+        self.assertEqual(ids, [f"S{i:02d}" for i in range(1, 26)])
+
+    def test_s21_to_s25_extended_scenarios(self) -> None:
+        e22 = SimulationEngine(SimulationConfig(scenario_id="S22"))
+        e22.start()
+        f22 = e22.step(8)
+        self.assertEqual(f22["risk_state"], "DEGRADED")
+        self.assertEqual(f22["alert_status"], "Suppressed")
+
+        e24 = SimulationEngine(SimulationConfig(scenario_id="S24"))
+        e24.start()
+        saw_high_24 = any(e24.step(1)["risk_state"] == "HIGH_RISK" for _ in range(20))
+        self.assertTrue(saw_high_24, "S24 must detect simultaneous high-risk conflicts")
 
     def test_s16_sudden_direction_change(self) -> None:
         eng = SimulationEngine(SimulationConfig(scenario_id="S16"))
