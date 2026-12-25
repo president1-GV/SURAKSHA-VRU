@@ -379,6 +379,85 @@ SIMULATION_SCENARIOS: List[SimulationScenarioSpec] = [
             ActorBlueprint("car_1", "car", 82.0, -2.0, -7.0, 0.0),
         ),
     ),
+    SimulationScenarioSpec(
+        scenario_id="S21",
+        title="S21 — Calibration drift",
+        description="Simulates gradual homography drift shifting projected road-plane coordinates; flags calibration uncertainty and enters DEGRADED state when drift exceeds tolerance.",
+        indian_context="Long-term outdoor roadside mount thermal drift",
+        expected_incident_type="Calibration drift detected",
+        expected_risk_state="DEGRADED",
+        expected_alert_status="Suppressed",
+        camera_failure=False,
+        default_duration_s=8.0,
+        actors=(
+            ActorBlueprint("moto_1", "motorcycle", 4.0, 0.0, 8.8, 0.0, confidence=0.41),
+            ActorBlueprint("ped_1", "pedestrian", 28.0, -4.4, 0.0, 1.4, confidence=0.40),
+        ),
+    ),
+    SimulationScenarioSpec(
+        scenario_id="S22",
+        title="S22 — Camera movement / vibration",
+        description="Simulates heavy-truck vibration or accidental pole bump invalidating homography calibration; unsafe metric TTC warnings are suppressed.",
+        indian_context="Highway flyover or bus-induced pole vibration",
+        expected_incident_type="Camera movement / homography invalidated",
+        expected_risk_state="DEGRADED",
+        expected_alert_status="Suppressed",
+        camera_failure=True,
+        default_duration_s=7.0,
+        actors=(
+            ActorBlueprint("bus_1", "bus", 6.0, -3.5, 9.0, 0.0, confidence=0.35),
+            ActorBlueprint("moto_1", "motorcycle", 2.0, 0.5, 8.5, 0.0, confidence=0.28),
+            ActorBlueprint("ped_1", "pedestrian", 28.0, -4.5, 0.0, 1.35, confidence=0.25),
+        ),
+    ),
+    SimulationScenarioSpec(
+        scenario_id="S23",
+        title="S23 — Sudden braking near crossing",
+        description="An approaching motorcycle brakes hard ahead of the zebra crossing once a pedestrian steps out, transitioning from approaching risk to yielding/safe stop.",
+        indian_context="Emergency rider braking at unmarked crossing",
+        expected_incident_type="Sudden braking interaction",
+        expected_risk_state="CAUTION",
+        expected_alert_status="Suppressed",
+        default_duration_s=9.0,
+        actors=(
+            ActorBlueprint("moto_1", "motorcycle", 4.0, 0.0, 9.2, 0.0, yields_at_x=19.5, yield_duration_s=6.5),
+            ActorBlueprint("ped_1", "pedestrian", 28.0, -4.2, 0.0, 1.45),
+            ActorBlueprint("car_1", "car", -6.0, -3.5, 6.0, 0.0, yields_at_x=16.0, yield_duration_s=7.0),
+        ),
+    ),
+    SimulationScenarioSpec(
+        scenario_id="S24",
+        title="S24 — Multiple simultaneous conflicts",
+        description="Two separate two-wheeler–pedestrian conflicts develop simultaneously on opposite lanes of the crosswalk, testing multi-pair tracking and event deduplication.",
+        indian_context="Dense evening market intersection",
+        expected_incident_type="Multiple simultaneous VRU conflicts",
+        expected_risk_state="HIGH_RISK",
+        expected_alert_status="Generated",
+        traffic_density=0.95,
+        default_duration_s=9.0,
+        actors=(
+            ActorBlueprint("moto_1", "motorcycle", 4.0, -1.2, 9.6, 0.0),
+            ActorBlueprint("ped_1", "pedestrian", 28.0, -4.6, 0.0, 1.55),
+            ActorBlueprint("moto_2", "motorcycle", 52.0, 2.2, -9.2, 0.0),
+            ActorBlueprint("ped_2", "pedestrian", 27.6, 5.2, 0.0, -1.45),
+            ActorBlueprint("auto_1", "auto_rickshaw", -4.0, -3.6, 5.5, 0.0),
+        ),
+    ),
+    SimulationScenarioSpec(
+        scenario_id="S25",
+        title="S25 — Delayed or missing telemetry",
+        description="Simulates stale/delayed track observations exceeding max_track_age_s; staleness guard suppresses outdated TTC alerts until fresh data arrives.",
+        indian_context="High-latency 4G backhaul or congested edge queue",
+        expected_incident_type="Telemetry delay / stale tracks",
+        expected_risk_state="DEGRADED",
+        expected_alert_status="Suppressed",
+        network_interrupted=True,
+        default_duration_s=7.5,
+        actors=(
+            ActorBlueprint("moto_1", "motorcycle", 6.0, 0.0, 8.8, 0.0, confidence=0.38),
+            ActorBlueprint("ped_1", "pedestrian", 28.0, -4.4, 0.0, 1.4, confidence=0.36),
+        ),
+    ),
 ]
 
 
@@ -388,5 +467,5 @@ SCENARIO_BY_ID: Dict[str, SimulationScenarioSpec] = {s.scenario_id: s for s in S
 def get_scenario_spec(scenario_id: str) -> SimulationScenarioSpec:
     spec = SCENARIO_BY_ID.get(scenario_id)
     if spec is None:
-        raise ValueError(f"Unknown simulation scenario: {scenario_id}. Expected S01-S20.")
+        raise ValueError(f"Unknown simulation scenario: {scenario_id}. Expected S01-S25.")
     return spec

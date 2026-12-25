@@ -1,0 +1,369 @@
+{
+  "evaluation_scope": "SIMULATION_BENCHMARK",
+  "disclaimer": "Controlled synthetic benchmark across S01-S25. These metrics DO NOT represent real-world Indian road precision, recall, or crash-reduction claims.",
+  "generated_at": "2026-12-25T04:57:46.512459+00:00",
+  "scenario_count": 25,
+  "gt_conflict_count": 10,
+  "exposure_duration_s": 209.0,
+  "methods": [
+    {
+      "method": "Baseline A \u2014 Detection only",
+      "description": "Alerts whenever pedestrian and motorcycle are both visible.",
+      "tp": 10,
+      "fp": 13,
+      "fn": 0,
+      "tn": 2,
+      "precision": 0.4348,
+      "recall": 1.0,
+      "f1": 0.6061,
+      "missed_incident_rate": 0.0,
+      "false_alerts_per_hour_sim": 223.9,
+      "avg_compute_ms_per_scenario": 4.44,
+      "false_positive_scenarios": [
+        "S01",
+        "S02",
+        "S03",
+        "S07",
+        "S08",
+        "S13",
+        "S14",
+        "S17",
+        "S19",
+        "S20",
+        "S21",
+        "S23",
+        "S25"
+      ],
+      "missed_scenarios": []
+    },
+    {
+      "method": "Baseline B \u2014 Proximity only (<10m)",
+      "description": "Alerts whenever pedestrian\u2013motorcycle Euclidean distance drops below 10 m.",
+      "tp": 10,
+      "fp": 12,
+      "fn": 0,
+      "tn": 3,
+      "precision": 0.4545,
+      "recall": 1.0,
+      "f1": 0.625,
+      "missed_incident_rate": 0.0,
+      "false_alerts_per_hour_sim": 206.7,
+      "avg_compute_ms_per_scenario": 6.22,
+      "false_positive_scenarios": [
+        "S01",
+        "S02",
+        "S07",
+        "S08",
+        "S11",
+        "S13",
+        "S14",
+        "S17",
+        "S21",
+        "S22",
+        "S23",
+        "S25"
+      ],
+      "missed_scenarios": []
+    },
+    {
+      "method": "Baseline C \u2014 Raw TTC only (\u22642.0s)",
+      "description": "Alerts on converging TTC \u2264 2.0 s without confidence, visibility, or degraded gating.",
+      "tp": 10,
+      "fp": 10,
+      "fn": 0,
+      "tn": 5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667,
+      "missed_incident_rate": 0.0,
+      "false_alerts_per_hour_sim": 172.2,
+      "avg_compute_ms_per_scenario": 12.44,
+      "false_positive_scenarios": [
+        "S02",
+        "S07",
+        "S08",
+        "S11",
+        "S13",
+        "S17",
+        "S21",
+        "S22",
+        "S23",
+        "S25"
+      ],
+      "missed_scenarios": []
+    },
+    {
+      "method": "Proposed SURAKSHA-VRU",
+      "description": "TTC + PET + confidence gating + calibration check + DEGRADED suppression + cooldown.",
+      "tp": 10,
+      "fp": 4,
+      "fn": 0,
+      "tn": 11,
+      "precision": 0.7143,
+      "recall": 1.0,
+      "f1": 0.8333,
+      "missed_incident_rate": 0.0,
+      "false_alerts_per_hour_sim": 68.9,
+      "avg_compute_ms_per_scenario": 17.77,
+      "false_positive_scenarios": [
+        "S02",
+        "S13",
+        "S17",
+        "S23"
+      ],
+      "missed_scenarios": []
+    }
+  ],
+  "per_scenario": [
+    {
+      "scenario_id": "S01",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": false,
+      "proposed_suraksha_vru": false,
+      "min_distance_m": 8.5,
+      "min_ttc_s": null
+    },
+    {
+      "scenario_id": "S02",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 1.71,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S03",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": false,
+      "baseline_c_raw_ttc": false,
+      "proposed_suraksha_vru": false,
+      "min_distance_m": 19.0,
+      "min_ttc_s": null
+    },
+    {
+      "scenario_id": "S04",
+      "gt_conflict": true,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 1.03,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S05",
+      "gt_conflict": true,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 0.8,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S06",
+      "gt_conflict": true,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 1.19,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S07",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": false,
+      "min_distance_m": 0.82,
+      "min_ttc_s": null
+    },
+    {
+      "scenario_id": "S08",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": false,
+      "min_distance_m": 1.2,
+      "min_ttc_s": null
+    },
+    {
+      "scenario_id": "S09",
+      "gt_conflict": true,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 0.51,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S10",
+      "gt_conflict": true,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 0.78,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S11",
+      "gt_conflict": false,
+      "baseline_a_det_only": false,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": false,
+      "min_distance_m": 0.22,
+      "min_ttc_s": null
+    },
+    {
+      "scenario_id": "S12",
+      "gt_conflict": true,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 0.92,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S13",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 1.75,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S14",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": false,
+      "proposed_suraksha_vru": false,
+      "min_distance_m": 4.4,
+      "min_ttc_s": null
+    },
+    {
+      "scenario_id": "S15",
+      "gt_conflict": true,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 1.03,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S16",
+      "gt_conflict": true,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 1.58,
+      "min_ttc_s": 0.03
+    },
+    {
+      "scenario_id": "S17",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 0.9,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S18",
+      "gt_conflict": true,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 1.25,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S19",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": false,
+      "baseline_c_raw_ttc": false,
+      "proposed_suraksha_vru": false,
+      "min_distance_m": 14.03,
+      "min_ttc_s": null
+    },
+    {
+      "scenario_id": "S20",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": false,
+      "baseline_c_raw_ttc": false,
+      "proposed_suraksha_vru": false,
+      "min_distance_m": 10.0,
+      "min_ttc_s": null
+    },
+    {
+      "scenario_id": "S21",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": false,
+      "min_distance_m": 0.8,
+      "min_ttc_s": null
+    },
+    {
+      "scenario_id": "S22",
+      "gt_conflict": false,
+      "baseline_a_det_only": false,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": false,
+      "min_distance_m": 1.07,
+      "min_ttc_s": null
+    },
+    {
+      "scenario_id": "S23",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 9.28,
+      "min_ttc_s": 0.803
+    },
+    {
+      "scenario_id": "S24",
+      "gt_conflict": true,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": true,
+      "min_distance_m": 0.91,
+      "min_ttc_s": 0.0
+    },
+    {
+      "scenario_id": "S25",
+      "gt_conflict": false,
+      "baseline_a_det_only": true,
+      "baseline_b_proximity_10m": true,
+      "baseline_c_raw_ttc": true,
+      "proposed_suraksha_vru": false,
+      "min_distance_m": 1.16,
+      "min_ttc_s": null
+    }
+  ]
+}
