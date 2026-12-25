@@ -11,7 +11,7 @@
 ### Master Audit & Hardening (PR #14 — merged `29cbdc2`)
 - Fixed `cv-engine/Dockerfile` missing `COPY simulation/evaluation/datasets`, `worker.py`, and `train_yolo.py` (`AUDIT-D01`).
 - Fixed `/technology` mobile table overflow & literal backticks (`AUDIT-D03`), `/dashboard/simulation` React hydration `#418` (`AUDIT-D04`), and Q4 badge overlap on `/dashboard/acceptance` (`AUDIT-D05`).
-- Added 9 evidence-backed audit deliverables (`COMPLETE_WEBSITE_AUDIT.md`, `IMPLEMENTATION_STATUS_MATRIX.md`, `SECURITY_REAUDIT.md`, `SIMULATION_VALIDATION_REPORT.md`, `AI_MODEL_EVALUATION.md`, `DATASET_CONNECTIVITY_REPORT.md`, `SIH_EVALUATOR_READINESS.md`, `FINAL_EXECUTION_SUMMARY.md`, `BUG_FIX_LOG.md`).
+- Added 9 evidence-backed audit deliverables (`COMPLETE_WEBSITE_AUDIT.md`, `IMPLEMENTATION_STATUS_MATRIX.md`, `SECURITY_REAUDIT.md`, `SIMULATION_VALIDATION_REPORT.md`, `AI_MODEL_EVALUATION.md`, `DATASET_CONNECTIVITY_REPORT.md`, `EVALUATOR_READINESS.md`, `FINAL_EXECUTION_SUMMARY.md`, `BUG_FIX_LOG.md`).
 
 ### Three.js 3D Digital Twin & Evaluator Command Centre (PR #12 — merged `3537da7`)
 - Added interactive Three.js WebGL 3D Digital Twin (`DigitalTwin3D.tsx`, 6 camera presets, Indian vehicle meshes, dynamic weather, glowing signal cones, InterSim colors) and `S01`–`S25` scenarios.

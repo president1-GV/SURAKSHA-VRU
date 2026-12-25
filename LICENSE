@@ -2,20 +2,25 @@ SURAKSHA-VRU — Copyright & Prototype Notice
 Copyright (c) 2026 SURAKSHA-VRU Project Authors. All rights reserved.
 
 This repository contains original source code, documentation, simulation
-configurations, and architecture materials developed as a research and Smart
-India Hackathon (SIH PS 2) prototype for vulnerable road user collision-risk
-prevention.
+configurations, and architecture materials developed as a research prototype
+for vulnerable road user collision-risk prevention (PS 2: Protecting
+Two-Wheeler Riders and Pedestrians).
 
 No open-source license is granted by default for redistribution, commercial
 use, or production deployment of the original project code without written
-permission from the copyright holders. Read-only inspection for evaluation,
-academic review, and hackathon judging is permitted.
+permission from the copyright holders. Read-only inspection for evaluation
+and academic review is permitted.
 
-Third-Party Components & Research Datasets
-------------------------------------------
-This repository references or integrates third-party open-source packages and
-research datasets that remain governed strictly by their respective original
-licenses and access terms, including (but not limited to):
+Third-Party Components, Datasets & Non-Ownership Disclaimer
+-----------------------------------------------------------
+SURAKSHA-VRU does NOT claim ownership, copyright, authorship, or exclusive
+rights over any third-party datasets, pretrained models, research reports,
+annotations, videos, or external imagery referenced or linked in this
+repository.
+
+All third-party open-source packages, models, and research datasets remain
+the sole intellectual property of their respective owners/authors and remain
+governed strictly by their original licenses and access terms, including:
 
 - Next.js, React, Tailwind CSS, Three.js, Leaflet, Lucide Icons
 - Supabase (@supabase/supabase-js, @supabase/ssr, @supabase/server)
@@ -23,11 +28,12 @@ licenses and access terms, including (but not limited to):
 - OpenCV, NumPy, FastAPI, Pydantic
 - Ultralytics YOLOv8 (AGPL-3.0 or separate commercial license)
 - Research datasets (IDD, ITD v1.2, MOTOR, SIDDI, INDRA, EyeonTraffic,
-  TrafficCAM, IDS-JODHA, Pune Traffic Counts, Indian Road Dataset) — none of
-  which are redistributed here beyond documented metadata/small preview assets;
-  verify each dataset's official non-commercial/research license before use.
-- MoRTH "Road Accidents in India 2024" public government report (statistics
-  reference only).
+  TrafficCAM, IDS-JODHA, Pune Traffic Counts, Indian Road Dataset) — we do
+  NOT claim any third-party dataset as our own work, and none are
+  redistributed here beyond documented metadata/small preview assets.
+  Verify each dataset's official license and access terms before use.
+- MoRTH "Road Accidents in India 2024" public government report (cited
+  strictly as a public statistics reference).
 
 Disclaimer
 ----------

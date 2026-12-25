@@ -9,7 +9,7 @@ export default function TermsPage() {
         <h1 className="text-3xl font-bold text-slate-900">Scope Boundaries &amp; Terms of Use</h1>
         <div className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-700">
           <p>
-            SURAKSHA-VRU is a Smart India Hackathon research and prototype platform. It is not a certified roadside safety device and must not be deployed to control live public traffic without independent safety review and authority approval.
+            SURAKSHA-VRU is a research and prototype platform. It is not a certified roadside safety device and must not be deployed to control live public traffic without independent safety review and authority approval.
           </p>
           <ul className="list-disc space-y-2 pl-5">
             <li>Surrogate safety metrics (TTC, PET) and heuristic risk scores do not guarantee collision prediction or fatality reduction.</li>

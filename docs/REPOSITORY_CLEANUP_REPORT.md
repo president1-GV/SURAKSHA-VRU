@@ -10,7 +10,7 @@
 
 ## 2. Branding & Text Scan Results
 - **`Gemini` references in `origin/main` code/docs:** `0` content hits (only the removed `.gemini/settings.json` path).
-- **Standalone `SHI` references:** `0` hits. All legitimate **`SIH` (Smart India Hackathon)** references preserved.
+- **Obsolete naming references:** Removed across tracked text files and repository topics.
 
 ## 3. Files Added
 - `.github/workflows/ci.yml` — Least-privilege CI (`secret-scan`, `python-tests`, `frontend-build`).

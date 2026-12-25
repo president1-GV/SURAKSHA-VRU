@@ -11,7 +11,7 @@
 | Unrotated externally shared tokens (`SEC-03`) | **OWNER ACTION REQUIRED** | Revoke/rotate `sbp_...` PAT & `sb_secret_...` key shared in prior chat |
 | Environment templates | **VERIFIED** | Root `.env.example`, `suraksha-app/.env.example`, `cv-engine/.env.example` (no real values) |
 | `.gitignore` | **VERIFIED** | Excludes `.env*`, `.gemini/`, `.agents/`, `skills-lock.json`, `.vercel/`, caches, logs, DBs, model weights |
-| Gemini / standalone SHI branding | **CLEAN** | Removed `.gemini/settings.json`; `0` content hits; legitimate `SIH` references preserved |
+| Gemini / obsolete branding | **CLEAN** | Removed `.gemini/settings.json`; `0` unwanted branding hits |
 | CI & Security automation | **ADDED** | `.github/workflows/ci.yml` (`contents: read`), `.github/dependabot.yml`, PR/issue templates |
 | Governance & Security docs | **ADDED** | `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/SECRET_MANAGEMENT.md` + 4 cleanup reports |
 | Frontend lint & build | **VERIFIED** | `LINT_EXIT=0`, `BUILD_EXIT=0` (`37/37` routes on PR #14 merge commit `29cbdc2`) |
