@@ -177,16 +177,16 @@ export default function AcceptanceDashboardPage() {
         <div className="divide-y divide-slate-200">
           {report.acceptance_questions.map((q) => (
             <div key={q.id} className="grid gap-3 px-5 py-4 md:grid-cols-12 md:items-start">
-              <div className="md:col-span-4">
+              <div className="md:col-span-3 min-w-0">
                 <div className="font-mono text-[11px] font-semibold text-slate-500">{q.id}</div>
                 <div className="text-sm font-semibold text-slate-900">{q.question}</div>
               </div>
-              <div className="md:col-span-2">
-                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusPill(q.status)}`}>
+              <div className="md:col-span-3">
+                <span className={`inline-flex max-w-full items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${statusPill(q.status)}`}>
                   {q.status}
                 </span>
               </div>
-              <div className="space-y-1 text-xs md:col-span-6">
+              <div className="space-y-1 text-xs md:col-span-6 min-w-0">
                 <p className="text-slate-700">{q.evidence_summary}</p>
                 <p className="text-[11px] text-amber-800">
                   <strong>Limitation:</strong> {q.limitations}

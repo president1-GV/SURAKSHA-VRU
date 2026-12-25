@@ -16,10 +16,10 @@ export default function TechnologyPage() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-bold text-slate-900">Architecture &amp; Technology Stack</h1>
         <p className="mt-2 text-sm text-slate-600">
-          Supabase is the primary backend and database platform. Continuous computer-vision inference runs in a dedicated Python service (`cv-engine/`) rather than short-lived Edge Functions.
+          Supabase is the primary backend and database platform. Continuous computer-vision inference runs in a dedicated Python service (<code className="font-mono text-xs text-slate-800">cv-engine/</code>) rather than short-lived Edge Functions.
         </p>
 
-        <div className="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="mt-8 overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
