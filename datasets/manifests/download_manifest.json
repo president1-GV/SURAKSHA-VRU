@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-24T23:00:00.748486+00:00",
+  "disk_free_gb": 267.69,
+  "datasets": {
+    "ITD": {
+      "dataset": "ITD",
+      "source": "https://github.com/tsim-iitr/ITD-Indian-traffic-dataset",
+      "license": "CC BY-NC 4.0 (model weights); full dataset requires author request",
+      "status": "PARTIAL_SAMPLE_REPO_DOWNLOADED",
+      "sample_images": [
+        "datasets\\raw\\ITD\\images\\ITD_example1.jpg",
+        "datasets\\raw\\ITD\\images\\ITD_example2.jpg",
+        "datasets\\raw\\ITD\\images\\ITD_example3.jpg"
+      ],
+      "full_dataset_note": "Full 9,200+ ITD v1.2 image dataset requires research access request per official README.md; cloned sample imagery and model links preserved."
+    },
+    "IDD": {
+      "dataset": "IDD",
+      "source": "https://huggingface.co/datasets/izzako/IDD_Detection_CPPE5",
+      "upstream_source": "https://idd.insaan.iiit.ac.in/",
+      "license": "Verify upstream IIIT Hyderabad IDD non-commercial research terms before commercial use",
+      "status": "DOWNLOADED_SUBSET",
+      "total_train_shards_available": 34,
+      "total_val_shards_available": 11,
+      "readme": {
+        "status": "DOWNLOADED",
+        "url": "https://huggingface.co/datasets/izzako/IDD_Detection_CPPE5/resolve/main/README.md",
+        "path": "datasets\\raw\\IDD\\metadata\\README.md",
+        "bytes": 1268,
+        "sha256": "abd5582ca85274845a787193cf502d41e356402d60676d4e1a6022cdcff75c38",
+        "attempts": 1
+      },
+      "files": [
+        {
+          "status": "DOWNLOADED",
+          "url": "https://huggingface.co/datasets/izzako/IDD_Detection_CPPE5/resolve/main/data/train-00000-of-00034.parquet",
+          "path": "datasets\\raw\\IDD\\parquet\\train-00000-of-00034.parquet",
+          "bytes": 484630728,
+          "sha256": "cee92bd0cbcdb59d0aec92ad6d0a2db02c3e3e3db87611f0a07e9938f10ae8b1",
+          "attempts": 1,
+          "expected_size_bytes": 484630728
+        },
+        {
+          "status": "DOWNLOADED",
+          "url": "https://huggingface.co/datasets/izzako/IDD_Detection_CPPE5/resolve/main/data/validation-00000-of-00011.parquet",
+          "path": "datasets\\raw\\IDD\\parquet\\validation-00000-of-00011.parquet",
+          "bytes": 464895037,
+          "sha256": "2cb8827845d74f055d26545468e61cf478f9eddb608536b061d162a4bc8c1ef7",
+          "attempts": 1,
+          "expected_size_bytes": 464895037
+        }
+      ]
+    },
+    "INDIAN_ROAD": {
+      "dataset": "INDIAN_ROAD",
+      "source": "https://huggingface.co/datasets/addu1209/indian-road-dataset",
+      "upstream_source": "https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset (gated:auto)",
+      "license": "cc-by-4.0 (verify provenance of labels; machine-generated annotations require human QA)",
+      "status": "DOWNLOADED_SUBSET",
+      "total_shards_available": 646,
+      "readme": {
+        "status": "DOWNLOADED",
+        "url": "https://huggingface.co/datasets/addu1209/indian-road-dataset/resolve/main/README.md",
+        "path": "datasets\\raw\\INDIAN_ROAD\\metadata\\README.md",
+        "bytes": 4996,
+        "sha256": "57e66384bfd93fc46525f1ba20edf0c271d1984715d1f73985107cb2e2a47167",
+        "attempts": 1
+      },
+      "files": [
+        {
+          "status": "DOWNLOADED",
+          "url": "https://huggingface.co/datasets/addu1209/indian-road-dataset/resolve/main/data/train-00000-of-00646.tar",
+          "path": "datasets\\raw\\INDIAN_ROAD\\tars\\train-00000-of-00646.tar",
+          "bytes": 298506240,
+          "sha256": "f446b888e263138f497d4adb9423d066b35f5d157fbd56234803617c3efb319d",
+          "attempts": 1,
+          "expected_size_bytes": 298506240
+        }
+      ],
+      "official_gated_note": "thirdeyelabs/indian-road-dataset is gated=auto on Hugging Face; used open CC BY 4.0 mirror addu1209/indian-road-dataset without bypassing any gate."
+    },
+    "MOTOR": {
+      "dataset": "MOTOR",
+      "source": "https://huggingface.co/datasets/Voxel51/motor_two_wheel_rider",
+      "upstream_source": "https://cvit.iiit.ac.in/images/ConferencePapers/2026/ICRA26_MOTOR.pdf",
+      "license": "Verify MOTOR ICRA 2026 research terms before commercial use",
+      "status": "DOWNLOADED_SUBSET",
+      "total_mp4_clips_available": 1000,
+      "readme": {
+        "status": "DOWNLOADED",
+        "url": "https://huggingface.co/datasets/Voxel51/motor_two_wheel_rider/resolve/main/README.md",
+        "path": "datasets\\raw\\MOTOR\\metadata\\README.md",
+        "bytes": 8854,
+        "sha256": "9b3a818d169cd4b0bcc73ca9c5c5aa6f11c890875f1fa8eb9e10992341dc5c5e",
+        "attempts": 1
+      },
+      "files": [
+        {
+          "status": "DOWNLOADED",
+          "url": "https://huggingface.co/datasets/Voxel51/motor_two_wheel_rider/resolve/main/data/10_047.mp4",
+          "path": "datasets\\raw\\MOTOR\\videos\\10_047.mp4",
+          "bytes": 664451,
+          "sha256": "f0581f5094a6bccfbf9ddf0f44b073ac477f17187f22094ff6a37137a5b507f4",
+          "attempts": 1
+        },
+        {
+          "status": "DOWNLOADED",
+          "url": "https://huggingface.co/datasets/Voxel51/motor_two_wheel_rider/resolve/main/data/06_004.mp4",
+          "path": "datasets\\raw\\MOTOR\\videos\\06_004.mp4",
+          "bytes": 778951,
+          "sha256": "14685911b1a4262f6a453797be7c972ccb10df8737ae7598eda5313906402583",
+          "attempts": 1
+        },
+        {
+          "status": "DOWNLOADED",
+          "url": "https://huggingface.co/datasets/Voxel51/motor_two_wheel_rider/resolve/main/data/07_030.mp4",
+          "path": "datasets\\raw\\MOTOR\\videos\\07_030.mp4",
+          "bytes": 786387,
+          "sha256": "06632c507223d2e086c1aef2335ebc6adb32252f3583386fc88aa72ea617fbb2",
+          "attempts": 1
+        }
+      ]
+    },
+    "MORTH_2024_STATS": {
+      "dataset": "MORTH_2024_STATS",
+      "source": "https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf",
+      "license": "Government of India public report (reference statistics only \u2014 NOT CV training data)",
+      "status": "DOWNLOADED",
+      "file": {
+        "status": "DOWNLOADED",
+        "url": "https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf",
+        "path": "datasets\\raw\\MORTH\\Road_Accidents_in_India_2024.pdf",
+        "bytes": 37592211,
+        "sha256": "70a2cf4a92c7074d13502a84ce25d606ce4655d4e7e79d49740c97fd908600ea",
+        "attempts": 1
+      }
+    },
+    "SIDDI": {
+      "dataset": "SIDDI",
+      "source": "https://drive.google.com/drive/folders/1roseEnOTW7dPQ_dtyIUZb5bVYuCyiRKW?usp=sharing",
+      "status": "MANUAL_ACCESS_OR_GDRIVE_ERROR",
+      "error": "download_folder() got an unexpected keyword argument 'remaining_ok'",
+      "manual_steps": "Open the official Google Drive folder in a browser, confirm IIIT Sri City EIDS Lab research terms, and place permitted videos under datasets/raw/SIDDI/videos/."
+    },
+    "EOT": {
+      "dataset": "EOT",
+      "source": "https://github.com/NaveenKumar-1311/EoT-EyeonTraffic",
+      "status": "CODE_REPO_CLONED",
+      "path": "datasets\\raw\\EOT\\_repo"
+    }
+  }
+}

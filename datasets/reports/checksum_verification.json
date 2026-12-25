@@ -1,0 +1,64 @@
+{
+  "verified_at": "2026-12-24T23:00:10.719243+00:00",
+  "passed": 7,
+  "failed": 0,
+  "ok": true,
+  "checks": [
+    {
+      "dataset": "IDD",
+      "path": "datasets\\raw\\IDD\\parquet\\train-00000-of-00034.parquet",
+      "bytes": 484630728,
+      "expected_sha256": "cee92bd0cbcdb59d...",
+      "actual_sha256": "cee92bd0cbcdb59d...",
+      "status": "OK"
+    },
+    {
+      "dataset": "IDD",
+      "path": "datasets\\raw\\IDD\\parquet\\validation-00000-of-00011.parquet",
+      "bytes": 464895037,
+      "expected_sha256": "2cb8827845d74f05...",
+      "actual_sha256": "2cb8827845d74f05...",
+      "status": "OK"
+    },
+    {
+      "dataset": "INDIAN_ROAD",
+      "path": "datasets\\raw\\INDIAN_ROAD\\tars\\train-00000-of-00646.tar",
+      "bytes": 298506240,
+      "expected_sha256": "f446b888e263138f...",
+      "actual_sha256": "f446b888e263138f...",
+      "status": "OK"
+    },
+    {
+      "dataset": "MOTOR",
+      "path": "datasets\\raw\\MOTOR\\videos\\10_047.mp4",
+      "bytes": 664451,
+      "expected_sha256": "f0581f5094a6bccf...",
+      "actual_sha256": "f0581f5094a6bccf...",
+      "status": "OK"
+    },
+    {
+      "dataset": "MOTOR",
+      "path": "datasets\\raw\\MOTOR\\videos\\06_004.mp4",
+      "bytes": 778951,
+      "expected_sha256": "14685911b1a4262f...",
+      "actual_sha256": "14685911b1a4262f...",
+      "status": "OK"
+    },
+    {
+      "dataset": "MOTOR",
+      "path": "datasets\\raw\\MOTOR\\videos\\07_030.mp4",
+      "bytes": 786387,
+      "expected_sha256": "06632c507223d2e0...",
+      "actual_sha256": "06632c507223d2e0...",
+      "status": "OK"
+    },
+    {
+      "dataset": "MORTH_2024_STATS",
+      "path": "datasets\\raw\\MORTH\\Road_Accidents_in_India_2024.pdf",
+      "bytes": 37592211,
+      "expected_sha256": "70a2cf4a92c7074d...",
+      "actual_sha256": "70a2cf4a92c7074d...",
+      "status": "OK"
+    }
+  ]
+}

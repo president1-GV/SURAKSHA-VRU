@@ -14,7 +14,7 @@ desktop.ini
 .vscode/
 .idea/
 
-# Python / Node artifacts (for future prototype code)
+# Python / Node artifacts
 __pycache__/
 *.py[cod]
 .venv/
@@ -22,3 +22,43 @@ venv/
 node_modules/
 dist/
 build/
+
+# Large datasets, private footage & model checkpoints (never track in Git)
+datasets/raw/
+datasets/extracted/
+datasets/processed/
+datasets/training/
+datasets/validation/
+datasets/testing/
+datasets/validated/
+datasets/annotations/
+datasets/demo/*.mp4
+models/pretrained/*.pt
+models/trained/*.pt
+models/approved/*.pt
+models/archived/*.pt
+training/checkpoints/
+runs/
+*.pt
+*.onnx
+*.parquet
+*.tar
+*.tar.gz
+*.zip
+*.mp4
+*.avi
+*.mov
+*.pdf
+!SafeCross-AI-Research-Report.pdf
+!SURAKSHA-VRU-Research-Library.pdf
+
+# Keep lightweight manifests, reports & preview assets trackable
+!datasets/manifests/
+!datasets/manifests/*.json
+!datasets/reports/
+!datasets/reports/*.json
+!datasets/reports/*.md
+!datasets/reports/*.png
+!datasets/reports/*.jpg
+!suraksha-app/public/pipeline/
+!suraksha-app/public/pipeline/motor_demo.mp4

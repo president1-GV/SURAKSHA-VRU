@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-24T23:04:15.099346+00:00",
+  "random_seed": 42,
+  "dataset_yaml": "datasets\\training\\suraksha_vru.yaml",
+  "classes": {
+    "0": "pedestrian",
+    "1": "motorcycle",
+    "2": "bicycle",
+    "3": "auto_rickshaw",
+    "4": "car",
+    "5": "bus",
+    "6": "truck",
+    "7": "two_wheeler_rider"
+  },
+  "total_images": 1049,
+  "total_boxes": 12636,
+  "scene_count": 804,
+  "split_counts": {
+    "train": 442,
+    "val": 293,
+    "test": 314
+  },
+  "split_ratios_actual": {
+    "train": 0.4214,
+    "val": 0.2793,
+    "test": 0.2993
+  },
+  "dataset_counts_by_split": {
+    "train": {
+      "IDD": 442
+    },
+    "val": {
+      "IDD": 293
+    },
+    "test": {
+      "IDD": 314
+    }
+  },
+  "class_counts_by_split": {
+    "train": {
+      "bus": 159,
+      "auto_rickshaw": 350,
+      "car": 854,
+      "motorcycle": 995,
+      "two_wheeler_rider": 978,
+      "pedestrian": 916,
+      "truck": 271
+    },
+    "val": {
+      "truck": 219,
+      "pedestrian": 592,
+      "car": 864,
+      "motorcycle": 931,
+      "two_wheeler_rider": 947,
+      "auto_rickshaw": 300,
+      "bus": 165
+    },
+    "test": {
+      "motorcycle": 886,
+      "two_wheeler_rider": 841,
+      "truck": 276,
+      "car": 936,
+      "pedestrian": 703,
+      "auto_rickshaw": 234,
+      "bus": 219
+    }
+  },
+  "leakage_check_passed": true,
+  "sequence_counts": {
+    "train": 380,
+    "val": 210,
+    "test": 214
+  }
+}

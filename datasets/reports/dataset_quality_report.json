@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-12-24T23:04:15.268830+00:00",
+  "source_stats": {
+    "IDD": {
+      "accepted_samples": 1062,
+      "ignored_classes": 1030,
+      "empty_after_mapping": 38
+    },
+    "INDIAN_ROAD": {
+      "accepted_samples": 299,
+      "ignored_classes": 650,
+      "empty_after_mapping": 1,
+      "qa_status": "QUARANTINED_NOISY_AUTO_LABELS",
+      "qa_note": "Visual QA found misaligned machine-generated bounding boxes (e.g., bus/bicycle/rider on foliage/sky, confidence ~0.65). Excluded from training pending human re-annotation."
+    }
+  },
+  "quality_checks": {
+    "raw_candidates": 1062,
+    "corrupt_images_removed": 0,
+    "exact_sha256_duplicates_removed": 0,
+    "near_duplicates_dhash_removed": 13,
+    "unique_valid_images": 1049,
+    "total_valid_bboxes": 12636,
+    "leakage_check_passed": true,
+    "top_resolutions": {
+      "1920x1080": 897,
+      "1280x964": 110,
+      "1921x1080": 23,
+      "1280x720": 19
+    },
+    "environmental_conditions": {
+      "unknown": 1049
+    }
+  },
+  "class_totals": {
+    "bus": 543,
+    "auto_rickshaw": 884,
+    "car": 2654,
+    "motorcycle": 2812,
+    "two_wheeler_rider": 2766,
+    "pedestrian": 2211,
+    "truck": 766
+  },
+  "videos": [
+    {
+      "dataset": "MOTOR",
+      "path": "datasets\\raw\\MOTOR\\videos\\06_004.mp4",
+      "size_mb": 0.78,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "frame_count": 30,
+      "duration_s": 1.0,
+      "status": "VALID"
+    },
+    {
+      "dataset": "MOTOR",
+      "path": "datasets\\raw\\MOTOR\\videos\\07_030.mp4",
+      "size_mb": 0.79,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "frame_count": 30,
+      "duration_s": 1.0,
+      "status": "VALID"
+    },
+    {
+      "dataset": "MOTOR",
+      "path": "datasets\\raw\\MOTOR\\videos\\10_047.mp4",
+      "size_mb": 0.66,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "frame_count": 30,
+      "duration_s": 1.0,
+      "status": "VALID"
+    },
+    {
+      "dataset": "MOTOR",
+      "path": "datasets\\raw\\MOTOR\\videos\\10_074.mp4",
+      "size_mb": 5.49,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "frame_count": 300,
+      "duration_s": 10.0,
+      "status": "VALID"
+    }
+  ],
+  "storage_mb": {
+    "raw": 1382.09,
+    "extracted": 649.82,
+    "training_ready": 461.21,
+    "total": 2493.11
+  },
+  "preview_assets": {
+    "annotations_grid": "datasets/reports/real_annotations_preview.jpg",
+    "class_distribution_chart": "datasets/reports/class_distribution.png"
+  }
+}

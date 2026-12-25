@@ -1,0 +1,108 @@
+# SURAKSHA-VRU Unified Object Class Architecture
+# Verified against actual downloaded Indian traffic dataset schemas:
+#   - izzako/IDD_Detection_CPPE5 (IIIT Hyderabad IDD Detection)
+#   - addu1209/indian-road-dataset (BDD100K-format Delhi NCR dashcam)
+#   - tsim-iitr/ITD-Indian-traffic-dataset (Indo-HCM classes; readme catalog)
+#
+# Note: Scooters are NOT reliably distinguished from motorcycles in IDD Detection
+# or BDD100K Indian Road schemas, so both map cleanly to `motorcycle` (two-wheeler)
+# rather than inventing unsupported labels.
+
+schema_version: "1.0.0"
+
+classes:
+  0: pedestrian
+  1: motorcycle
+  2: bicycle
+  3: auto_rickshaw
+  4: car
+  5: bus
+  6: truck
+  7: two_wheeler_rider
+
+# Classes considered Vulnerable Road Users (VRUs) by SURAKSHA-VRU risk engine
+vru_classes:
+  - pedestrian
+  - motorcycle
+  - bicycle
+  - two_wheeler_rider
+
+# Physical collision envelope radii (meters) used when site homography is CALIBRATED
+collision_radius_m:
+  pedestrian: 0.45
+  motorcycle: 0.95
+  bicycle: 0.75
+  auto_rickshaw: 1.35
+  car: 1.90
+  bus: 3.20
+  truck: 3.20
+  two_wheeler_rider: 0.95
+
+# Dataset-specific source label -> unified class ID (null = intentionally ignored)
+source_mappings:
+  idd_detection_cppe5:
+    "person": 0
+    "motorcycle": 1
+    "bicycle": 2
+    "autorickshaw": 3
+    "car": 4
+    "bus": 5
+    "truck": 6
+    "rider": 7
+    "traffic sign": null
+    "vehicle fallback": null
+    "traffic light": null
+
+  indian_road_bdd100k:
+    "person": 0
+    "pedestrian": 0
+    "motorcycle": 1
+    "motorbike": 1
+    "scooter": 1
+    "bicycle": 2
+    "autorickshaw": 3
+    "auto-rickshaw": 3
+    "auto rickshaw": 3
+    "car": 4
+    "bus": 5
+    "truck": 6
+    "rider": 7
+    "animal": null
+    "vehicle fallback": null
+    "traffic light": null
+    "traffic sign": null
+
+  itd_indo_hcm:
+    "pedestrian": 0
+    "person": 0
+    "two-wheeler": 1
+    "two wheeler": 1
+    "motorcycle": 1
+    "scooter": 1
+    "bicycle": 2
+    "auto rickshaw": 3
+    "auto-rickshaw": 3
+    "three-wheeler": 3
+    "car": 4
+    "jeep": 4
+    "van": 4
+    "car/jeep/van": 4
+    "bus": 5
+    "truck": 6
+    "hcv": 6
+    "lcv": 6
+    "truck/hcv": 6
+
+  coco_pretrained:
+    "person": 0
+    "motorcycle": 1
+    "bicycle": 2
+    "car": 4
+    "bus": 5
+    "truck": 6
+
+# Mapping policy notes
+notes:
+  - "SCOOTER MERGE: IDD Detection and Indian Road BDD100K do not separate scooters from motorcycles; merging prevents fabricated labels."
+  - "RIDER vs VEHICLE: `rider` is kept as class 7 (`two_wheeler_rider`) because IDD annotates mounted riders separately from unmounted `person` and bare `motorcycle`."
+  - "IGNORED CLASSES: `traffic sign`, `traffic light`, `animal`, and `vehicle fallback` are preserved in raw JSON/parquet files and excluded from the VRU collision-risk detector taxonomy."

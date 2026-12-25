@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "extracted_at": "2026-12-24T23:03:32.272626+00:00",
+  "datasets": {
+    "IDD": {
+      "status": "EXTRACTED",
+      "images_extracted": 1100,
+      "skipped_rows": 0,
+      "shards": [
+        {
+          "shard": "train-00000-of-00034.parquet",
+          "official_split": "train",
+          "extracted": 550
+        },
+        {
+          "shard": "validation-00000-of-00011.parquet",
+          "official_split": "val",
+          "extracted": 550
+        }
+      ],
+      "class_counts_raw": {
+        "motorcycle": 2829,
+        "rider": 2778,
+        "car": 2660,
+        "person": 2220,
+        "traffic sign": 431,
+        "autorickshaw": 885,
+        "truck": 770,
+        "vehicle fallback": 599,
+        "bus": 548
+      },
+      "output_dir": "datasets\\extracted\\IDD"
+    },
+    "INDIAN_ROAD": {
+      "status": "EXTRACTED",
+      "files_extracted": 900,
+      "images": 300,
+      "annotations": 300,
+      "segmentation_masks": 300,
+      "output_dir": "datasets\\extracted\\INDIAN_ROAD"
+    },
+    "MOTOR": {
+      "status": "READY_DIRECT_MP4",
+      "videos": [
+        "datasets\\raw\\MOTOR\\videos\\06_004.mp4",
+        "datasets\\raw\\MOTOR\\videos\\07_030.mp4",
+        "datasets\\raw\\MOTOR\\videos\\10_047.mp4",
+        "datasets\\raw\\MOTOR\\videos\\10_074.mp4"
+      ],
+      "count": 4
+    },
+    "ITD": {
+      "status": "SAMPLE_IMAGES_READY",
+      "sample_images": 3
+    }
+  }
+}

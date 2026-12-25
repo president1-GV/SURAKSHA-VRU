@@ -1,0 +1,41 @@
+{
+  "version_id": "INDIAN-VRU-v1",
+  "parent_version": null,
+  "created_at": "2026-12-25T04:03:29.454235+00:00",
+  "source_datasets": [
+    "IDD (izzako/IDD_Detection_CPPE5)"
+  ],
+  "quarantined_datasets": [
+    {
+      "dataset": "INDIAN_ROAD (addu1209/indian-road-dataset)",
+      "reason": "Visual QA rejected noisy auto-labels (confidence ~0.65) placed on foliage/sky."
+    }
+  ],
+  "reference_only_datasets": [
+    "ITD v1.2 (sample repo only; full set requires author request)",
+    "MOTOR (MP4 clips used for video replay & ByteTrack demo)",
+    "MoRTH 2024 PDF (national accident statistics only)"
+  ],
+  "split_manifest_sha256": "f67eb66b356a1d2ad0ea857a66a13147b9e9ee7c760020b0d2dc8c29cdfba8c2",
+  "random_seed": 42,
+  "total_images": 1049,
+  "total_boxes": 12636,
+  "split_counts": {
+    "train": 442,
+    "val": 293,
+    "test": 314
+  },
+  "leakage_check_passed": true,
+  "classes": {
+    "0": "pedestrian",
+    "1": "motorcycle",
+    "2": "bicycle",
+    "3": "auto_rickshaw",
+    "4": "car",
+    "5": "bus",
+    "6": "truck",
+    "7": "two_wheeler_rider"
+  },
+  "license_restrictions": "Research / non-commercial verification required before commercial redistribution (IIIT-H IDD terms).",
+  "status": "TRAINING_READY"
+}
