@@ -1,5 +1,5 @@
 # Core API & tests (optional — core geometry/TTC/PET/risk engine uses Python stdlib only)
-fastapi>=0.115.0
+fastapi>=0.168.4
 uvicorn[standard]>=0.30.0
 pydantic>=2.7.0
 
