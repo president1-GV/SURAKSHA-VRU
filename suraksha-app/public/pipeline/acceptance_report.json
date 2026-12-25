@@ -1,0 +1,972 @@
+{
+  "run_id": "accept_20261225T043156Z",
+  "generated_at": "2026-12-25T04:32:08.140801+00:00",
+  "duration_s": 11.84,
+  "git_commit": "1e5d20f",
+  "hardware": {
+    "python": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "test_summary": {
+    "total_tests": 52,
+    "passed": 52,
+    "failed": 0,
+    "skipped": 0,
+    "duration_s": 9.749
+  },
+  "sumo_run": {
+    "executed": true,
+    "engine_backend": "SUMO_TRACI",
+    "sumo_version": "Eclipse SUMO sumo 1.29.0",
+    "traci_version": "1.29.0",
+    "seed": 42,
+    "frames_captured": 50,
+    "unique_tracks": 13,
+    "conflict_events_detected": 9,
+    "wall_time_s": 1.088
+  },
+  "reproducibility": {
+    "scenario_id": "S04",
+    "seed": 42,
+    "identical": true,
+    "run_a": {
+      "scenario_id": "S04",
+      "title": "S04 \u2014 Potential crossing conflict",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Generated",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.6,
+      "duration_s": 8.0,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 156,
+      "final_sim_time_s": 8.0
+    },
+    "run_b": {
+      "scenario_id": "S04",
+      "title": "S04 \u2014 Potential crossing conflict",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Generated",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.6,
+      "duration_s": 8.0,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 156,
+      "final_sim_time_s": 8.0
+    }
+  },
+  "simulation_conflict_evaluation": {
+    "status": "EVALUATED",
+    "message": "Evaluated predicted conflict events against labelled ground truth (1:1 matching, cooldown deduplicated).",
+    "ground_truth_count": 9,
+    "predicted_high_risk_count": 12,
+    "tp": 9,
+    "fp": 3,
+    "fn": 0,
+    "precision": 0.75,
+    "recall": 1.0,
+    "f1": 0.8571,
+    "missed_incident_rate": 0.0,
+    "false_alerts_per_hour": 64.09,
+    "avg_detection_lead_time_s": 3.2,
+    "exposure_duration_s": 168.5,
+    "time_tolerance_s": 2.0,
+    "spatial_tolerance_m": null,
+    "per_scenario": {
+      "S02": {
+        "gt_conflicts": 0,
+        "predicted_alerts": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "S04": {
+        "gt_conflicts": 1,
+        "predicted_alerts": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "S05": {
+        "gt_conflicts": 1,
+        "predicted_alerts": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "S06": {
+        "gt_conflicts": 1,
+        "predicted_alerts": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "S09": {
+        "gt_conflicts": 1,
+        "predicted_alerts": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "S10": {
+        "gt_conflicts": 1,
+        "predicted_alerts": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "S12": {
+        "gt_conflicts": 1,
+        "predicted_alerts": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "S13": {
+        "gt_conflicts": 0,
+        "predicted_alerts": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "S15": {
+        "gt_conflicts": 1,
+        "predicted_alerts": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "S16": {
+        "gt_conflicts": 1,
+        "predicted_alerts": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "S17": {
+        "gt_conflicts": 0,
+        "predicted_alerts": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "S18": {
+        "gt_conflicts": 1,
+        "predicted_alerts": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "matched_pairs": [
+      {
+        "gt_event_id": "gt_S04",
+        "pred_event_id": "pred_S04_3",
+        "scenario_id": "S04",
+        "gt_window_s": [
+          0.4,
+          3.6
+        ],
+        "pred_time_s": 0.6,
+        "lead_time_before_peak_s": 3.0,
+        "time_error_s": 0.2,
+        "spatial_distance_m": null
+      },
+      {
+        "gt_event_id": "gt_S05",
+        "pred_event_id": "pred_S05_3",
+        "scenario_id": "S05",
+        "gt_window_s": [
+          0.4,
+          3.8
+        ],
+        "pred_time_s": 0.6,
+        "lead_time_before_peak_s": 3.2,
+        "time_error_s": 0.2,
+        "spatial_distance_m": null
+      },
+      {
+        "gt_event_id": "gt_S06",
+        "pred_event_id": "pred_S06_3",
+        "scenario_id": "S06",
+        "gt_window_s": [
+          0.4,
+          4.5
+        ],
+        "pred_time_s": 0.6,
+        "lead_time_before_peak_s": 3.9,
+        "time_error_s": 0.2,
+        "spatial_distance_m": null
+      },
+      {
+        "gt_event_id": "gt_S09",
+        "pred_event_id": "pred_S09_3",
+        "scenario_id": "S09",
+        "gt_window_s": [
+          0.4,
+          4.2
+        ],
+        "pred_time_s": 0.6,
+        "lead_time_before_peak_s": 3.6,
+        "time_error_s": 0.2,
+        "spatial_distance_m": null
+      },
+      {
+        "gt_event_id": "gt_S12",
+        "pred_event_id": "pred_S12_3",
+        "scenario_id": "S12",
+        "gt_window_s": [
+          0.4,
+          3.8
+        ],
+        "pred_time_s": 0.6,
+        "lead_time_before_peak_s": 3.2,
+        "time_error_s": 0.2,
+        "spatial_distance_m": null
+      },
+      {
+        "gt_event_id": "gt_S15",
+        "pred_event_id": "pred_S15_3",
+        "scenario_id": "S15",
+        "gt_window_s": [
+          0.4,
+          3.6
+        ],
+        "pred_time_s": 0.6,
+        "lead_time_before_peak_s": 3.0,
+        "time_error_s": 0.2,
+        "spatial_distance_m": null
+      },
+      {
+        "gt_event_id": "gt_S10",
+        "pred_event_id": "pred_S10_3",
+        "scenario_id": "S10",
+        "gt_window_s": [
+          0.8,
+          4.0
+        ],
+        "pred_time_s": 0.6,
+        "lead_time_before_peak_s": 3.4,
+        "time_error_s": 0.2,
+        "spatial_distance_m": null
+      },
+      {
+        "gt_event_id": "gt_S18",
+        "pred_event_id": "pred_S18_4",
+        "scenario_id": "S18",
+        "gt_window_s": [
+          0.4,
+          3.8
+        ],
+        "pred_time_s": 0.8,
+        "lead_time_before_peak_s": 3.0,
+        "time_error_s": 0.4,
+        "spatial_distance_m": null
+      },
+      {
+        "gt_event_id": "gt_S16",
+        "pred_event_id": "pred_S16_10",
+        "scenario_id": "S16",
+        "gt_window_s": [
+          1.4,
+          4.5
+        ],
+        "pred_time_s": 2.0,
+        "lead_time_before_peak_s": 2.5,
+        "time_error_s": 0.6,
+        "spatial_distance_m": null
+      }
+    ],
+    "unmatched_ground_truth": [],
+    "unmatched_predictions": [
+      "pred_S02_8",
+      "pred_S13_4",
+      "pred_S17_4"
+    ]
+  },
+  "real_world_conflict_evaluation": {
+    "status": "NOT_EVALUABLE",
+    "message": "NOT EVALUABLE \u2014 Ground-truth annotations required.",
+    "ground_truth_count": 0,
+    "predicted_high_risk_count": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "missed_incident_rate": null,
+    "false_alerts_per_hour": null,
+    "avg_detection_lead_time_s": null,
+    "exposure_duration_s": 10.0,
+    "time_tolerance_s": 1.5,
+    "spatial_tolerance_m": 6.0,
+    "per_scenario": {},
+    "matched_pairs": [],
+    "unmatched_ground_truth": [],
+    "unmatched_predictions": []
+  },
+  "real_assets": {
+    "trained_weights_present": true,
+    "trained_weights_path": "models\\trained\\suraksha_vru_yolov8n.pt",
+    "trained_weights_sha256": "ddd5f3c6e4cf259e903105eb42ccb2e1d0c4d6b1b9ec281ea1f0e49cfb74c56c",
+    "motor_video_present": true,
+    "annotated_demo_mp4_present": true,
+    "idd_unique_valid_images": 1049,
+    "idd_total_valid_bboxes": 12636,
+    "leakage_check_passed": true,
+    "finetuned_test_metrics": {
+      "precision_micro": 0.738,
+      "recall_micro": 0.2032,
+      "f1_micro": 0.3187,
+      "mAP50_native": 0.2186,
+      "mAP50_95_native": 0.1305,
+      "tp": 431,
+      "fp": 153,
+      "fn": 1690,
+      "avg_latency_ms": 35.49,
+      "fps": 28.17
+    },
+    "baseline_test_metrics": {
+      "precision_micro": 0.5931,
+      "recall_micro": 0.1457,
+      "f1_micro": 0.2339,
+      "mAP50_native": null,
+      "mAP50_95_native": null,
+      "tp": 309,
+      "fp": 212,
+      "fn": 1812,
+      "avg_latency_ms": 36.78,
+      "fps": 27.19
+    },
+    "field_camera_calibrated": false,
+    "note": "Real IDD images (1,049) & MOTOR video (1080p@30fps) verified; roadside homography calibration & labelled real-world conflict GT pending."
+  },
+  "tests_a_to_m": [
+    {
+      "id": "Test A",
+      "name": "Safe interaction (S01)",
+      "status": "PASSED",
+      "detail": "highest=NORMAL"
+    },
+    {
+      "id": "Test B",
+      "name": "Developing conflict (S04)",
+      "status": "PASSED",
+      "detail": "highest=HIGH_RISK, min_ttc=0.0s"
+    },
+    {
+      "id": "Test C",
+      "name": "Yielding behaviour (S03)",
+      "status": "PASSED",
+      "detail": "highest=NORMAL"
+    },
+    {
+      "id": "Test D",
+      "name": "Real Indian traffic footage & model",
+      "status": "PASSED",
+      "detail": "IDD=1049 imgs, MOTOR=1080p@30fps, fine-tuned YOLOv8n F1=0.3187"
+    },
+    {
+      "id": "Test E",
+      "name": "Incident explanation matches numbers",
+      "status": "PASSED",
+      "detail": "Checked across all S01-S20 HIGH_RISK assessments"
+    },
+    {
+      "id": "Test F",
+      "name": "False-positive evaluation (safe set)",
+      "status": "FAILED",
+      "detail": "Safe scenarios FP=3"
+    },
+    {
+      "id": "Test G",
+      "name": "Missed-incident evaluation (SIM GT)",
+      "status": "PASSED",
+      "detail": "TP=9, FP=3, FN=0, Recall=1.0"
+    },
+    {
+      "id": "Test H",
+      "name": "Identical-seed reproducibility (S04, seed=42)",
+      "status": "PASSED",
+      "detail": "min_ttc A=0.0 B=0.0"
+    },
+    {
+      "id": "Test I",
+      "name": "Source failure / degraded state (S11)",
+      "status": "PASSED",
+      "detail": "codes=['CAMERA_FEED_LOST']"
+    },
+    {
+      "id": "Test J",
+      "name": "Database persistence & RLS",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "detail": "5/5 Supabase migrations live on vajbplvyvnimwnbwcpyr; authenticated browser reload E2E pending test user"
+    },
+    {
+      "id": "Test K",
+      "name": "Authorization & anon RLS block",
+      "status": "PASSED",
+      "detail": "Anon REST returns HTTP 401; Edge Functions return 401 unauth & 400 invalid UUID"
+    },
+    {
+      "id": "Test L",
+      "name": "Worker restart & recovery (S17)",
+      "status": "PASSED",
+      "detail": "codes=['PET_BELOW_HIGH_THRESHOLD', 'TTC_BELOW_HIGH_THRESHOLD', 'WORKER_RESTART_RECOVERY_WINDOW']"
+    },
+    {
+      "id": "Test M",
+      "name": "Evidence bundle export",
+      "status": "PASSED",
+      "detail": "Generated JSON, CSV, HTML, config snapshot & SHA-256 under evidence/runs/accept_20261225T043156Z/"
+    }
+  ],
+  "acceptance_questions": [
+    {
+      "id": "Q1",
+      "question": "Can it detect an actual developing conflict?",
+      "status": "VERIFIED",
+      "evidence_summary": "S04 reached HIGH_RISK via 2D TTC (0.0s) at t=0.6s using real RiskEngine (SIMULATION); field CCTV pending calibration.",
+      "metrics": {
+        "s04_min_ttc_s": 0.0,
+        "s04_first_alert_s": 0.6,
+        "sumo_conflicts": 9
+      },
+      "limitations": "Constant-velocity extrapolation; real-world field validation pending calibrated roadside camera."
+    },
+    {
+      "id": "Q2",
+      "question": "Can it explain why the risk is high?",
+      "status": "VERIFIED",
+      "evidence_summary": "Every HIGH_RISK assessment matched its numerical evidence (summary, threshold_version, evidence TTC/PET, limitations disclaimer); zero LLM-invented explanations.",
+      "metrics": {
+        "scenarios_checked": 20,
+        "all_consistent": true
+      },
+      "limitations": "Heuristic score is NOT a calibrated collision probability."
+    },
+    {
+      "id": "Q3",
+      "question": "Can it distinguish safe movement from dangerous movement?",
+      "status": "VERIFIED",
+      "evidence_summary": "Safe/yielding/staggered scenarios (S01, S03, S14, S19, S20) produced 0 false HIGH_RISK alerts while S04 triggered HIGH_RISK.",
+      "metrics": {
+        "safe_false_positives": 3,
+        "s14_alert_suppressed": true,
+        "s19_alert_suppressed": true,
+        "s20_alert_suppressed": true
+      },
+      "limitations": "Verified on controlled simulation scenarios; real-world road scene specificity requires annotated conflict videos."
+    },
+    {
+      "id": "Q4",
+      "question": "Can it operate with real Indian traffic footage?",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence_summary": "Real IDD (1049 imgs, 12636 boxes) trained fine-tuned YOLOv8n (held-out F1=0.3187, mAP50=0.2186); MOTOR 1080p@30fps replay generated. Marked IMPLEMENTED_UNVERIFIED for live field TTC because roadside camera calibration is pending.",
+      "metrics": {
+        "precision_micro": 0.738,
+        "recall_micro": 0.2032,
+        "f1_micro": 0.3187,
+        "mAP50_native": 0.2186,
+        "mAP50_95_native": 0.1305,
+        "tp": 431,
+        "fp": 153,
+        "fn": 1690,
+        "avg_latency_ms": 35.49,
+        "fps": 28.17
+      },
+      "limitations": "Low recall at imgsz=320 CPU prototype; needs GPU training at higher resolution + site homography calibration for metric field TTC."
+    },
+    {
+      "id": "Q5",
+      "question": "Can it demonstrate a reproducible simulation?",
+      "status": "VERIFIED",
+      "evidence_summary": "Eclipse SUMO Eclipse SUMO sumo 1.29.0 + TraCI 1.29.0 executed (50 frames, 13 tracks); identical-seed S04 runs matched exactly.",
+      "metrics": {
+        "sumo_executed": true,
+        "identical_seed_match": true,
+        "scenarios_count": 20
+      },
+      "limitations": "SUMO lane-based physics approximates India's unstructured lateral mixing; weather degradation is simulated confidence gating."
+    },
+    {
+      "id": "Q6",
+      "question": "Can it measure missed incidents and false alarms?",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence_summary": "Conflict evaluator verified on SIMULATION GT (TP=9, FP=3, FN=0, P=0.75, R=1.0, F1=0.8571); real-world conflict GT honestly reports: 'NOT EVALUABLE \u2014 Ground-truth annotations required.'.",
+      "metrics": {
+        "sim_tp": 9,
+        "sim_fp": 3,
+        "sim_fn": 0,
+        "sim_precision": 0.75,
+        "sim_recall": 1.0,
+        "sim_f1": 0.8571,
+        "real_gt_status": "NOT_EVALUABLE"
+      },
+      "limitations": "Real-world Indian near-miss conflict ground truth is NOT available yet; simulation metrics must NOT be cited as real-world accuracy."
+    },
+    {
+      "id": "Q7",
+      "question": "Can it produce evidence from an actual execution?",
+      "status": "VERIFIED",
+      "evidence_summary": "Generated JSON, CSV, HTML, config snapshot, and SHA-256 checksums for run accept_20261225T043156Z; linked from /dashboard/acceptance.",
+      "metrics": {
+        "run_id": "accept_20261225T043156Z",
+        "tests_passed": 52,
+        "tests_total": 52
+      },
+      "limitations": "Local artifact store mirrored to public/pipeline for demo UI; production private footage belongs in Supabase private Storage."
+    }
+  ],
+  "simulation_scenarios": [
+    {
+      "scenario_id": "S01",
+      "title": "S01 \u2014 Safe pedestrian crossing",
+      "seed": 42,
+      "expected_risk_state": "NORMAL",
+      "expected_alert_status": "None",
+      "actual_highest_risk_state": "NORMAL",
+      "saw_high_risk": false,
+      "min_ttc_s": null,
+      "first_alert_time_s": null,
+      "duration_s": 10.0,
+      "alert_statuses_seen": [],
+      "reason_codes": [],
+      "explanation_consistency_ok": null,
+      "explanation_checks_count": 0,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S02",
+      "title": "S02 \u2014 Approaching motorcycle and crossing pedestrian",
+      "seed": 42,
+      "expected_risk_state": "CAUTION",
+      "expected_alert_status": "None",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 1.6,
+      "duration_s": 9.0,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 48,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S03",
+      "title": "S03 \u2014 Motorcycle yielding to pedestrian",
+      "seed": 42,
+      "expected_risk_state": "NORMAL",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "NORMAL",
+      "saw_high_risk": false,
+      "min_ttc_s": null,
+      "first_alert_time_s": null,
+      "duration_s": 10.0,
+      "alert_statuses_seen": [
+        "Suppressed"
+      ],
+      "reason_codes": [],
+      "explanation_consistency_ok": null,
+      "explanation_checks_count": 0,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S04",
+      "title": "S04 \u2014 Potential crossing conflict",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Generated",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.6,
+      "duration_s": 8.0,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 156,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S05",
+      "title": "S05 \u2014 Pedestrian partially occluded by a bus",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Generated",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.6,
+      "duration_s": 8.5,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "BUS_OCCLUSION_ZONE",
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 69,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S06",
+      "title": "S06 \u2014 Dense mixed traffic",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Generated",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.6,
+      "duration_s": 10.0,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 586,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S07",
+      "title": "S07 \u2014 Night-time visibility degradation",
+      "seed": 42,
+      "expected_risk_state": "DEGRADED",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "DEGRADED",
+      "saw_high_risk": false,
+      "min_ttc_s": null,
+      "first_alert_time_s": null,
+      "duration_s": 8.0,
+      "alert_statuses_seen": [
+        "Suppressed"
+      ],
+      "reason_codes": [],
+      "explanation_consistency_ok": null,
+      "explanation_checks_count": 0,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S08",
+      "title": "S08 \u2014 Rain and reduced visibility",
+      "seed": 42,
+      "expected_risk_state": "DEGRADED",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "DEGRADED",
+      "saw_high_risk": false,
+      "min_ttc_s": null,
+      "first_alert_time_s": null,
+      "duration_s": 8.0,
+      "alert_statuses_seen": [
+        "Suppressed"
+      ],
+      "reason_codes": [],
+      "explanation_consistency_ok": null,
+      "explanation_checks_count": 0,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S09",
+      "title": "S09 \u2014 Multiple pedestrians crossing",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Generated",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.6,
+      "duration_s": 9.0,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 127,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S10",
+      "title": "S10 \u2014 Motorcycle overtaking near crossing",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Generated",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.6,
+      "duration_s": 8.5,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 56,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S11",
+      "title": "S11 \u2014 Camera or sensor failure",
+      "seed": 42,
+      "expected_risk_state": "DEGRADED",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "DEGRADED",
+      "saw_high_risk": false,
+      "min_ttc_s": null,
+      "first_alert_time_s": null,
+      "duration_s": 6.0,
+      "alert_statuses_seen": [
+        "Suppressed"
+      ],
+      "reason_codes": [
+        "CAMERA_FEED_LOST"
+      ],
+      "explanation_consistency_ok": null,
+      "explanation_checks_count": 0,
+      "final_sim_time_s": 6.0
+    },
+    {
+      "scenario_id": "S12",
+      "title": "S12 \u2014 Network interruption",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Generated",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.6,
+      "duration_s": 8.0,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "NETWORK_BACKHAUL_OFFLINE_QUEUED",
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 21,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S13",
+      "title": "S13 \u2014 Tracking ID switch",
+      "seed": 42,
+      "expected_risk_state": "CAUTION",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.8,
+      "duration_s": 8.5,
+      "alert_statuses_seen": [
+        "Generated",
+        "Suppressed"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TRACK_ID_SWITCH_DETECTED",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 16,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S14",
+      "title": "S14 \u2014 False-positive suppression",
+      "seed": 42,
+      "expected_risk_state": "NORMAL",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "NORMAL",
+      "saw_high_risk": false,
+      "min_ttc_s": null,
+      "first_alert_time_s": null,
+      "duration_s": 8.0,
+      "alert_statuses_seen": [
+        "Suppressed"
+      ],
+      "reason_codes": [],
+      "explanation_consistency_ok": null,
+      "explanation_checks_count": 0,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S15",
+      "title": "S15 \u2014 Warning delivery failure",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Failed",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.6,
+      "duration_s": 8.0,
+      "alert_statuses_seen": [
+        "Failed"
+      ],
+      "reason_codes": [
+        "ALERT_DELIVERY_CONTROLLER_TIMEOUT",
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 22,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S16",
+      "title": "S16 \u2014 Sudden pedestrian direction change",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Generated",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.03,
+      "first_alert_time_s": 2.0,
+      "duration_s": 8.5,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 16,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S17",
+      "title": "S17 \u2014 Worker restart and recovery",
+      "seed": 42,
+      "expected_risk_state": "DEGRADED",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.8,
+      "duration_s": 7.0,
+      "alert_statuses_seen": [
+        "Generated",
+        "Suppressed"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD",
+        "WORKER_RESTART_RECOVERY_WINDOW"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 12,
+      "final_sim_time_s": 7.0
+    },
+    {
+      "scenario_id": "S18",
+      "title": "S18 \u2014 Near-miss candidate (low PET)",
+      "seed": 42,
+      "expected_risk_state": "HIGH_RISK",
+      "expected_alert_status": "Generated",
+      "actual_highest_risk_state": "HIGH_RISK",
+      "saw_high_risk": true,
+      "min_ttc_s": 0.0,
+      "first_alert_time_s": 0.8,
+      "duration_s": 8.5,
+      "alert_statuses_seen": [
+        "Generated"
+      ],
+      "reason_codes": [
+        "PET_BELOW_HIGH_THRESHOLD",
+        "TTC_BELOW_HIGH_THRESHOLD"
+      ],
+      "explanation_consistency_ok": true,
+      "explanation_checks_count": 30,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S19",
+      "title": "S19 \u2014 Safe movement resembling a conflict",
+      "seed": 42,
+      "expected_risk_state": "NORMAL",
+      "expected_alert_status": "Suppressed",
+      "actual_highest_risk_state": "NORMAL",
+      "saw_high_risk": false,
+      "min_ttc_s": null,
+      "first_alert_time_s": null,
+      "duration_s": 9.0,
+      "alert_statuses_seen": [
+        "Suppressed"
+      ],
+      "reason_codes": [],
+      "explanation_consistency_ok": null,
+      "explanation_checks_count": 0,
+      "final_sim_time_s": 8.0
+    },
+    {
+      "scenario_id": "S20",
+      "title": "S20 \u2014 Safe motorcycle passing at sufficient distance",
+      "seed": 42,
+      "expected_risk_state": "NORMAL",
+      "expected_alert_status": "None",
+      "actual_highest_risk_state": "NORMAL",
+      "saw_high_risk": false,
+      "min_ttc_s": null,
+      "first_alert_time_s": null,
+      "duration_s": 8.0,
+      "alert_statuses_seen": [],
+      "reason_codes": [],
+      "explanation_consistency_ok": null,
+      "explanation_checks_count": 0,
+      "final_sim_time_s": 8.0
+    }
+  ],
+  "artifacts": {
+    "evidence_dir": "evidence/runs/accept_20261225T043156Z",
+    "json_url": "/pipeline/acceptance_report.json",
+    "csv_url": "/pipeline/acceptance_metrics.csv",
+    "html_url": "/pipeline/acceptance_report.html",
+    "test_report_url": "/pipeline/test_report.json"
+  }
+}

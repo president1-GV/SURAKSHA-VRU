@@ -17,6 +17,19 @@ export default function LiveMonitoringPage() {
   const [cameraError, setCameraError] = useState<string | null>(null)
   const [events, setEvents] = useState<RiskEventRow[]>([])
   const [eventsError, setEventsError] = useState<string | null>(null)
+  const [lastUpdateAt, setLastUpdateAt] = useState<number | null>(null)
+  const [isStale, setIsStale] = useState(true)
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (lastUpdateAt === null) {
+        setIsStale(true)
+      } else {
+        setIsStale(Date.now() - lastUpdateAt > 30000)
+      }
+    }, 3000)
+    return () => window.clearInterval(id)
+  }, [lastUpdateAt])
 
   const stopWebcam = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop())
@@ -77,7 +90,18 @@ export default function LiveMonitoringPage() {
           return
         }
         setEventsError(null)
-        setEvents((data as RiskEventRow[]) ?? [])
+        const rows = (data as RiskEventRow[]) ?? []
+        setEvents(rows)
+        if (rows.length > 0) {
+          const newest = Date.parse(rows[0].event_timestamp)
+          if (!Number.isNaN(newest)) {
+            setLastUpdateAt(newest)
+            setIsStale(Date.now() - newest > 30000)
+          }
+        } else {
+          setLastUpdateAt(null)
+          setIsStale(true)
+        }
       })
     }
     const timer = window.setTimeout(loadRecent, 0)
@@ -186,8 +210,20 @@ export default function LiveMonitoringPage() {
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Realtime Risk Stream</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-900">Realtime Risk Stream</h2>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                !isStale ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+              }`}
+            >
+              {!isStale ? 'LIVE FEED' : lastUpdateAt ? 'STALE' : 'DISCONNECTED'}
+            </span>
+          </div>
           <p className="mt-0.5 text-[11px] text-slate-500">
+            {lastUpdateAt
+              ? `Last event: ${new Date(lastUpdateAt).toLocaleString()}. `
+              : 'No active events received in last 30s. '}
             {sourceMode === 'LIVE'
               ? 'Filtered to REAL events only.'
               : sourceMode === 'TEST_VIDEO'

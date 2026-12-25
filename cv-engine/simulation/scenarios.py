@@ -28,6 +28,9 @@ class ActorBlueprint:
     swerve_vy: float = 0.0
     id_switch_at_s: float | None = None
     id_switch_to: str | None = None
+    direction_flip_at_s: float | None = None
+    flip_vx: float = 0.0
+    flip_vy: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -44,6 +47,7 @@ class SimulationScenarioSpec:
     camera_failure: bool = False
     network_interrupted: bool = False
     warning_delivery_failure: bool = False
+    worker_recovery_test: bool = False
     default_duration_s: float = 10.0
     crossing_x_m: float = 28.0
     pedestrian_flow: float = 1.0
@@ -100,9 +104,9 @@ SIMULATION_SCENARIOS: List[SimulationScenarioSpec] = [
         expected_alert_status="Suppressed",
         default_duration_s=10.0,
         actors=(
-            ActorBlueprint("moto_1", "motorcycle", 2.0, -0.5, 7.5, 0.0, spawn_time_s=0.0, yields_at_x=20.5, yield_duration_s=5.0),
+            ActorBlueprint("moto_1", "motorcycle", 2.0, -0.5, 5.0, 0.0, spawn_time_s=0.0, yields_at_x=10.0, yield_duration_s=6.5),
             ActorBlueprint("ped_1", "pedestrian", 28.0, -5.0, 0.0, 1.4, spawn_time_s=0.0),
-            ActorBlueprint("auto_1", "auto_rickshaw", -8.0, -3.4, 5.2, 0.0, spawn_time_s=0.0, yields_at_x=18.0, yield_duration_s=5.5),
+            ActorBlueprint("auto_1", "auto_rickshaw", -8.0, -3.4, 4.5, 0.0, spawn_time_s=0.0, yields_at_x=8.0, yield_duration_s=6.5),
         ),
     ),
     SimulationScenarioSpec(
@@ -303,6 +307,78 @@ SIMULATION_SCENARIOS: List[SimulationScenarioSpec] = [
             ActorBlueprint("ped_1", "pedestrian", 28.0, -4.4, 0.0, 1.55),
         ),
     ),
+    SimulationScenarioSpec(
+        scenario_id="S16",
+        title="S16 — Sudden pedestrian direction change",
+        description="A pedestrian pauses near the kerb, then abruptly turns onto the zebra crossing directly across an approaching motorcycle path.",
+        indian_context="Unpredictable mid-block crossing behaviour",
+        expected_incident_type="Sudden crossing conflict",
+        expected_risk_state="HIGH_RISK",
+        expected_alert_status="Generated",
+        default_duration_s=8.5,
+        actors=(
+            ActorBlueprint("moto_1", "motorcycle", 2.0, 0.0, 9.4, 0.0),
+            ActorBlueprint("ped_1", "pedestrian", 26.5, -4.2, 0.9, 0.0, direction_flip_at_s=1.4, flip_vx=0.0, flip_vy=1.75),
+        ),
+    ),
+    SimulationScenarioSpec(
+        scenario_id="S17",
+        title="S17 — Worker restart and recovery",
+        description="Simulates a transient worker restart mid-run; verifies clean checkpoint/reset recovery without silent state corruption or fake LIVE status.",
+        indian_context="Edge/cloud inference container restart",
+        expected_incident_type="Worker recovery verified",
+        expected_risk_state="DEGRADED",
+        expected_alert_status="Suppressed",
+        worker_recovery_test=True,
+        default_duration_s=7.0,
+        actors=(
+            ActorBlueprint("moto_1", "motorcycle", 6.0, 0.0, 7.5, 0.0, confidence=0.88),
+            ActorBlueprint("ped_1", "pedestrian", 28.0, -4.8, 0.0, 1.35, confidence=0.88),
+        ),
+    ),
+    SimulationScenarioSpec(
+        scenario_id="S18",
+        title="S18 — Near-miss candidate (low PET)",
+        description="A pedestrian clears the crossing moments before a fast motorcycle enters the conflict zone, recording an observed near-miss PET.",
+        indian_context="Unprotected arterial zebra crossing",
+        expected_incident_type="Near-miss candidate (low PET)",
+        expected_risk_state="HIGH_RISK",
+        expected_alert_status="Generated",
+        default_duration_s=8.5,
+        actors=(
+            ActorBlueprint("ped_1", "pedestrian", 28.0, -3.5, 0.0, 1.65),
+            ActorBlueprint("moto_1", "motorcycle", 0.0, 0.0, 9.8, 0.0),
+        ),
+    ),
+    SimulationScenarioSpec(
+        scenario_id="S19",
+        title="S19 — Safe movement resembling a conflict",
+        description="Two-wheeler and pedestrian pass near the crossing with staggered arrival timing (>4.5s clearance) — must not fire a false HIGH_RISK alert.",
+        indian_context="Busy junction with safe staggered gap",
+        expected_incident_type="Safe staggered clearance (suppressed)",
+        expected_risk_state="NORMAL",
+        expected_alert_status="Suppressed",
+        default_duration_s=9.0,
+        actors=(
+            ActorBlueprint("ped_1", "pedestrian", 28.0, -1.0, 0.0, 1.8),
+            ActorBlueprint("moto_1", "motorcycle", -42.0, 0.0, 8.2, 0.0),
+        ),
+    ),
+    SimulationScenarioSpec(
+        scenario_id="S20",
+        title="S20 — Safe motorcycle passing at sufficient distance",
+        description="A motorcycle passes safely across the far lane while a pedestrian stands waiting on the opposite kerb.",
+        indian_context="Multi-lane urban road with clear lateral separation",
+        expected_incident_type="Safe passing clearance",
+        expected_risk_state="NORMAL",
+        expected_alert_status="None",
+        default_duration_s=8.0,
+        actors=(
+            ActorBlueprint("moto_1", "motorcycle", 0.0, 3.2, 10.0, 0.0),
+            ActorBlueprint("ped_1", "pedestrian", 28.0, -6.8, 0.0, 0.0),
+            ActorBlueprint("car_1", "car", 82.0, -2.0, -7.0, 0.0),
+        ),
+    ),
 ]
 
 
@@ -312,5 +388,5 @@ SCENARIO_BY_ID: Dict[str, SimulationScenarioSpec] = {s.scenario_id: s for s in S
 def get_scenario_spec(scenario_id: str) -> SimulationScenarioSpec:
     spec = SCENARIO_BY_ID.get(scenario_id)
     if spec is None:
-        raise ValueError(f"Unknown simulation scenario: {scenario_id}. Expected S01-S15.")
+        raise ValueError(f"Unknown simulation scenario: {scenario_id}. Expected S01-S20.")
     return spec

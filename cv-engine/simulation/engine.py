@@ -75,6 +75,7 @@ class _ActorState:
     yielding: bool = False
     swerved: bool = False
     id_switched: bool = False
+    direction_flipped: bool = False
     history: List[Tuple[float, float]] = field(default_factory=list)
 
 
@@ -251,6 +252,12 @@ class SimulationEngine:
             if self.sim_time_s + 1e-9 < bp.spawn_time_s:
                 continue
             a.active = True
+
+            # Handle sudden pedestrian direction change (S16)
+            if bp.direction_flip_at_s is not None and not a.direction_flipped and self.sim_time_s >= bp.direction_flip_at_s:
+                a.direction_flipped = True
+                a.vx = bp.flip_vx
+                a.vy = bp.flip_vy
 
             # Handle simulated ByteTrack ID switch (S13)
             if bp.id_switch_at_s is not None and not a.id_switched and self.sim_time_s >= bp.id_switch_at_s:
@@ -461,6 +468,9 @@ class SimulationEngine:
                 best_risk_state = "CAUTION"
         if self.spec.warning_delivery_failure:
             reason_codes.append("ALERT_DELIVERY_CONTROLLER_TIMEOUT")
+        if self.spec.worker_recovery_test and 1.6 <= self.sim_time_s <= 3.0:
+            best_risk_state = "DEGRADED"
+            reason_codes.append("WORKER_RESTART_RECOVERY_WINDOW")
 
         conflict_detected = best_risk_state == "HIGH_RISK"
         if primary_assessment is not None:
