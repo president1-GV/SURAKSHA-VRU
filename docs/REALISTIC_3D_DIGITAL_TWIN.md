@@ -20,21 +20,29 @@ Deterministic Simulation State (SUMO 1.29 + TraCI OR S01–S25 Engine)
         ▼
 DigitalTwin3D.tsx (dynamic ssr:false, Pooled WebGL + ACESFilmic + PMREM)
   ├── pbr-textures.ts       → Procedural Canvas PBR albedo/bump/roughness/emissive maps & signage
-  ├── indian-environment.ts → Indian urban intersection, instanced kerbs, 8 buildings, bus shelter,
-  │                           V2X edge unit + dome cam + solar flashing crossing beacons, trees, sky, rain
-  └── indian-actors.ts      → Pooled articulated rigs (neutral pedestrian silhouettes, motorcycles
-                              w/ mirrors + riders, scooters, autos, buses, cars, bicycles, trucks)
+  ├── geometry-batch.ts     → Static world-space BufferGeometryUtils.mergeGeometries batcher
+  ├── asset-loader.ts       → GLTFLoader + SkeletonUtils + AnimationMixer + asset-manifest.json
+  ├── risk-overlay.ts       → Isolated trajectory, forecast, separation badge & conflict-ring renderer
+  ├── indian-environment.ts → Indian urban intersection, shared materials, instanced kerbs, 8 buildings,
+  │                           bus shelter, V2X edge unit + dome cam + solar beacons, trees, sky, rain
+  └── indian-actors.ts      → Pooled articulated rigs + SharedActorMaterials (neutral pedestrians,
+                              motorcycles w/ mirrors + riders, scooters, autos, buses, cars, bicycles, trucks)
         │
         ▼
 Live Performance Telemetry (renderer.info → FPS, Frame ms, Draw calls, Triangles, Pooled rigs)
 ```
 
 ## 4. Modified & Added Files
-- `suraksha-app/src/components/digital-twin/pbr-textures.ts` *(added)*
-- `suraksha-app/src/components/digital-twin/indian-environment.ts` *(added + V2X edge unit & solar beacons restored)*
-- `suraksha-app/src/components/digital-twin/indian-actors.ts` *(added + motorcycle mirrors, step-through `scooter`, braking pitch-dive, neutral non-demographic pedestrian variants)*
-- `suraksha-app/src/components/digital-twin/DigitalTwin3D.tsx` *(upgraded + `beaconMats` + `PEDESTRIAN AHEAD` V2X advisory + `try/catch` PMREM)*
-- `suraksha-app/src/app/dashboard/simulation/page.tsx` *(upgraded + preserved `dynamic({ ssr: false })` & PR #43 `640px` GPU metrics)*
+- `suraksha-app/src/components/digital-twin/geometry-batch.ts` *(static draw-call batcher)*
+- `suraksha-app/src/components/digital-twin/asset-loader.ts` *(GLTFLoader + SkeletonUtils + AnimationMixer pipeline)*
+- `suraksha-app/src/components/digital-twin/risk-overlay.ts` *(isolated overlay & disposal manager)*
+- `suraksha-app/public/models/asset-manifest.json` *(asset licensing & provenance manifest)*
+- `suraksha-app/src/components/digital-twin/pbr-textures.ts` *(procedural Canvas PBR maps)*
+- `suraksha-app/src/components/digital-twin/indian-environment.ts` *(shared building materials + batched static env + V2X edge unit & solar beacons)*
+- `suraksha-app/src/components/digital-twin/indian-actors.ts` *(SharedActorMaterials + safe dispose + mirrors + scooter + neutral pedestrians)*
+- `suraksha-app/src/components/digital-twin/DigitalTwin3D.tsx` *(honest TTC/risk HUD labels, `SIMULATED CCTV` watermark, AssetLoader & RiskOverlayRenderer)*
+- `suraksha-app/src/app/dashboard/simulation/page.tsx` *(`RECORDED SUMO SIMULATION` / `INTERACTIVE SIMULATION` / `Live SUMO Worker: Offline` labels)*
+- `cv-engine/tests/test_digital_twin.py` *(added deterministic repeatability & degraded-state tests)*
 - `docs/REALISTIC_3D_DIGITAL_TWIN.md` *(updated)*
 
 ## 5. 3D Asset Inventory, Licensing & Ethical Representation
