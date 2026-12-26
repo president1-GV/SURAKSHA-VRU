@@ -1,13 +1,16 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/server'
+import {
+  checkRateLimitDistributed,
+  readBodyWithLimit,
+  resolveSafeCvServiceUrl,
+} from '@/lib/rate-limit'
 
 const STATUS_TIMEOUT_MS = 6_000
 const ACTION_TIMEOUT_MS = 25_000
 const MAX_BODY_BYTES = 16 * 1024
 const RATE_LIMIT_WINDOW_MS = 60_000
 const RATE_LIMIT_MAX_REQ = 60
-const RATE_LIMIT_MAX_KEYS = 500
-const BLOCKED_CV_HOSTS = new Set(['metadata.google.internal', '169.254.169.254'])
 
 const ALLOWED_ACTIONS = new Set([
   'status',
@@ -22,44 +25,6 @@ const ALLOWED_ACTIONS = new Set([
 ])
 const ALLOWED_VISIBILITIES = new Set(['CLEAR_DAY', 'NIGHT_LOW_LIGHT', 'HEAVY_RAIN'])
 const SCENARIO_ID_RE = /^S(?:0[1-9]|1[0-9]|2[0-5])$/
-
-const userBuckets = new Map<string, number[]>()
-
-function checkRateLimit(userId: string): { allowed: boolean; retryAfterS: number } {
-  const now = Date.now()
-  if (userBuckets.size > RATE_LIMIT_MAX_KEYS) {
-    for (const [k, ts] of userBuckets.entries()) {
-      const fresh = ts.filter((t) => now - t < RATE_LIMIT_WINDOW_MS)
-      if (fresh.length === 0) userBuckets.delete(k)
-      else userBuckets.set(k, fresh)
-    }
-  }
-  const existing = (userBuckets.get(userId) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS)
-  if (existing.length >= RATE_LIMIT_MAX_REQ) {
-    const oldest = existing[0]
-    return {
-      allowed: false,
-      retryAfterS: Math.max(1, Math.ceil((RATE_LIMIT_WINDOW_MS - (now - oldest)) / 1000)),
-    }
-  }
-  existing.push(now)
-  userBuckets.set(userId, existing)
-  return { allowed: true, retryAfterS: 0 }
-}
-
-function resolveWorkerBaseUrl(): string | null {
-  const raw = (process.env.CV_SERVICE_URL || process.env.NEXT_PUBLIC_CV_SERVICE_URL || '').trim()
-  if (!raw) return null
-  try {
-    const parsed = new URL(raw)
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null
-    const host = parsed.hostname.toLowerCase()
-    if (BLOCKED_CV_HOSTS.has(host) || host.startsWith('169.254.')) return null
-    return parsed.origin + parsed.pathname.replace(/\/+$/, '')
-  } catch {
-    return null
-  }
-}
 
 function clampFinite(value: unknown, fallback: number, min: number, max: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
@@ -108,7 +73,7 @@ export async function GET() {
   const auth = await requireAuthenticatedUser()
   if (!auth.ok) return auth.response
 
-  const baseUrl = resolveWorkerBaseUrl()
+  const baseUrl = resolveSafeCvServiceUrl()
   if (!baseUrl) {
     return NextResponse.json({
       worker_online: false,
@@ -183,7 +148,7 @@ export async function POST(request: NextRequest) {
   const auth = await requireAuthenticatedUser()
   if (!auth.ok) return auth.response
 
-  const limit = checkRateLimit(auth.userId)
+  const limit = await checkRateLimitDistributed('sim_worker', auth.userId, RATE_LIMIT_MAX_REQ, RATE_LIMIT_WINDOW_MS)
   if (!limit.allowed) {
     return NextResponse.json(
       { error: 'Rate limit exceeded. Try again shortly.' },
@@ -191,7 +156,7 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const baseUrl = resolveWorkerBaseUrl()
+  const baseUrl = resolveSafeCvServiceUrl()
   if (!baseUrl) {
     return NextResponse.json(
       { error: 'Simulation worker URL is not configured on this deployment', worker_mode: 'OFFLINE' },
@@ -204,18 +169,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Content-Type must be application/json' }, { status: 415 })
   }
 
-  const declaredLen = request.headers.get('content-length')
-  if (declaredLen !== null) {
-    const parsedLen = Number(declaredLen)
-    if (!Number.isFinite(parsedLen) || parsedLen <= 0 || parsedLen > MAX_BODY_BYTES) {
-      return NextResponse.json({ error: 'Request body exceeds 16 KB limit' }, { status: 413 })
-    }
+  const bodyRes = await readBodyWithLimit(request, MAX_BODY_BYTES)
+  if (!bodyRes.ok) {
+    return NextResponse.json({ error: bodyRes.error }, { status: bodyRes.status })
   }
-
-  const rawBody = await request.text()
-  if (!rawBody || Buffer.byteLength(rawBody, 'utf8') > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: 'Request body exceeds 16 KB limit' }, { status: 413 })
-  }
+  const rawBody = bodyRes.text
 
   let body: Record<string, unknown>
   try {

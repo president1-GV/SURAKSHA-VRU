@@ -5,6 +5,9 @@ const VALID_MODES = new Set(['REAL', 'SIMULATED', 'DEMO'])
 const VALID_CALIBRATION = new Set(['CALIBRATED', 'PARTIAL', 'UNCALIBRATED_IMAGE_SPACE'])
 const VALID_ALERT_TYPES = new Set(['LED', 'BUZZER', 'VOICE', 'DASHBOARD', 'REMOTE'])
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const MAX_BODY_BYTES = 64 * 1024
+const MAX_ARRAY_ITEMS = 50
+const MAX_EXPLANATION_BYTES = 16 * 1024
 
 interface RiskEventPayload {
   source_id?: string | null
@@ -31,9 +34,6 @@ function isValidOptionalUuid(value: unknown): boolean {
   return value === null || value === undefined || (typeof value === 'string' && UUID_RE.test(value))
 }
 
-const MAX_ARRAY_ITEMS = 50
-const MAX_EXPLANATION_BYTES = 16 * 1024
-
 function isStringArray(value: unknown): value is string[] {
   return (
     Array.isArray(value) &&
@@ -42,18 +42,59 @@ function isStringArray(value: unknown): value is string[] {
   )
 }
 
+async function readJsonWithLimit(
+  req: Request,
+  maxBytes: number,
+): Promise<{ ok: true; data: RiskEventPayload } | { ok: false; status: number; error: string }> {
+  const lenHeader = req.headers.get('content-length')
+  if (lenHeader !== null) {
+    const n = Number(lenHeader)
+    if (!Number.isFinite(n) || n < 0) return { ok: false, status: 400, error: 'Invalid Content-Length' }
+    if (n > maxBytes) return { ok: false, status: 413, error: `Request body exceeds ${maxBytes} byte limit` }
+  }
+  if (!req.body) return { ok: false, status: 400, error: 'Empty request body' }
+  const reader = req.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value) continue
+      total += value.byteLength
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {})
+        return { ok: false, status: 413, error: `Request body exceeds ${maxBytes} byte limit` }
+      }
+      chunks.push(value)
+    }
+  } catch {
+    return { ok: false, status: 400, error: 'Invalid request body stream' }
+  }
+  const merged = new Uint8Array(total)
+  let offset = 0
+  for (const c of chunks) {
+    merged.set(c, offset)
+    offset += c.byteLength
+  }
+  try {
+    return { ok: true, data: JSON.parse(new TextDecoder('utf-8').decode(merged)) as RiskEventPayload }
+  } catch {
+    return { ok: false, status: 400, error: 'Invalid JSON body' }
+  }
+}
+
 export default {
   fetch: withSupabase({ auth: 'secret' }, async (req, ctx) => {
     if (req.method !== 'POST') {
       return Response.json({ error: 'Method not allowed' }, { status: 405 })
     }
 
-    let body: RiskEventPayload
-    try {
-      body = (await req.json()) as RiskEventPayload
-    } catch {
-      return Response.json({ error: 'Invalid JSON body' }, { status: 400 })
+    const parsedBody = await readJsonWithLimit(req, MAX_BODY_BYTES)
+    if (!parsedBody.ok) {
+      return Response.json({ error: parsedBody.error }, { status: parsedBody.status })
     }
+    const body = parsedBody.data
 
     if (
       !body ||
@@ -147,13 +188,56 @@ export default {
       eventTimestamp = new Date(parsedTs).toISOString()
     }
 
+    // Tenant ownership consistency check between camera_id and source_id/device_id
+    let cameraOrgId: string | null = null
+    if (body.camera_id) {
+      const { data: cam, error: camErr } = await ctx.supabaseAdmin
+        .from('cameras')
+        .select('id, organisation_id')
+        .eq('id', body.camera_id)
+        .maybeSingle()
+      if (camErr || !cam) {
+        return Response.json({ error: 'Referenced camera_id does not exist' }, { status: 400 })
+      }
+      cameraOrgId = cam.organisation_id ?? null
+    }
+
+    if (body.source_id && body.camera_id) {
+      const { data: src } = await ctx.supabaseAdmin
+        .from('video_sources')
+        .select('id, camera_id')
+        .eq('id', body.source_id)
+        .maybeSingle()
+      if (src && src.camera_id && src.camera_id !== body.camera_id) {
+        return Response.json({ error: 'source_id does not belong to specified camera_id' }, { status: 403 })
+      }
+    }
+
+    if (body.device_id && body.camera_id && cameraOrgId) {
+      const { data: dev } = await ctx.supabaseAdmin
+        .from('alert_devices')
+        .select('id, camera_id')
+        .eq('id', body.device_id)
+        .maybeSingle()
+      if (dev && dev.camera_id && dev.camera_id !== body.camera_id) {
+        const { data: devCam } = await ctx.supabaseAdmin
+          .from('cameras')
+          .select('organisation_id')
+          .eq('id', dev.camera_id)
+          .maybeSingle()
+        if (devCam && devCam.organisation_id && devCam.organisation_id !== cameraOrgId) {
+          return Response.json({ error: 'device_id belongs to a different organisation' }, { status: 403 })
+        }
+      }
+    }
+
     const idempotencyKey = typeof body.idempotency_key === 'string' ? body.idempotency_key.trim() : null
 
-    // Idempotency guard against duplicate retries from CV pipeline
+    // Multi-tenant isolated idempotency check (never disclose another tenant's event!)
     if (idempotencyKey) {
       const { data: existing, error: lookupError } = await ctx.supabaseAdmin
         .from('risk_events')
-        .select('id, risk_level')
+        .select('id, risk_level, camera_id')
         .eq('idempotency_key', idempotencyKey)
         .maybeSingle()
 
@@ -162,7 +246,10 @@ export default {
         return Response.json({ error: 'Failed to check idempotency key' }, { status: 500 })
       }
       if (existing) {
-        return Response.json({ duplicate: true, event: existing }, { status: 200 })
+        if ((existing.camera_id ?? null) !== (body.camera_id ?? null)) {
+          return Response.json({ error: 'Idempotency key conflict' }, { status: 409 })
+        }
+        return Response.json({ duplicate: true, event: { id: existing.id, risk_level: existing.risk_level } }, { status: 200 })
       }
     }
 
@@ -191,15 +278,17 @@ export default {
       .single()
 
     if (insertError) {
-      // Handle race condition where a concurrent retry inserted the same idempotency_key
       if (insertError.code === '23505' && idempotencyKey) {
         const { data: existing } = await ctx.supabaseAdmin
           .from('risk_events')
-          .select('id, risk_level')
+          .select('id, risk_level, camera_id')
           .eq('idempotency_key', idempotencyKey)
           .maybeSingle()
         if (existing) {
-          return Response.json({ duplicate: true, event: existing }, { status: 200 })
+          if ((existing.camera_id ?? null) !== (body.camera_id ?? null)) {
+            return Response.json({ error: 'Idempotency key conflict' }, { status: 409 })
+          }
+          return Response.json({ duplicate: true, event: { id: existing.id, risk_level: existing.risk_level } }, { status: 200 })
         }
       }
       if (insertError.code === '23503') {
@@ -209,7 +298,6 @@ export default {
       return Response.json({ error: 'Failed to persist risk event' }, { status: 500 })
     }
 
-    // Create a truthful PENDING alert record for non-suppressed HIGH risk events
     const suppressedByCooldown = body.explanation.suppressed_by_cooldown === true
     let alertRecord = null
     let alertCreated: boolean | null = null

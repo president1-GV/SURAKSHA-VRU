@@ -1,47 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/server'
+import {
+  checkRateLimitDistributed,
+  readBodyWithLimit,
+  resolveSafeCvServiceUrl,
+} from '@/lib/rate-limit'
 
 const MAX_BODY_BYTES = 256 * 1024
 const UPSTREAM_TIMEOUT_MS = 15_000
 const RATE_LIMIT_WINDOW_MS = 60_000
 const RATE_LIMIT_MAX_REQ = 30
-const RATE_LIMIT_MAX_KEYS = 500
-const BLOCKED_CV_HOSTS = new Set(['metadata.google.internal', '169.254.169.254'])
-
-const userBuckets = new Map<string, number[]>()
-
-function checkRateLimit(userId: string): { allowed: boolean; retryAfterS: number } {
-  const now = Date.now()
-  if (userBuckets.size > RATE_LIMIT_MAX_KEYS) {
-    for (const [k, ts] of userBuckets.entries()) {
-      const fresh = ts.filter((t) => now - t < RATE_LIMIT_WINDOW_MS)
-      if (fresh.length === 0) userBuckets.delete(k)
-      else userBuckets.set(k, fresh)
-    }
-  }
-  const existing = (userBuckets.get(userId) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS)
-  if (existing.length >= RATE_LIMIT_MAX_REQ) {
-    const oldest = existing[0]
-    return { allowed: false, retryAfterS: Math.max(1, Math.ceil((RATE_LIMIT_WINDOW_MS - (now - oldest)) / 1000)) }
-  }
-  existing.push(now)
-  userBuckets.set(userId, existing)
-  return { allowed: true, retryAfterS: 0 }
-}
-
-function resolveCvBaseUrl(): string | null {
-  const raw = (process.env.CV_SERVICE_URL || process.env.NEXT_PUBLIC_CV_SERVICE_URL || '').trim()
-  if (!raw) return null
-  try {
-    const parsed = new URL(raw)
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null
-    const host = parsed.hostname.toLowerCase()
-    if (BLOCKED_CV_HOSTS.has(host) || host.startsWith('169.254.')) return null
-    return parsed.origin + parsed.pathname.replace(/\/+$/, '')
-  } catch {
-    return null
-  }
-}
 
 export async function GET() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -56,11 +24,16 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const baseUrl = resolveCvBaseUrl()
+  const baseUrl = resolveSafeCvServiceUrl()
   const hasApiKey = Boolean((process.env.CV_API_KEY || '').trim())
+  const distributedLimiter = Boolean(
+    (process.env.UPSTASH_REDIS_REST_URL || '').trim() &&
+      (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim()
+  )
   return NextResponse.json({
     cv_service_configured: Boolean(baseUrl),
     cv_api_key_configured: hasApiKey,
+    rate_limit_backend: distributedLimiter ? 'upstash' : 'memory',
   })
 }
 
@@ -78,7 +51,7 @@ export async function POST(request: NextRequest) {
   }
 
   const userId = typeof data.claims.sub === 'string' && data.claims.sub ? data.claims.sub : 'anonymous'
-  const limit = checkRateLimit(userId)
+  const limit = await checkRateLimitDistributed('cv_analyze', userId, RATE_LIMIT_MAX_REQ, RATE_LIMIT_WINDOW_MS)
   if (!limit.allowed) {
     return NextResponse.json(
       { error: 'Rate limit exceeded. Try again shortly.' },
@@ -86,10 +59,10 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const baseUrl = resolveCvBaseUrl()
+  const baseUrl = resolveSafeCvServiceUrl()
   if (!baseUrl) {
     return NextResponse.json(
-      { error: 'CV service URL is not configured on this deployment' },
+      { error: 'CV service URL is not configured (or non-HTTPS in production)' },
       { status: 503 }
     )
   }
@@ -99,25 +72,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Content-Type must be application/json' }, { status: 415 })
   }
 
-  // Reject oversized bodies before buffering full payload into memory
-  const declaredLen = request.headers.get('content-length')
-  if (declaredLen !== null) {
-    const parsedLen = Number(declaredLen)
-    if (!Number.isFinite(parsedLen) || parsedLen <= 0 || parsedLen > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        { error: `Request body must be between 1 byte and ${MAX_BODY_BYTES} bytes` },
-        { status: 413 }
-      )
-    }
+  const bodyRes = await readBodyWithLimit(request, MAX_BODY_BYTES)
+  if (!bodyRes.ok) {
+    return NextResponse.json({ error: bodyRes.error }, { status: bodyRes.status })
   }
-
-  const rawBody = await request.text()
-  if (!rawBody || Buffer.byteLength(rawBody, 'utf8') > MAX_BODY_BYTES) {
-    return NextResponse.json(
-      { error: `Request body must be between 1 byte and ${MAX_BODY_BYTES} bytes` },
-      { status: 413 }
-    )
-  }
+  const rawBody = bodyRes.text
 
   try {
     const parsed = JSON.parse(rawBody)
