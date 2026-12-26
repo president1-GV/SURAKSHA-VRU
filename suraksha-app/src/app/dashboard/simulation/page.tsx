@@ -122,7 +122,7 @@ export default function DigitalTwinSimulationPage() {
   const [showDistanceLine, setShowDistanceLine] = useState(true)
   const [showTrackLabels, setShowTrackLabels] = useState(true)
   const [atmosphere, setAtmosphere] = useState<AtmospherePreset>('auto')
-  const [quality, setQuality] = useState<RenderQuality>('high')
+  const [quality, setQuality] = useState<RenderQuality>('medium')
   const [perfStats, setPerfStats] = useState<PerfStats | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const heroRef = useRef<HTMLElement | null>(null)

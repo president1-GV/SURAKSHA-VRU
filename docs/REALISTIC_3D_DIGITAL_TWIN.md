@@ -60,6 +60,16 @@ All textures, signage, buildings, vegetation, vehicles, and articulated pedestri
 - All simulation TTC/PET outputs are **SIMULATION ONLY** and are kept strictly separate from live camera `risk_events`.
 
 ## 8. Build, Verification & Rollback
-- **Next.js Build:** `npm run build` compiled `38/38` routes cleanly (`6.7s` compile, `14.0s` TypeScript check, `0` errors).
+- **Next.js Build:** `npm run build` compiled `38/38` routes cleanly (`0` errors).
+- **Python Test Suite:** `unittest discover -s tests` passed (`59/59` tests in `28.684s`).
+- **Live Preview Measured Telemetry (Pass #1, browser pane):**
+  - `Q: High` (10–12 active tracks): `FPS: 20.5–27.4`, `Frame: 36.5–48.9 ms`, `Draw calls: 872–921`, `Tris: 38,520–40,168`, `Pooled: 10–12`.
+  - `Q: Low` (9 active tracks): `FPS: 22.8`, `Frame: 43.9 ms`, `Draw calls: 448`, `Tris: 17,604`, `Pooled: 9`.
+- **Visual QA Fixes Applied After Preview Pass #1:**
+  1. Split N-S paver walkway into north/south segments (`z = ±16.9`) so the asphalt carriageway and **white zebra crosswalk stripes** are completely unobstructed (`y = 0.052`).
+  2. Shrank track label sprites (`1.75×0.47`) and distance badge (`2.3×0.58`), and hid close-up floating badges in `Driver / Ego HUD` so the HUD stays sleek and legible.
+  3. Moved `crossing` sign ahead of the speed breaker (`x = -12.2`), reframed `Street Crossing` (`-7.6, 2.3, 8.8`) for a clean crosswalk sightline, and aligned `Top-Down SUMO` (`0, 46, 0.08`) horizontally.
+  4. Replaced per-bar balcony railings with single balustrade panels and instanced guardrail posts to reduce draw calls, and defaulted quality tier to `medium` (user can switch to `high` or `low`).
 - **Preview-First Deployment:** Deployed as a Vercel **preview** deployment from branch `feat/realistic-3d-digital-twin` before any production promotion.
+- **Known Console Observation:** One pre-existing React hydration error (`#418`) occurred on initial page load outside Three.js; `0` WebGL/Three.js console errors or warnings.
 - **Rollback:** Keep production pointing at the previous deployment (`dpl_H7aviyLJPcioSPMh1AHUXeESUz6w`) or `git revert` the merge commit on `main`.

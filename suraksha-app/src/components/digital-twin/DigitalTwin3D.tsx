@@ -154,7 +154,7 @@ function makeDistanceBadge(text: string, colorHex: string): THREE.Sprite {
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }))
-  sp.scale.set(3.2, 0.82, 1)
+  sp.scale.set(2.3, 0.58, 1)
   return sp
 }
 
@@ -413,15 +413,16 @@ export function DigitalTwin3D({
         break
       case 'street_crossing':
         // Unobstructed pedestrian sidewalk-level perspective facing the zebra crossing
-        camera.position.set(-10.5, 2.5, 9.6)
-        controls.target.set(2.0, 1.4, -1.2)
+        camera.position.set(-7.6, 2.3, 8.8)
+        controls.target.set(1.2, 1.25, -1.2)
         break
       case 'driver_hud':
         camera.position.set(-18, 2.2, 0.2)
         controls.target.set(4, 1.1, 0)
         break
       case 'top_down':
-        camera.position.set(0.01, 46, 0.01)
+        // Keep road axis horizontal (Z offset only) for clean traffic-engineering plan view
+        camera.position.set(0, 46, 0.08)
         controls.target.set(0, 0, 0)
         break
       case 'mumbai_cctv':
@@ -601,7 +602,7 @@ export function DigitalTwin3D({
       }
     }
 
-    // Distance line indicator between closest motorcycle & pedestrian
+    // Distance line indicator between closest motorcycle & pedestrian (hidden close-up badge in driver HUD)
     if (showDistanceLine) {
       const motos = actors.filter((a) => a.className === 'motorcycle')
       const peds = actors.filter((a) => a.className === 'pedestrian')
@@ -623,9 +624,11 @@ export function DigitalTwin3D({
         )
         distLine.computeLineDistances()
         s.overlayGroup.add(distLine)
-        const badge = makeDistanceBadge(`d = ${d.toFixed(1)}m`, colHex)
-        badge.position.set((mx + px) / 2, 1.55, (mz + pz) / 2)
-        s.overlayGroup.add(badge)
+        if (!darkHud) {
+          const badge = makeDistanceBadge(`d = ${d.toFixed(1)}m`, colHex)
+          badge.position.set((mx + px) / 2, 1.55, (mz + pz) / 2)
+          s.overlayGroup.add(badge)
+        }
       }
     }
 
