@@ -35,13 +35,13 @@ export function BrandEmblem({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-2xl bg-[#010a19] ring-1 ring-white/10 shadow-2xl ${className}`}
+      className={`overflow-hidden rounded-2xl bg-[#010a19] ring-1 ring-white/15 shadow-2xl ${className}`}
     >
       <Image
-        src="/brand/suraksha-logo-emblem.png"
-        alt="SURAKSHA-VRU emblem featuring protective shield, traffic signal, motorcycle rider, pedestrians, and Indian tricolor wings"
-        width={896}
-        height={486}
+        src="/brand/suraksha-logo-full.jpg"
+        alt="SURAKSHA-VRU — AI-Powered Road Safety & Smart Traffic Intelligence full logo featuring protective shield, traffic signal, motorcycle rider, pedestrians, Indian tricolor wings, safety pillars, and India map"
+        width={1536}
+        height={1023}
         priority={priority}
         className="h-auto w-full object-contain"
       />
