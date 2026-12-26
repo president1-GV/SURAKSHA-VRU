@@ -33,8 +33,8 @@ export default function HomePage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="border-b border-slate-200 bg-gradient-to-b from-[#010a19] via-slate-900 to-slate-800 text-white">
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-20 lg:px-8">
-            <div className="lg:col-span-7">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-16 lg:px-8">
+            <div className="lg:col-span-6">
               <span className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1 text-xs font-medium text-teal-200">
                 PS 2 · India-First Road Safety Research Prototype
               </span>
@@ -63,16 +63,8 @@ export default function HomePage() {
                 Honesty boundary: A prototype cannot prove fatality reduction without a controlled, multi-period field evaluation. All simulated calculator outputs are explicitly labeled <span className="font-mono text-slate-200">SIMULATED</span>.
               </p>
             </div>
-            <div className="mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
+            <div className="mx-auto w-full max-w-2xl lg:col-span-6 lg:max-w-none">
               <BrandEmblem priority />
-              <div className="mt-4 text-center">
-                <p className="text-lg font-extrabold tracking-wide text-white">
-                  SURAKSHA-<span className="text-amber-400">VRU</span>
-                </p>
-                <p className="mt-1 text-xs font-medium text-slate-300">
-                  AI-Powered Road Safety &amp; Smart Traffic Intelligence
-                </p>
-              </div>
             </div>
           </div>
         </section>
