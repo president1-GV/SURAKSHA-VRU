@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Activity, AlertTriangle, Eye, Video } from 'lucide-react'
+import { Activity, AlertTriangle, Eye, Play, Video } from 'lucide-react'
 
 interface PipelineSummary {
   assets?: Record<string, string>
@@ -26,6 +26,7 @@ interface PipelineSummary {
 export default function AIDemoPage() {
   const [summary, setSummary] = useState<PipelineSummary | null>(null)
   const [showOverlay, setShowOverlay] = useState(true)
+  const [videoVariant, setVideoVariant] = useState<'annotated' | 'raw'>('annotated')
 
   useEffect(() => {
     fetch('/pipeline/pipeline_summary.json', { cache: 'no-store' })
@@ -35,6 +36,10 @@ export default function AIDemoPage() {
   }, [])
 
   const vi = summary?.video_inference
+  const videoSrc =
+    videoVariant === 'annotated'
+      ? '/pipeline/motor_replay_annotated.mp4'
+      : '/pipeline/motor_demo.mp4'
 
   return (
     <div className="space-y-6">
@@ -68,27 +73,84 @@ export default function AIDemoPage() {
         <Metric label="Calibration Status" value={vi?.calibration_status === 'CALIBRATED' ? 'CALIBRATED' : 'UNCALIBRATED'} sub="Image-space px/s only" warn={vi?.calibration_status !== 'CALIBRATED'} />
       </div>
 
-      {/* 1. Real Side-by-side Image Detection */}
+      {/* 1. Interactive Inline Video Replay Player (H.264) */}
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <Play className="h-4 w-4 text-teal-700" />
+              1. Inline Video Tracking Replay (MOTOR Indian Traffic Footage)
+            </h2>
+            <p className="text-xs text-slate-500">
+              Source: <code className="font-mono">{vi?.video_file ?? 'MOTOR dataset MP4'}</code> &middot; Explicitly labeled <span className="font-mono font-semibold text-sky-800">DATASET REPLAY</span>
+            </p>
+          </div>
+          <div className="inline-flex overflow-hidden rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setVideoVariant('annotated')}
+              className={`rounded-md px-3 py-1 font-medium transition-colors ${
+                videoVariant === 'annotated'
+                  ? 'bg-teal-700 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              YOLOv8n + ByteTrack
+            </button>
+            <button
+              type="button"
+              onClick={() => setVideoVariant('raw')}
+              className={`rounded-md px-3 py-1 font-medium transition-colors ${
+                videoVariant === 'raw'
+                  ? 'bg-slate-800 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Original Raw Video
+            </button>
+          </div>
+        </div>
+        <div className="bg-slate-950">
+          <video
+            key={videoSrc}
+            src={videoSrc}
+            poster="/pipeline/motor_demo_poster.jpg"
+            controls
+            playsInline
+            muted
+            loop
+            preload="metadata"
+            className="mx-auto max-h-[540px] w-full object-contain"
+          />
+        </div>
+        <div className="border-t border-slate-200 bg-slate-50 px-5 py-2 text-[11px] text-slate-600">
+          {videoVariant === 'annotated'
+            ? 'Showing real H.264 annotated replay (1920×1080, 120 processed frames, 31 ByteTrack IDs, image-space only — uncalibrated).'
+            : 'Showing original unmodified 10.0s Indian riding clip (1920×1080, 30 FPS) from the MOTOR dataset.'}
+        </div>
+      </div>
+
+      {/* 2. Real Side-by-side Image Detection */}
       {summary?.assets?.image_detection_demo && (
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-5 py-3">
-            <h2 className="text-sm font-semibold text-slate-900">1. Real Image Detection (Original | AI Detection Output)</h2>
+            <h2 className="text-sm font-semibold text-slate-900">2. Real Image Detection (Original | AI Detection Output)</h2>
             <p className="text-xs text-slate-500">Live inference output on a strictly held-out Indian road test frame.</p>
           </div>
           <img src={summary.assets.image_detection_demo} alt="Side-by-side original and YOLO AI detection output" className="w-full object-contain" />
         </div>
       )}
 
-      {/* 2. Real 4-Panel Video Intelligence */}
+      {/* 3. Real 4-Panel Video Intelligence */}
       {summary?.assets?.video_intelligence_4panel && (
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3">
             <div>
               <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                 <Video className="h-4 w-4 text-teal-700" />
-                2. Video Intelligence — Calibration, Tracking, Trajectories &amp; Risk
+                3. Video Intelligence — 4-Panel Static Summary
               </h2>
-              <p className="text-xs text-slate-500">Source: <code className="font-mono">{vi?.video_file ?? 'MOTOR dataset MP4'}</code> (Explicitly marked DATASET REPLAY)</p>
+              <p className="text-xs text-slate-500">Calibration, ByteTrack detection, trajectory speed map, and risk overlay.</p>
             </div>
           </div>
           <img src={summary.assets.video_intelligence_4panel} alt="4-panel video intelligence output showing camera calibration, ByteTrack detection, trajectory speed map, and risk overlay" className="w-full object-contain" />
