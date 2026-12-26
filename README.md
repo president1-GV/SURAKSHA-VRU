@@ -59,7 +59,7 @@ Authorized Camera / Uploaded Video / SUMO Trace
 
 ## AI/ML and Risk Engine
 
-- **Detector:** Ultralytics `YOLOv8n` fine-tuned for 50 epochs on an NVIDIA RTX 3050 (`imgsz=512`, 8 Indian traffic classes including `auto_rickshaw` and `two_wheeler_rider`). Held-out 517-image test metrics: precision `0.6132 -> 0.7340`, recall `0.1922 -> 0.3463`, micro F1 `0.2927 -> 0.4706`, `mAP@50 = 0.389`, `mAP@50-95 = 0.2396`.
+- **Detector:** Ultralytics `YOLOv8n` fine-tuned for 50 epochs on an NVIDIA RTX 3050 (`imgsz=640`, 8 Indian traffic classes including `auto_rickshaw` and `two_wheeler_rider`). Held-out 517-image test metrics: precision `0.6024 -> 0.7564`, recall `0.2234 -> 0.3882`, micro F1 `0.3259 -> 0.5131`, `mAP@50 = 0.4308`, `mAP@50-95 = 0.2693`, `26.81 FPS`.
 - **Surrogate Safety Measures:** 2D constant-velocity TTC requires valid calibration and closing speed above `0.3 m/s`. PET is reported only when both conflict-zone entry and exit timestamps are observed. Risk scores are heuristic indices (`0–100`), not calibrated crash probabilities.
 - **Simulation Benchmark:** Controlled `S01`–`S25` suite (`SIMULATION_BENCHMARK`, not real-world road accuracy) compares Baseline A (`F1=0.6061`, `FP=13`), B (`F1=0.6250`, `FP=12`), C (`F1=0.6667`, `FP=10`), and proposed engine (`F1=0.8333`, `FP=4`).
 
@@ -149,7 +149,7 @@ SURAKSHA-VRU/
 
 ## Limitations
 
-- Pedestrian recall on held-out 512px IDD test images is `0.2080`; higher-resolution GPU training on expanded datasets is required before field use.
+- Pedestrian recall on held-out 640px IDD test images is `0.2698` (up from `0.2080` at 512px); expanded Indian datasets and further fine-tuning are required before field use.
 - Physical ESP32 warning hardware and authorized roadside RTSP CCTV streams are not connected.
 - Headless OpenCV in the test environment lacks Haar XML cascades (`FACE_CASCADE_UNAVAILABLE`, `PLATE_CASCADE_UNAVAILABLE`); detector-ROI pixelate blurring (`8.3 ms` mean, `120.48 FPS`) requires manual QA and Indian HSRP plate validation.
 - Multi-tenant organisation RLS (`supabase/migrations/20261225180000_multi_tenant_org_rls.sql`) is staged but not applied; live DB currently has 0 organisations and 2 `VIEWER` profiles with `organisation_id = null`.

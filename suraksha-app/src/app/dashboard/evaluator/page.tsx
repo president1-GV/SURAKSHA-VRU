@@ -123,7 +123,7 @@ export default function EvaluatorCommandCentrePage() {
     { title: 'Evaluator question bank', status: `${EXTENDED_EVALUATOR_QUESTIONS.length} Qs`, desc: `${counts.v} verified · ${counts.u} partial · ${counts.n} pending.`, href: '#question-bank', icon: ClipboardCheck },
     { title: 'Seven acceptance criteria', status: acceptance ? `${acceptance.acceptance_questions.filter((q) => q.status === 'VERIFIED').length}/7 VERIFIED` : 'VIEW', desc: 'Live JSON execution proof for mandatory Q1–Q7.', href: '/dashboard/acceptance', icon: CheckCircle2 },
     { title: '3D digital twin simulation', status: 'SUMO 1.29', desc: 'Three.js 3D intersection, 6 camera presets, S01–S25.', href: '/dashboard/simulation', icon: Box },
-    { title: 'Real Indian traffic inference', status: 'IDD + YOLOv8n', desc: '1,755 clean IDD images, MOTOR 1080p replay, 50-ep GPU weights (mAP@50=0.389).', href: '/dashboard/ai-demo', icon: Video },
+    { title: 'Real Indian traffic inference', status: 'IDD + YOLOv8n', desc: '1,755 clean IDD images, MOTOR 1080p replay, 50-ep 640px GPU weights (mAP@50=0.431).', href: '/dashboard/ai-demo', icon: Video },
     { title: 'Risk explanation laboratory', status: 'TTC + PET', desc: 'Interactive 2D TTC & confidence-gating sandbox.', href: '/dashboard/sandbox', icon: Sparkles },
     { title: 'False-positive evaluation', status: 'BENCHMARK', desc: 'Baseline A vs B vs C vs SURAKSHA-VRU on S01–S25.', href: '#baselines', icon: Activity },
     { title: 'Security & auth tests', status: 'RLS + SSRF', desc: 'Anonymous 401, ZipSlip, SSRF, secret scan clean.', href: '/dashboard/testing', icon: ShieldCheck },

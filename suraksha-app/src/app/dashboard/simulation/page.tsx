@@ -848,7 +848,7 @@ export default function DigitalTwinSimulationPage() {
             <img src="/pipeline/image_detection_demo.jpg" alt="Fine-tuned YOLOv8n real Indian traffic inference" className="aspect-video w-full object-cover" />
             <div className="p-3 text-xs">
               <div className="font-bold text-slate-900">2. IDD + Fine-Tuned YOLOv8n</div>
-              <p className="mt-0.5 text-[11px] text-slate-600">Trained 50 epochs on RTX 3050 across 1,755 clean IDD Indian road images (20,313 human GT boxes). Held-out 517-image test F1: 0.2927 → 0.4706 (mAP@50 = 0.389).</p>
+              <p className="mt-0.5 text-[11px] text-slate-600">Trained 50 epochs on RTX 3050 (640px) across 1,755 clean IDD Indian road images (20,313 human GT boxes). Held-out 517-image test F1: 0.3259 → 0.5131 (mAP@50 = 0.4308).</p>
             </div>
           </div>
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
