@@ -35,7 +35,7 @@ function makeDistanceBadge(text: string, colorHex: string): THREE.Sprite {
   const sp = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })
   )
-  sp.scale.set(3.2, 0.82, 1)
+  sp.scale.set(2.3, 0.58, 1)
   return sp
 }
 
@@ -67,7 +67,8 @@ export function renderRiskOverlays(
   conflictDetected: boolean,
   showTrajectories: boolean,
   showPredictedPaths: boolean,
-  showDistanceLine: boolean
+  showDistanceLine: boolean,
+  showDistanceBadge = true
 ): void {
   clearOverlayGroup(group)
 
@@ -141,9 +142,11 @@ export function renderRiskOverlays(
       )
       distLine.computeLineDistances()
       group.add(distLine)
-      const badge = makeDistanceBadge(`d = ${d.toFixed(1)}m`, colHex)
-      badge.position.set((mx + px) / 2, 1.55, (mz + pz) / 2)
-      group.add(badge)
+      if (showDistanceBadge) {
+        const badge = makeDistanceBadge(`d = ${d.toFixed(1)}m`, colHex)
+        badge.position.set((mx + px) / 2, 1.55, (mz + pz) / 2)
+        group.add(badge)
+      }
     }
   }
 

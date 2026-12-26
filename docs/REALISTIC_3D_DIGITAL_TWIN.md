@@ -61,6 +61,11 @@ All procedural textures, signage, buildings, vegetation, vehicles, and articulat
 - Procedural buildings and vehicles prioritize browser performance and recognizability; Draco-compressed Blender GLB assets can drop in later behind the `ActorRig` interface.
 - Software/headless WebGL renderers report lower FPS than desktop GPUs; verify live metrics on your target hardware.
 
-## 8. Deployment & Rollback
-- **Preview-First:** Deploy as a **Vercel Preview** from PR branch and verify visually + functionally before requesting owner approval to merge/promote to production.
-- **Production Rollback Point:** `dpl_7ip86nPdwFbsYsD5hbE4iBxT3n4L` (`55b50e75`).
+## 8. Polish Fixes, Deployment & Rollback
+- **Visual QA & Performance Polish (ported cleanly onto PR #46 / `7eeaf77`):**
+  1. Split N-S paver walkway into north/south segments (`z = ±16.9`) so the asphalt carriageway and **white zebra crosswalk stripes** are completely unobstructed (`y = 0.052`).
+  2. Shrank track label sprites (`1.75×0.47`) and distance badge (`2.3×0.58`), and hid close-up floating badges in `Driver / Ego HUD`.
+  3. Moved the `crossing` sign ahead of the speed breaker (`x = -12.2`), reframed `Street Crossing` (`-7.6, 2.3, 8.8`), and aligned `Top-Down SUMO` (`0, 46, 0.08`) horizontally.
+  4. Replaced per-bar balcony railings with single balustrade panels and instanced guardrail posts to cut draw calls, and defaulted quality tier to `medium` (user can switch to `high` or `low`).
+- **Pre-Polish Production Verification (PR #46, `7eeaf77`):** `0` WebGL errors, `0` console errors, `0` React hydration errors (`dynamic ssr: false`).
+- **Production Rollback Points:** `dpl_8X1sDzAUg2XgFkzxHzTdosRWsNwF` (`7eeaf77`) and `dpl_7ip86nPdwFbsYsD5hbE4iBxT3n4L` (`55b50e7`).

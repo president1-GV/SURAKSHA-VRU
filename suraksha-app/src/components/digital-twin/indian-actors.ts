@@ -67,7 +67,7 @@ function createTrackLabelSprite(text: string, colorHex: string): THREE.Sprite {
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }))
-  sp.scale.set(2.35, 0.64, 1)
+  sp.scale.set(1.75, 0.47, 1)
   return sp
 }
 
@@ -700,7 +700,7 @@ export function createActorRig(
 
   const update = (state: ActorRigState, dt: number, isLowLight: boolean, isDarkHud: boolean, showLabels: boolean) => {
     root.rotation.y = (state.headingDeg * Math.PI) / 180
-    labelSprite.visible = showLabels
+    labelSprite.visible = showLabels && !isDarkHud
 
     // Spin wheels proportionally to real physical speed (v / r)
     if (wheels.length > 0 && state.speedMps > 0.05) {

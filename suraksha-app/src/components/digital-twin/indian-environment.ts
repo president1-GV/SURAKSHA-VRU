@@ -180,19 +180,17 @@ function buildIndianBuilding(
   // Rooftop AC condenser units
   addBox(g, 1.4, 0.8, 0.9, cfg.w * 0.02, roofY + 0.4, cfg.d * 0.22, concreteMat)
 
-  // Front projecting balconies on apartments
+  // Front projecting balconies on apartments (clean solid glass/metal balustrade panels for low draw calls!)
   if (cfg.balconies) {
     const levels = Math.max(1, Math.floor((cfg.h - 3.6) / 3.4))
+    const railPanelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.5, transparent: true, opacity: 0.72 })
     for (let lv = 1; lv <= levels; lv++) {
       const by = 3.2 + lv * 3.1
       if (by > roofY - 1.2) break
       for (const bx of [-cfg.w * 0.27, cfg.w * 0.27]) {
-        addBox(g, cfg.w * 0.32, 0.2, 1.15, bx, by, cfg.d / 2 + 0.52, trimMat)
+        addBox(g, cfg.w * 0.32, 0.2, 1.15, bx, by, cfg.d / 2 + 0.52, trimMat, false, true)
         addBox(g, cfg.w * 0.32, 0.08, 0.08, bx, by + 0.92, cfg.d / 2 + 1.04, darkMetal, false, false)
-        // Thin vertical railing bars
-        for (let r = -2; r <= 2; r++) {
-          addBox(g, 0.05, 0.85, 0.05, bx + r * (cfg.w * 0.06), by + 0.48, cfg.d / 2 + 1.04, darkMetal, false, false)
-        }
+        addBox(g, cfg.w * 0.31, 0.78, 0.05, bx, by + 0.48, cfg.d / 2 + 1.04, railPanelMat, false, false)
       }
     }
   }
@@ -301,8 +299,9 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     const tactileMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.72 })
     addBox(group, 6.2, 0.02, 0.55, 0, 0.19, side * 7.25, tactileMat, false, true)
   }
-  // N-S pedestrian connector footpaths leading into residential/market blocks
-  addBox(group, 7.2, 0.14, 52, 0, 0.07, 0, paverMat, false, true)
+  // N-S pedestrian connector footpaths split north/south of carriageway so zebra crossing stays 100% visible!
+  addBox(group, 7.2, 0.16, 20.0, 0, 0.08, -16.9, paverMat, false, true)
+  addBox(group, 7.2, 0.16, 20.0, 0, 0.08, 16.9, paverMat, false, true)
 
   // Instanced black & yellow Indian kerbstones along E-W road (1 draw call!)
   const kerbGeo = new THREE.BoxGeometry(1.95, 0.22, 0.36)
@@ -405,11 +404,11 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     group.add(st)
   }
 
-  // Crisp Zebra Crosswalk Stripes
+  // Crisp Zebra Crosswalk Stripes (elevated cleanly above asphalt at y = 0.052)
   for (let z = -5.85; z <= 5.85; z += 1.3) {
-    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.66), wMat)
+    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.72), wMat)
     stripe.rotation.x = -Math.PI / 2
-    stripe.position.set(0, 0.048, z)
+    stripe.position.set(0, 0.052, z)
     stripe.receiveShadow = true
     group.add(stripe)
   }
@@ -446,18 +445,28 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
   occlusionMesh.userData.dynamic = true
   group.add(occlusionMesh)
 
-  // Pedestrian metal guardrails along footpaths (leaving crosswalk opening unobstructed)
+  // Pedestrian metal guardrails along footpaths (leaving crosswalk opening unobstructed; instanced posts for speed)
   const railMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.68 })
+  const postPositions: Array<[number, number]> = []
   for (const side of [-1, 1]) {
     for (const segX of [-16, 16]) {
       const len = 18
-      addBox(group, len, 0.06, 0.06, segX, 1.05, side * 7.12, railMat, true, false)
+      addBox(group, len, 0.06, 0.06, segX, 1.05, side * 7.12, railMat, false, false)
       addBox(group, len, 0.05, 0.05, segX, 0.62, side * 7.12, railMat, false, false)
       for (let px = segX - len / 2; px <= segX + len / 2; px += 3.0) {
-        addBox(group, 0.07, 0.96, 0.07, px, 0.66, side * 7.12, railMat, true, false)
+        postPositions.push([px, side * 7.12])
       }
     }
   }
+  const postGeo = new THREE.BoxGeometry(0.07, 0.96, 0.07)
+  const postInst = new THREE.InstancedMesh(postGeo, railMat, postPositions.length)
+  postPositions.forEach(([px, pz], idx) => {
+    dummy.position.set(px, 0.66, pz)
+    dummy.rotation.set(0, 0, 0)
+    dummy.updateMatrix()
+    postInst.setMatrixAt(idx, dummy.matrix)
+  })
+  group.add(postInst)
 
   // Indian Bus Stop Shelter (near north-west approach, completely clear of lanes!)
   const shelter = new THREE.Group()
@@ -532,10 +541,11 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     sg.add(face)
     group.add(sg)
   }
-  addRoadSign(-7.8, 7.6, Math.PI / 2, tex.roadSignCrossing)
-  addRoadSign(-15.5, 7.6, Math.PI / 2, tex.roadSignSpeed30)
+  // Place crossing sign ahead of speed breaker so street-level camera sightline stays unobstructed
+  addRoadSign(-12.2, 7.6, Math.PI / 2, tex.roadSignCrossing)
+  addRoadSign(-18.5, 7.6, Math.PI / 2, tex.roadSignSpeed30)
   addRoadSign(8.2, -7.6, -Math.PI / 2, tex.roadSignSchool)
-  addRoadSign(4.9, 7.9, 0, tex.roadSignStop)
+  addRoadSign(5.6, 7.9, 0, tex.roadSignStop)
 
   // V2X Roadside Edge Unit, multi-modal dome camera & solar-powered flashing crossing beacons (SIMULATED visual layer)
   const edgePole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 7.2, 10), poleMat)
