@@ -7,6 +7,8 @@ import {
   AlertTriangle,
   Database,
   ExternalLink,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
   RotateCcw,
@@ -24,7 +26,13 @@ import {
   type SimRunStatus,
   type VisibilityCondition,
 } from '@/lib/digital-twin-engine'
-import { DigitalTwin3D, type CameraPreset } from '@/components/digital-twin/DigitalTwin3D'
+import {
+  DigitalTwin3D,
+  type AtmospherePreset,
+  type CameraPreset,
+  type PerfStats,
+  type RenderQuality,
+} from '@/components/digital-twin/DigitalTwin3D'
 import { TtcPetAndWhatIfPanel } from '@/components/digital-twin/TtcPetAndWhatIfPanel'
 
 interface SumoTraceFrame {
@@ -111,6 +119,28 @@ export default function DigitalTwinSimulationPage() {
   const [showPredictedPaths, setShowPredictedPaths] = useState(true)
   const [showSignalCones, setShowSignalCones] = useState(true)
   const [showRelationColors, setShowRelationColors] = useState(false)
+  const [showDistanceLine, setShowDistanceLine] = useState(true)
+  const [showTrackLabels, setShowTrackLabels] = useState(true)
+  const [atmosphere, setAtmosphere] = useState<AtmospherePreset>('auto')
+  const [quality, setQuality] = useState<RenderQuality>('high')
+  const [perfStats, setPerfStats] = useState<PerfStats | null>(null)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const heroRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', onFsChange)
+    return () => document.removeEventListener('fullscreenchange', onFsChange)
+  }, [])
+
+  function toggleFullscreen() {
+    if (!heroRef.current) return
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {})
+    } else {
+      heroRef.current.requestFullscreen().catch(() => {})
+    }
+  }
 
   const spec = useMemo(
     () => SIM_SCENARIOS.find((s) => s.scenarioId === scenarioId) ?? SIM_SCENARIOS[3],
@@ -266,6 +296,7 @@ export default function DigitalTwinSimulationPage() {
         trajectory: a.trajectory,
         predictedPath: a.predictedPath,
         occluded: a.occluded,
+        yielding: a.yielding,
       })),
       events: interactiveFrame.events,
       explanation: interactiveFrame.explanation,
@@ -409,8 +440,8 @@ export default function DigitalTwinSimulationPage() {
         </div>
       </div>
 
-      {/* HERO 3D DIGITAL TWIN CARD (All 12 reference views + exact red-circled HUD!) */}
-      <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-xl">
+      {/* HERO 3D DIGITAL TWIN CARD */}
+      <section ref={heroRef} className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-xl">
         {/* Camera Preset & Scientific Overlay Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-1">
@@ -441,7 +472,41 @@ export default function DigitalTwinSimulationPage() {
             <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showTrajectories} onChange={(e) => setShowTrajectories(e.target.checked)} className="accent-teal-500" />Trails</label>
             <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showPredictedPaths} onChange={(e) => setShowPredictedPaths(e.target.checked)} className="accent-teal-500" />Forecast</label>
             <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showSignalCones} onChange={(e) => setShowSignalCones(e.target.checked)} className="accent-teal-500" />Cones</label>
+            <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showDistanceLine} onChange={(e) => setShowDistanceLine(e.target.checked)} className="accent-teal-500" />Dist</label>
+            <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showTrackLabels} onChange={(e) => setShowTrackLabels(e.target.checked)} className="accent-teal-500" />IDs</label>
             <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showRelationColors} onChange={(e) => setShowRelationColors(e.target.checked)} className="accent-teal-500" />InterSim</label>
+            <select
+              aria-label="Atmosphere / Time of day"
+              value={atmosphere}
+              onChange={(e) => setAtmosphere(e.target.value as AtmospherePreset)}
+              className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200"
+            >
+              <option value="auto">Auto Weather</option>
+              <option value="clear_day">Clear Day</option>
+              <option value="morning">Morning</option>
+              <option value="evening">Evening</option>
+              <option value="night">Night</option>
+              <option value="rain">Rain</option>
+              <option value="fog">Fog</option>
+            </select>
+            <select
+              aria-label="Render Quality"
+              value={quality}
+              onChange={(e) => setQuality(e.target.value as RenderQuality)}
+              className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200"
+            >
+              <option value="high">Q: High</option>
+              <option value="medium">Q: Med</option>
+              <option value="low">Q: Low</option>
+            </select>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+              className="inline-flex items-center rounded border border-slate-700 bg-slate-800 p-1 text-slate-200 hover:bg-slate-700"
+            >
+              {isFullscreen ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+            </button>
           </div>
         </div>
 
@@ -457,6 +522,8 @@ export default function DigitalTwinSimulationPage() {
               ttcSeconds={activeView.ttcSeconds}
               petSeconds={activeView.petSeconds}
               visibility={activeView.visibility}
+              atmosphere={atmosphere}
+              quality={quality}
               occlusionEnabled={activeView.occlusionEnabled}
               cameraFailure={activeView.cameraFailure}
               simTimeS={activeView.simTimeS}
@@ -465,6 +532,9 @@ export default function DigitalTwinSimulationPage() {
               showPredictedPaths={showPredictedPaths}
               showSignalCones={showSignalCones}
               showRelationColors={showRelationColors}
+              showDistanceLine={showDistanceLine}
+              showTrackLabels={showTrackLabels}
+              onPerfStats={setPerfStats}
             />
           ) : (
           <svg viewBox="0 0 920 390" className="block w-full bg-[#d3dce0]">
@@ -733,8 +803,21 @@ export default function DigitalTwinSimulationPage() {
             <span>Active Tracks: <strong className="text-white">{activeView.actors.length}</strong></span>
             <span>Compute: <strong className="text-white">{activeView.latencyMs} ms</strong></span>
             <span>Seed: <strong className="text-white">{randomSeed}</strong></span>
+            {renderMode === '3d' && perfStats && (
+              <>
+                <span className="text-slate-600">|</span>
+                <span>FPS: <strong className={perfStats.fps >= 45 ? 'text-emerald-400' : perfStats.fps >= 25 ? 'text-amber-300' : 'text-red-400'}>{perfStats.fps}</strong></span>
+                <span>Frame: <strong className="text-white">{perfStats.frameTimeMs} ms</strong></span>
+                <span>Draw calls: <strong className="text-white">{perfStats.drawCalls}</strong></span>
+                <span>Tris: <strong className="text-white">{perfStats.triangles.toLocaleString()}</strong></span>
+                <span>Pooled: <strong className="text-white">{perfStats.pooledActors}</strong></span>
+              </>
+            )}
           </div>
           <p className="mt-2 text-xs text-slate-400">{activeView.explanation}</p>
+          <p className="mt-1 text-[10px] text-slate-500">
+            <strong>Atmosphere note:</strong> The toolbar Atmosphere selector controls PBR sky, lighting, fog, headlights, and wet-road reflections for visual evaluation only. Physical detection-confidence degradation (DEGRADED state) is triggered by selecting the S07/S08 scenarios or changing the Visibility parameter below.
+          </p>
           {saveMessage && (
             <div className="mt-3 rounded-lg border border-teal-700 bg-teal-950/60 px-3 py-2 text-xs text-teal-200">{saveMessage}</div>
           )}
