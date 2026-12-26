@@ -13,7 +13,8 @@ SURAKSHA-VRU is a computer-vision, surrogate safety analytics, and simulation pl
 | **GitHub Repository** | [https://github.com/president1-GV/SURAKSHA-VRU](https://github.com/president1-GV/SURAKSHA-VRU) |
 | **CV & SUMO Worker** | Railway (`ONLINE_SUMO_TRACI` · Eclipse SUMO `1.29.0` · authenticated API) |
 | **Official 120s Demo Video** | [GitHub Release (`v1.0-demo`)](https://github.com/president1-GV/SURAKSHA-VRU/releases/download/v1.0-demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4) · [Auto-Playing Preview below](#8-demo-video-and-pitch-deck) |
-| **Pitch Deck** | External deck link **Pending** *(in-app 6-slide blueprint available at `/dashboard/evaluator#pitch-kit`)* |
+| **Build, Tests & Deployment** | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) · [`Makefile`](Makefile) · [`cv-engine/Dockerfile`](cv-engine/Dockerfile) · [`.env.example`](.env.example) |
+| **Pitch Deck** | 10-slide PDF & editable PPTX finalized *(pending owner approval to publish externally; in-app 6-slide blueprint at `/dashboard/evaluator#pitch-kit`)* |
 
 [![SURAKSHA-VRU Official 120s Demo — Auto-Playing Preview (Click for Full 1080p MP4 with Female Narration)](demo/SURAKSHA_VRU_Demo_120s_AutoPlay.gif)](https://github.com/president1-GV/SURAKSHA-VRU/releases/download/v1.0-demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4)
 
@@ -253,7 +254,7 @@ Run: `suraksha_vru_yolov8n_640_50ep_gpu` (`50` epochs @ `640px`, `NVIDIA GeForce
 | **3D Simulation & TTC Sandbox** | [`https://suraksha-vru.vercel.app/dashboard/simulation`](https://suraksha-vru.vercel.app/dashboard/simulation) · [`/dashboard/sandbox`](https://suraksha-vru.vercel.app/dashboard/sandbox) | Live (auth required) |
 | **AI Video Intelligence Demo** | [`https://suraksha-vru.vercel.app/dashboard/ai-demo`](https://suraksha-vru.vercel.app/dashboard/ai-demo) | Live (auth required) |
 | **Research Reports (PDF)** | [`SURAKSHA-VRU-Research-Library.pdf`](SURAKSHA-VRU-Research-Library.pdf) · [`SafeCross-AI-Research-Report.pdf`](SafeCross-AI-Research-Report.pdf) | In repo |
-| **External Pitch Deck Link** | *Pending — in-app 6-slide PPT blueprint located at `/dashboard/evaluator#pitch-kit`* | Pending |
+| **Pitch Deck (10-Slide PDF & PPTX)** | *Finalized locally (pending owner approval to publish externally); in-app 6-slide blueprint at `/dashboard/evaluator#pitch-kit`* | Prepared |
 
 ---
 
