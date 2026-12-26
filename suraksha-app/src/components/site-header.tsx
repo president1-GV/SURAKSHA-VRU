@@ -6,7 +6,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5">
-          <BrandLogo size={38} priority />
+          <BrandLogo size={40} priority />
           <div className="leading-tight">
             <div className="text-sm font-bold tracking-tight text-slate-900">SURAKSHA-VRU</div>
             <div className="text-[11px] font-medium text-slate-500">India VRU Safety Platform</div>

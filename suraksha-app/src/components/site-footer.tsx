@@ -6,7 +6,7 @@ export function SiteFooter() {
     <footer className="mt-auto border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <div className="flex items-start gap-3">
-          <BrandLogo size={34} className="mt-0.5" />
+          <BrandLogo size={40} className="mt-0.5" />
           <div>
             <p className="font-semibold text-slate-700">
               SURAKSHA-VRU — PS 2: Protecting Two-Wheeler Riders & Pedestrians
