@@ -12,7 +12,7 @@ SURAKSHA-VRU is a computer-vision, surrogate safety analytics, and simulation pl
 | **Live Website** | [https://suraksha-vru.vercel.app/](https://suraksha-vru.vercel.app/) |
 | **GitHub Repository** | [https://github.com/president1-GV/SURAKSHA-VRU](https://github.com/president1-GV/SURAKSHA-VRU) |
 | **CV & SUMO Worker** | Railway (`ONLINE_SUMO_TRACI` · Eclipse SUMO `1.29.0` · authenticated API) |
-| **Official 120s Demo Video** | [GitHub Release (`v1.0-demo`)](https://github.com/president1-GV/SURAKSHA-VRU/releases/download/v1.0-demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4) · [Auto-Playing Preview below](#9-demo-video-and-pitch-deck) |
+| **Official 120s Demo Video** | [GitHub Release (`v1.0-demo`)](https://github.com/president1-GV/SURAKSHA-VRU/releases/download/v1.0-demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4) · [Auto-Playing Preview below](#8-demo-video-and-pitch-deck) |
 | **Pitch Deck** | External deck link **Pending** *(in-app 6-slide blueprint available at `/dashboard/evaluator#pitch-kit`)* |
 
 [![SURAKSHA-VRU Official 120s Demo — Auto-Playing Preview (Click for Full 1080p MP4 with Female Narration)](demo/SURAKSHA_VRU_Demo_120s_AutoPlay.gif)](https://github.com/president1-GV/SURAKSHA-VRU/releases/download/v1.0-demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4)
@@ -172,61 +172,7 @@ flowchart LR
 
 ---
 
-## 6. Setup and Run
-
-### Prerequisites
-- Node.js `20+` and `npm`
-- Python `3.12+` (optional `pip` packages for live CV/SUMO)
-- Supabase project (for Auth/Database/Edge Functions)
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/president1-GV/SURAKSHA-VRU.git
-cd SURAKSHA-VRU
-```
-
-### 2. Environment Configuration
-Copy placeholder templates and supply your own values (never commit real secrets):
-```bash
-cp .env.example .env
-cp suraksha-app/.env.example suraksha-app/.env.local
-cp cv-engine/.env.example cv-engine/.env
-```
-
-### 3. Frontend Setup (`suraksha-app/`)
-```bash
-cd suraksha-app
-npm install
-npm run dev        # Starts Next.js dev server at http://localhost:3000
-npm run lint       # ESLint check
-npm run build      # Production build verification
-```
-
-### 4. Backend / CV Engine Setup (`cv-engine/`)
-```bash
-cd cv-engine
-python -m venv .venv
-# Linux/macOS: source .venv/bin/activate | Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-# Uncomment numpy, opencv-python-headless, ultralytics in requirements.txt for live video inference
-python api.py      # Starts FastAPI CV & SUMO worker service
-```
-
-### 5. Supabase Database & Edge Functions
-Migrations live under `supabase/migrations/` (core schema, RLS hardening, orgs/calibrations, ML pipeline, digital twin, staged multi-tenant RLS, atomic incident review RPC). Edge Functions live under `supabase/functions/` (`health`, `ingest-risk-event`, `review-incident`). Apply migrations via Supabase CLI (`supabase db push`) or the Supabase SQL Editor after reviewing staged policy notes inside `20261225180000_multi_tenant_org_rls.sql`.
-
-### 6. Run Tests & Automation (`Makefile`)
-```bash
-cd cv-engine && python -m unittest discover -s tests -p "test_*.py" -v
-# Or from repository root using GNU Make:
-make test          # Python unit, API, security & simulation tests
-make dev           # Start Next.js dashboard
-make inference     # Start FastAPI CV engine
-```
-
----
-
-## 7. Datasets and Hardware Components
+## 6. Datasets and Hardware Components
 
 ### Dataset Resources
 Raw datasets and large trained weights are **excluded from Git** and referenced through SHA-256-verified manifests under `datasets/manifests/` and `suraksha-app/public/pipeline/pipeline_summary.json`.
@@ -258,7 +204,7 @@ Indicative **bench prototype BOM** extracted from `/dashboard/impact` (for lab t
 
 ---
 
-## 8. Results and Evaluation
+## 7. Results and Evaluation
 
 ### A. Object Detection Testing Results (Strictly Held-Out IDD Test Split — `517` Images)
 Run: `suraksha_vru_yolov8n_640_50ep_gpu` (`50` epochs @ `640px`, `NVIDIA GeForce RTX 3050 Laptop GPU`, `55,937.6 s`, weights `6.5 MB`, `IoU ≥ 0.50`, `conf ≥ 0.25`, `approval_status: PENDING_HUMAN_REVIEW`).
@@ -296,7 +242,7 @@ Run: `suraksha_vru_yolov8n_640_50ep_gpu` (`50` epochs @ `640px`, `NVIDIA GeForce
 
 ---
 
-## 9. Demo Video and Pitch Deck
+## 8. Demo Video and Pitch Deck
 
 | Asset | Link / Location | Status |
 |---|---|---|
@@ -311,7 +257,7 @@ Run: `suraksha_vru_yolov8n_640_50ep_gpu` (`50` epochs @ `640px`, `NVIDIA GeForce
 
 ---
 
-## 10. Team and Individual Contributions
+## 9. Team and Individual Contributions
 
 | Team Member | Role | Confirmed Contributions |
 |---|---|---|
@@ -320,7 +266,7 @@ Run: `suraksha_vru_yolov8n_640_50ep_gpu` (`50` epochs @ `640px`, `NVIDIA GeForce
 
 ---
 
-## 11. Repository Structure
+## 10. Repository Structure
 
 ```text
 SURAKSHA-VRU/
@@ -357,7 +303,7 @@ SURAKSHA-VRU/
 
 ---
 
-## 12. Security, Privacy and Responsible AI
+## 11. Security, Privacy and Responsible AI
 
 - **Authentication & RBAC:** Supabase Auth JWT sessions with server-side and database role checks (`app_metadata.role`, never user-editable `user_metadata`).
 - **Database Security:** Row Level Security enabled across application tables; anonymous REST access restricted; append-only audit logs and idempotency keys. *(Note: staged strict multi-tenant RLS migration `20261225180000_multi_tenant_org_rls.sql` and atomic RPC `20261226190000_atomic_incident_review_rpc.sql` are committed in repo awaiting owner SQL apply & two-org test.)*
@@ -368,7 +314,7 @@ SURAKSHA-VRU/
 
 ---
 
-## 13. Future Development
+## 12. Future Development
 
 The following items are **planned future work** (not yet implemented or deployed):
 
@@ -380,7 +326,7 @@ The following items are **planned future work** (not yet implemented or deployed
 
 ---
 
-## 14. References and Credits
+## 13. References and Credits
 
 - [MoRTH — *Road Accidents in India 2024*](https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%20-%202024.pdf)
 - [MoRTH — Official Reports Archive](https://morth.gov.in/reports)
