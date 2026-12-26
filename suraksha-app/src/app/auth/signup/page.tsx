@@ -2,9 +2,9 @@
 
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import { ShieldCheck } from 'lucide-react'
 import { z } from 'zod'
 import { createClient } from '@/lib/client'
+import { BrandLogo } from '@/components/brand-logo'
 
 const signupSchema = z.object({
   fullName: z.string().min(2, 'Enter your full name').max(100),
@@ -58,10 +58,8 @@ export default function SignupPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <Link href="/" className="flex items-center gap-2 text-slate-900">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-700 text-white">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
+        <Link href="/" className="flex items-center gap-2.5 text-slate-900">
+          <BrandLogo size={40} priority />
           <span className="text-base font-bold tracking-tight">SURAKSHA-VRU</span>
         </Link>
         <h1 className="mt-6 text-2xl font-bold text-slate-900">Create account</h1>

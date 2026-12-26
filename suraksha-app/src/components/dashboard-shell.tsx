@@ -16,10 +16,10 @@ import {
   Search,
   Settings,
   ShieldAlert,
-  ShieldCheck,
   X,
 } from 'lucide-react'
 import { createClient } from '@/lib/client'
+import { BrandLogo } from '@/components/brand-logo'
 
 export interface DashboardSubRoute {
   href: string
@@ -243,9 +243,7 @@ export function DashboardShell({
             href="/dashboard"
             className={`flex items-center gap-2.5 overflow-hidden ${collapsed ? 'mx-auto' : ''}`}
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
+            <BrandLogo size={34} priority />
             {!collapsed && (
               <div className="leading-tight">
                 <div className="text-sm font-bold tracking-tight text-slate-900">SURAKSHA-VRU</div>
@@ -322,10 +320,8 @@ export function DashboardShell({
           />
           <div className="relative flex w-72 max-w-[85vw] flex-col bg-white shadow-xl">
             <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white">
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
+              <div className="flex items-center gap-2.5">
+                <BrandLogo size={32} />
                 <span className="text-sm font-bold text-slate-900">SURAKSHA-VRU</span>
               </div>
               <button
