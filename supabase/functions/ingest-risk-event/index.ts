@@ -31,8 +31,15 @@ function isValidOptionalUuid(value: unknown): boolean {
   return value === null || value === undefined || (typeof value === 'string' && UUID_RE.test(value))
 }
 
+const MAX_ARRAY_ITEMS = 50
+const MAX_EXPLANATION_BYTES = 16 * 1024
+
 function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((item) => typeof item === 'string' && item.length <= 100)
+  return (
+    Array.isArray(value) &&
+    value.length <= MAX_ARRAY_ITEMS &&
+    value.every((item) => typeof item === 'string' && item.length <= 100)
+  )
 }
 
 export default {
@@ -117,6 +124,10 @@ export default {
 
     if (!body.explanation || typeof body.explanation !== 'object' || Array.isArray(body.explanation)) {
       return Response.json({ error: 'explanation object is required' }, { status: 400 })
+    }
+
+    if (new TextEncoder().encode(JSON.stringify(body.explanation)).length > MAX_EXPLANATION_BYTES) {
+      return Response.json({ error: 'explanation exceeds 16 KB size limit' }, { status: 413 })
     }
 
     if (

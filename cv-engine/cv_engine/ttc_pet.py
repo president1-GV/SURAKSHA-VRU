@@ -211,6 +211,20 @@ def compute_pet(
             reason="Conflict-zone entry/exit timestamps missing for one or both road users.",
         )
 
+    ts_values = (
+        event_a.entered_at_s,
+        event_a.exited_at_s,
+        event_b.entered_at_s,
+        event_b.exited_at_s,
+    )
+    if not all(math.isfinite(v) for v in ts_values):
+        return PETResult(
+            pet_s=None,
+            first_track_id=None,
+            second_track_id=None,
+            reason="Non-finite conflict-zone timestamps detected; PET cannot be computed safely.",
+        )
+
     if event_a.exited_at_s < event_a.entered_at_s or event_b.exited_at_s < event_b.entered_at_s:
         return PETResult(
             pet_s=None,
