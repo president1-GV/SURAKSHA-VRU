@@ -153,6 +153,7 @@ export default function DigitalTwinSimulationPage() {
   const [ttcHighS, setTtcHighS] = useState(2.0)
 
   const [status, setStatus] = useState<SimRunStatus>('running')
+  const [autoLoop, setAutoLoop] = useState(true)
   const [simTimeS, setSimTimeS] = useState(2.8)
   const [stepCount, setStepCount] = useState(14)
   const [events, setEvents] = useState<SimEvent[]>([])
@@ -465,8 +466,8 @@ export default function DigitalTwinSimulationPage() {
       setWorkerActiveLive(true)
       setMode('interactive')
       setCameraPreset('iso_sumo')
-      setStatus('paused')
-      setWorkerMessage(`Connected to live remote backend worker (${scenarioId}). Use Step to advance frame-by-frame on the server, or Switch to Offline Mode anytime.`)
+      setStatus('running')
+      setWorkerMessage(`Connected to live remote backend worker (${scenarioId}) — auto-running frame-by-frame. Click Pause anytime or Switch to Offline Mode.`)
     } catch {
       setWorkerMessage('Worker unreachable — using deterministic local offline engine.')
     } finally {
@@ -514,17 +515,21 @@ export default function DigitalTwinSimulationPage() {
     [allCityActors, selectedTrackId]
   )
 
-  // Keep timer advancing cleanly when playing
+  // Keep timer advancing & auto-looping cleanly when playing
   const timerRef = useRef<number | null>(null)
+  const workerStepInFlightRef = useRef(false)
   useEffect(() => {
     if (status !== 'running') return
-    const ms = Math.max(60, Math.round(200 / simSpeed))
+    const ms = workerActiveLive && !workerOfflineForced
+      ? Math.max(400, Math.round(600 / simSpeed))
+      : Math.max(60, Math.round(200 / simSpeed))
     timerRef.current = window.setInterval(() => {
       if (mode === 'city_emergency') {
         const sc = CITY_EMERGENCY_SCENARIOS.find((s) => s.scenarioId === cityScenarioId) ?? CITY_EMERGENCY_SCENARIOS[0]
         setCityTimeS((t) => {
           const next = Number((t + 0.4).toFixed(1))
           if (next >= sc.durationS) {
+            if (autoLoop) return 0
             setStatus('completed')
             return sc.durationS
           }
@@ -534,12 +539,60 @@ export default function DigitalTwinSimulationPage() {
         const activeTrace = liveSumoTrace ?? sumoTrace
         setSumoIdx((prev) => {
           const max = (activeTrace?.frames.length ?? 1) - 1
-          return prev >= max ? 0 : prev + 1
+          if (prev >= max) {
+            if (autoLoop) return 0
+            setStatus('completed')
+            return max
+          }
+          return prev + 1
         })
-      } else if (!workerActiveLive) {
+      } else if (workerActiveLive && !workerOfflineForced) {
+        if (workerStepInFlightRef.current) return
+        workerStepInFlightRef.current = true
+        void fetch('/api/simulation/worker', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'step', steps: 1 }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (!d) return
+            const mapped = mapRemoteFrameToTelemetry(d as Record<string, unknown>)
+            setRemoteFrame(mapped)
+            if (mapped.status === 'completed') {
+              if (autoLoop) {
+                void fetch('/api/simulation/worker', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action: 'reset' }),
+                })
+                  .then((rr) => (rr.ok ? rr.json() : null))
+                  .then((rd) => {
+                    if (rd) setRemoteFrame(mapRemoteFrameToTelemetry(rd as Record<string, unknown>))
+                  })
+                  .catch(() => {})
+              } else {
+                setStatus('completed')
+              }
+            }
+          })
+          .catch(() => {
+            setWorkerActiveLive(false)
+            setRemoteFrame(null)
+            setWorkerMessage('Lost connection to live worker — seamlessly continuing in local offline auto-run mode.')
+          })
+          .finally(() => {
+            workerStepInFlightRef.current = false
+          })
+      } else {
         setSimTimeS((t) => {
           const next = Number((t + 0.2).toFixed(1))
           if (next >= spec.defaultDurationS) {
+            if (autoLoop) {
+              setStepCount(0)
+              setEvents([])
+              return 0
+            }
             setStatus('completed')
             return spec.defaultDurationS
           }
@@ -551,7 +604,7 @@ export default function DigitalTwinSimulationPage() {
     return () => {
       if (timerRef.current !== null) window.clearInterval(timerRef.current)
     }
-  }, [status, simSpeed, mode, cityScenarioId, sumoTrace, liveSumoTrace, workerActiveLive, spec.defaultDurationS])
+  }, [status, autoLoop, simSpeed, mode, cityScenarioId, sumoTrace, liveSumoTrace, workerActiveLive, workerOfflineForced, spec.defaultDurationS])
 
   const interactiveFrame: SimFrameTelemetry = useMemo(
     () =>
@@ -1426,6 +1479,15 @@ export default function DigitalTwinSimulationPage() {
               <button onClick={handleReset} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
                 <RotateCcw className="h-3.5 w-3.5" /> Reset
               </button>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-800">
+                <input
+                  type="checkbox"
+                  checked={autoLoop}
+                  onChange={(e) => setAutoLoop(e.target.checked)}
+                  className="accent-emerald-500"
+                />
+                Auto-run
+              </label>
               <button onClick={saveRunToSupabase} disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-60">
                 <Save className="h-3.5 w-3.5" /> {saving ? 'Saving…' : 'Save to Supabase'}
               </button>
