@@ -25,7 +25,7 @@ export type CameraPreset =
   | 'free_orbit'
 
 export type AtmospherePreset = 'auto' | 'clear_day' | 'morning' | 'evening' | 'night' | 'rain' | 'fog'
-export type RenderQuality = 'low' | 'medium' | 'high'
+export type RenderQuality = 'low' | 'medium' | 'high' | 'ultra'
 
 export interface PerfStats {
   fps: number
@@ -74,6 +74,8 @@ export interface DigitalTwin3DProps {
   showRelationColors: boolean
   showDistanceLine?: boolean
   showTrackLabels?: boolean
+  followSelected?: boolean
+  viewportClassName?: string
   ambulanceRoute?: Array<[number, number]>
   showAmbulanceRoute?: boolean
   diversionRoute?: Array<[number, number]>
@@ -174,6 +176,8 @@ export function DigitalTwin3D({
   showRelationColors,
   showDistanceLine = true,
   showTrackLabels = true,
+  followSelected = false,
+  viewportClassName,
   ambulanceRoute,
   showAmbulanceRoute = true,
   diversionRoute,
@@ -238,7 +242,7 @@ export function DigitalTwin3D({
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.04
     renderer.outputColorSpace = THREE.SRGBColorSpace
-    el.innerHTML = ''
+    el.replaceChildren()
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
@@ -277,7 +281,7 @@ export function DigitalTwin3D({
     controls.dampingFactor = 0.08
     controls.maxPolarAngle = Math.PI / 2 - 0.03
     controls.minDistance = 5
-    controls.maxDistance = 125
+    controls.maxDistance = 185
     controls.target.set(0, 1.2, -2.5)
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.42)
@@ -290,10 +294,10 @@ export function DigitalTwin3D({
     dirLight.castShadow = true
     dirLight.shadow.mapSize.set(2048, 2048)
     dirLight.shadow.bias = -0.0005
-    dirLight.shadow.camera.left = -46
-    dirLight.shadow.camera.right = 46
-    dirLight.shadow.camera.top = 34
-    dirLight.shadow.camera.bottom = -34
+    dirLight.shadow.camera.left = -64
+    dirLight.shadow.camera.right = 64
+    dirLight.shadow.camera.top = 48
+    dirLight.shadow.camera.bottom = -48
     dirLight.shadow.camera.near = 5
     dirLight.shadow.camera.far = 140
     scene.add(dirLight)
@@ -433,10 +437,17 @@ export function DigitalTwin3D({
       s.dirLight.shadow.mapSize.set(1024, 1024)
       s.dirLight.shadow.map?.dispose()
       s.dirLight.shadow.map = null
-    } else {
+    } else if (quality === 'high') {
       s.renderer.setPixelRatio(Math.min(dpr, 2))
       s.renderer.shadowMap.enabled = true
       s.dirLight.shadow.mapSize.set(2048, 2048)
+      s.dirLight.shadow.map?.dispose()
+      s.dirLight.shadow.map = null
+    } else {
+      // ultra
+      s.renderer.setPixelRatio(Math.min(dpr, 2))
+      s.renderer.shadowMap.enabled = true
+      s.dirLight.shadow.mapSize.set(4096, 4096)
       s.dirLight.shadow.map?.dispose()
       s.dirLight.shadow.map = null
     }
@@ -449,9 +460,9 @@ export function DigitalTwin3D({
     const { camera, controls } = s
     switch (cameraPreset) {
       case 'city_overview':
-        // Aerial miniature Indian city district showing Hospital, Park, Main Arterial & Bypass
-        camera.position.set(-34, 48, 52)
-        controls.target.set(-2, 0, -4)
+        // Elevated aerial framing showing the FULL 4x3 connected city road grid (x ∈ [-52, 52], z ∈ [-26, 26])
+        camera.position.set(-48, 58, 68)
+        controls.target.set(0, 0, -2)
         break
       case 'iso_sumo':
         camera.position.set(-7, 16.5, 25.5)
@@ -678,6 +689,17 @@ export function DigitalTwin3D({
       s.overlayGroup.add(dLine)
     }
 
+    // Follow selected actor if user enabled Follow mode
+    if (followSelected && selectedTrackId) {
+      const target = actors.find((a) => a.trackId === selectedTrackId)
+      if (target) {
+        const [fx, fz] = toThree(target.x, target.y, crossingX)
+        s.camera.position.set(fx - 11, 9.5, fz + 12)
+        s.controls.target.set(fx, 1.1, fz)
+        s.controls.update()
+      }
+    }
+
     // Dynamic actor tracking for Ambulance Follow & Accident Scene cameras
     if (cameraPreset === 'ambulance_follow') {
       const amb = actors.find((a) => a.className === 'ambulance')
@@ -712,7 +734,7 @@ export function DigitalTwin3D({
   }
 
   return (
-    <div className="relative h-[480px] w-full overflow-hidden bg-slate-900">
+    <div className={`relative w-full overflow-hidden bg-slate-900 ${viewportClassName ?? 'h-[480px]'}`}>
       <div ref={containerRef} className="h-full w-full" />
 
       {/* Driver / Ego HUD Overlay + Simulated V2X Advisory */}

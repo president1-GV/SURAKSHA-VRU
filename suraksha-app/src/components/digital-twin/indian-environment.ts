@@ -627,27 +627,29 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     },
   }
 
-  // Connected secondary city roads (exact match to city-emergency-engine.ts waypoints!)
-  // North Hospital Access Loop (z = -26), South Market Bypass (z = +26), West/East Connectors (x = ±26)
+  // Connected 4x3 city road grid (EXACT 1:1 match to city-road-network.ts — 13 nodes, 18 bidirectional edges!)
+  // E-W: North Hospital Loop (z=-26), Main Arterial (z=0), South Market Bypass (z=+26) from x=-55.6 to +55.6
+  // N-S: Far-West Service (x=-52), West Connector (x=-26), East Connector (x=+26), Far-East Ring (x=+52)
   const roadNetMat = new THREE.MeshStandardMaterial({
     map: tex.asphaltMap, bumpMap: tex.asphaltBump, bumpScale: 0.04, roughness: 0.88,
   })
   for (const rz of [-26, 26]) {
-    const loop = new THREE.Mesh(new THREE.PlaneGeometry(rz < 0 ? 82 : 66, 7.2), roadNetMat)
+    const loop = new THREE.Mesh(new THREE.PlaneGeometry(111.2, 7.2), roadNetMat)
     loop.rotation.x = -Math.PI / 2
-    loop.position.set(rz < 0 ? -8 : 0, 0.018, rz)
+    loop.position.set(0, 0.018, rz)
     loop.receiveShadow = true
     group.add(loop)
-    // Dashed centre line on secondary roads
-    for (let lx = rz < 0 ? -44 : -28; lx <= (rz < 0 ? 28 : 28); lx += 6) {
+    // Dashed centre line across entire corridor (skipping junction boxes)
+    for (let lx = -48; lx <= 48; lx += 6) {
+      if (Math.abs(Math.abs(lx) - 26) < 4 || Math.abs(lx) > 49) continue
       const dash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.14), wMat)
       dash.rotation.x = -Math.PI / 2
       dash.position.set(lx, 0.032, rz)
       group.add(dash)
     }
   }
-  for (const cx of [-26, 26]) {
-    const conn = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 59), roadNetMat)
+  for (const cx of [-52, -26, 26, 52]) {
+    const conn = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 59.2), roadNetMat)
     conn.rotation.x = -Math.PI / 2
     conn.position.set(cx, 0.019, 0)
     conn.receiveShadow = true
@@ -660,6 +662,23 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
       group.add(dash)
     }
   }
+  // Indian Petrol Station Canopy at SE Corner (x=40, z=36.5) — clear of all roads!
+  const petrol = new THREE.Group()
+  petrol.position.set(40, 0.06, 36.5)
+  addBox(petrol, 11.5, 0.25, 7.5, 0, 0.125, 0, concreteMat, false, true)
+  const canopyMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.38, metalness: 0.35 })
+  const fasciaMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.42 })
+  addBox(petrol, 10.6, 0.65, 6.6, 0, 4.4, 0, canopyMat)
+  addBox(petrol, 10.8, 0.22, 6.8, 0, 4.08, 0, fasciaMat, false, false)
+  for (const px of [-3.8, 3.8]) {
+    for (const pz of [-2.0, 2.0]) {
+      addBox(petrol, 0.34, 4.1, 0.34, px, 2.05, pz, sharedEnvMats.darkMetal)
+    }
+  }
+  for (const dx of [-2.0, 2.0]) {
+    addBox(petrol, 0.65, 1.55, 0.52, dx, 0.9, 0, new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }))
+  }
+  group.add(petrol)
 
   // Dynamic Emergency & Incident Props (strictly toggled by city simulation stage!)
   const barriersGroup = new THREE.Group()

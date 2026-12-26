@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Maximize2,
   Minimize2,
+  Minus,
   Pause,
   Play,
   RotateCcw,
@@ -35,6 +36,7 @@ import type {
 } from '@/components/digital-twin/DigitalTwin3D'
 import { TtcPetAndWhatIfPanel } from '@/components/digital-twin/TtcPetAndWhatIfPanel'
 import { CityEmergencyPanel } from '@/components/digital-twin/CityEmergencyPanel'
+import { NetworkAndDatasetPanel } from '@/components/digital-twin/NetworkAndDatasetPanel'
 import {
   AMBULANCE_ROUTE_TO_INCIDENT,
   BYPASS_DIVERSION_ROUTE,
@@ -42,6 +44,14 @@ import {
   simulateCityEmergencyAt,
   type CityInterventions,
 } from '@/lib/city-emergency-engine'
+import {
+  TRAFFIC_DEMAND_PRESETS,
+  WEATHER_PHYSICS,
+  evaluateNetworkTrafficAt,
+  generateNetworkTrafficPlan,
+  type TrafficDemandPreset,
+  type WeatherPhysicsPreset,
+} from '@/lib/city-road-network'
 
 const DigitalTwin3D = dynamic(
   () => import('@/components/digital-twin/DigitalTwin3D').then((m) => m.DigitalTwin3D),
@@ -126,6 +136,12 @@ export default function DigitalTwinSimulationPage() {
   const [showAmbulanceRoute, setShowAmbulanceRoute] = useState(true)
   const [showDiversionRoute, setShowDiversionRoute] = useState(true)
   const [showCongestionHeatmap, setShowCongestionHeatmap] = useState(true)
+  const [demandPreset, setDemandPreset] = useState<TrafficDemandPreset>('normal')
+  const [customVehicleCount, setCustomVehicleCount] = useState(36)
+  const [weatherPreset, setWeatherPreset] = useState<WeatherPhysicsPreset>('clear_day')
+  const [closedEdgeIds, setClosedEdgeIds] = useState<Set<string>>(() => new Set())
+  const [followSelected, setFollowSelected] = useState(false)
+  const [windowMode, setWindowMode] = useState<'normal' | 'maximized' | 'minimized'>('normal')
   const [scenarioId, setScenarioId] = useState('S04')
   const [randomSeed, setRandomSeed] = useState(42)
   const [simSpeed, setSimSpeed] = useState(1.0)
@@ -161,8 +177,17 @@ export default function DigitalTwinSimulationPage() {
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement))
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setWindowMode((prev) => (prev === 'maximized' ? 'normal' : prev))
+      }
+    }
     document.addEventListener('fullscreenchange', onFsChange)
-    return () => document.removeEventListener('fullscreenchange', onFsChange)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange)
+      window.removeEventListener('keydown', onKeyDown)
+    }
   }, [])
 
   function toggleFullscreen() {
@@ -170,8 +195,21 @@ export default function DigitalTwinSimulationPage() {
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {})
     } else {
-      heroRef.current.requestFullscreen().catch(() => {})
+      setWindowMode('normal')
+      heroRef.current.requestFullscreen().catch(() => {
+        // Fallback cleanly to CSS maximized viewport if native Fullscreen API is blocked
+        setWindowMode((prev) => (prev === 'maximized' ? 'normal' : 'maximized'))
+      })
     }
+  }
+
+  function toggleEdgeClosure(edgeId: string) {
+    setClosedEdgeIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(edgeId)) next.delete(edgeId)
+      else next.add(edgeId)
+      return next
+    })
   }
 
   const spec = useMemo(
@@ -197,9 +235,24 @@ export default function DigitalTwinSimulationPage() {
     () => simulateCityEmergencyAt(cityScenarioId, cityTimeS, cityInterventions, randomSeed),
     [cityScenarioId, cityTimeS, cityInterventions, randomSeed]
   )
+  const targetNetworkVehicles = demandPreset === 'custom'
+    ? customVehicleCount
+    : TRAFFIC_DEMAND_PRESETS[demandPreset].vehicleCount
+  const networkPlans = useMemo(
+    () => generateNetworkTrafficPlan(targetNetworkVehicles, randomSeed, closedEdgeIds),
+    [targetNetworkVehicles, randomSeed, closedEdgeIds]
+  )
+  const networkFrame = useMemo(
+    () => evaluateNetworkTrafficAt(networkPlans, cityTimeS, weatherPreset, closedEdgeIds),
+    [networkPlans, cityTimeS, weatherPreset, closedEdgeIds]
+  )
+  const allCityActors = useMemo(
+    () => [...citySnapshot.actors, ...networkFrame.actors],
+    [citySnapshot.actors, networkFrame.actors]
+  )
   const selectedCityActor = useMemo(
-    () => (selectedTrackId ? citySnapshot.actors.find((a) => a.trackId === selectedTrackId) ?? null : null),
-    [citySnapshot.actors, selectedTrackId]
+    () => (selectedTrackId ? allCityActors.find((a) => a.trackId === selectedTrackId) ?? null : null),
+    [allCityActors, selectedTrackId]
   )
 
   // Keep timer advancing cleanly when playing
@@ -290,7 +343,7 @@ export default function DigitalTwinSimulationPage() {
         cameraFailure: false,
         occlusionEnabled: sc.occlusionBus,
         ewPhase: (citySnapshot.closureActive ? 'RED' : citySnapshot.simTimeS % 12 < 8.5 ? 'GREEN' : 'YELLOW') as 'GREEN' | 'YELLOW' | 'RED',
-        actors: citySnapshot.actors.map((a) => ({
+        actors: allCityActors.map((a) => ({
           trackId: a.trackId,
           className: a.className,
           x: a.x,
@@ -596,8 +649,15 @@ export default function DigitalTwinSimulationPage() {
         </div>
       </div>
 
-      {/* HERO 3D DIGITAL TWIN CARD */}
-      <section ref={heroRef} className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-xl">
+      {/* HERO 3D DIGITAL TWIN CARD (Supports Normal / Maximized / Minimized / Fullscreen!) */}
+      <section
+        ref={heroRef}
+        className={`overflow-hidden border border-slate-800 bg-slate-950 text-white shadow-xl ${
+          windowMode === 'maximized'
+            ? 'fixed inset-0 z-50 flex flex-col rounded-none'
+            : 'rounded-2xl'
+        }`}
+      >
         {/* Camera Preset & Scientific Overlay Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-1">
@@ -641,18 +701,33 @@ export default function DigitalTwinSimulationPage() {
             <label className="inline-flex cursor-pointer items-center gap-1 text-orange-300"><input type="checkbox" checked={showCongestionHeatmap} onChange={(e) => setShowCongestionHeatmap(e.target.checked)} className="accent-orange-500" />Heatmap</label>
             <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showRelationColors} onChange={(e) => setShowRelationColors(e.target.checked)} className="accent-teal-500" />InterSim</label>
             <select
-              aria-label="Atmosphere / Time of day"
-              value={atmosphere}
-              onChange={(e) => setAtmosphere(e.target.value as AtmospherePreset)}
-              className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200"
+              aria-label="Traffic Demand Preset"
+              value={demandPreset}
+              onChange={(e) => setDemandPreset(e.target.value as TrafficDemandPreset)}
+              className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300"
             >
-              <option value="auto">Auto Weather</option>
-              <option value="clear_day">Clear Day</option>
-              <option value="morning">Morning</option>
-              <option value="evening">Evening</option>
-              <option value="night">Night</option>
-              <option value="rain">Rain</option>
-              <option value="fog">Fog</option>
+              <option value="low">Traffic: Low (16)</option>
+              <option value="normal">Traffic: Normal (28)</option>
+              <option value="high">Traffic: High (40)</option>
+              <option value="peak">Traffic: Peak (54)</option>
+              <option value="congestion">Traffic: Congested (68)</option>
+              <option value="festival">Traffic: Festival (74)</option>
+              <option value="emergency">Traffic: Emergency (44)</option>
+              <option value="custom">Traffic: Custom</option>
+            </select>
+            <select
+              aria-label="Weather Physics"
+              value={weatherPreset}
+              onChange={(e) => {
+                const next = e.target.value as WeatherPhysicsPreset
+                setWeatherPreset(next)
+                setAtmosphere(WEATHER_PHYSICS[next].atmosphereKey)
+              }}
+              className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300"
+            >
+              {(Object.keys(WEATHER_PHYSICS) as WeatherPhysicsPreset[]).map((k) => (
+                <option key={k} value={k}>{WEATHER_PHYSICS[k].label} (μ={WEATHER_PHYSICS[k].frictionMu})</option>
+              ))}
             </select>
             <select
               aria-label="Render Quality"
@@ -660,23 +735,66 @@ export default function DigitalTwinSimulationPage() {
               onChange={(e) => setQuality(e.target.value as RenderQuality)}
               className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200"
             >
+              <option value="ultra">Q: Ultra</option>
               <option value="high">Q: High</option>
               <option value="medium">Q: Med</option>
               <option value="low">Q: Low</option>
             </select>
+            {selectedTrackId && (
+              <button
+                type="button"
+                onClick={() => setFollowSelected((v) => !v)}
+                className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${followSelected ? 'border-cyan-500 bg-cyan-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-200'}`}
+              >
+                {followSelected ? 'Following' : 'Follow Actor'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setWindowMode((m) => (m === 'minimized' ? 'normal' : 'minimized'))}
+              title={windowMode === 'minimized' ? 'Restore viewport' : 'Minimize viewport (simulation keeps running)'}
+              aria-label={windowMode === 'minimized' ? 'Restore viewport' : 'Minimize viewport'}
+              className="inline-flex items-center rounded border border-slate-700 bg-slate-800 p-1 text-slate-200 hover:bg-slate-700"
+            >
+              <Minus className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setWindowMode((m) => (m === 'maximized' ? 'normal' : 'maximized'))}
+              title={windowMode === 'maximized' ? 'Restore window size (Esc)' : 'Maximize viewport'}
+              aria-label={windowMode === 'maximized' ? 'Restore window size' : 'Maximize viewport'}
+              className="inline-flex items-center rounded border border-slate-700 bg-slate-800 p-1 text-slate-200 hover:bg-slate-700"
+            >
+              {windowMode === 'maximized' ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+            </button>
             <button
               type="button"
               onClick={toggleFullscreen}
-              title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-              className="inline-flex items-center rounded border border-slate-700 bg-slate-800 p-1 text-slate-200 hover:bg-slate-700"
+              title={isFullscreen ? 'Exit fullscreen' : 'Native fullscreen'}
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Native fullscreen'}
+              className="inline-flex items-center rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200 hover:bg-slate-700"
             >
-              {isFullscreen ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+              {isFullscreen ? 'Exit FS' : 'FS'}
             </button>
           </div>
         </div>
 
-        {/* Viewport: True WebGL Three.js 3D OR 2.5D Isometric SVG */}
-        <div className="relative">
+        {/* Viewport: True WebGL Three.js 3D OR 2.5D Isometric SVG (hidden cleanly when minimized, state preserved!) */}
+        {windowMode === 'minimized' ? (
+          <div className="flex items-center justify-between bg-slate-900 px-5 py-3 text-xs text-slate-300">
+            <span>
+              Viewport minimized — simulation state preserved (<strong className="text-sky-300">t={activeView.simTimeS.toFixed(1)}s</strong> · <strong>{allCityActors.length}</strong> actors · <strong>{networkFrame.activeRoadsCount}/18</strong> active roads)
+            </span>
+            <button
+              type="button"
+              onClick={() => setWindowMode('normal')}
+              className="rounded-lg bg-teal-600 px-3 py-1 font-semibold text-white hover:bg-teal-500"
+            >
+              Restore Viewport
+            </button>
+          </div>
+        ) : (
+        <div className={`relative ${windowMode === 'maximized' ? 'flex-1 min-h-0' : ''}`}>
           {renderMode === '3d' ? (
             <DigitalTwin3D
               actors={activeView.actors}
@@ -699,6 +817,8 @@ export default function DigitalTwinSimulationPage() {
               showRelationColors={showRelationColors}
               showDistanceLine={showDistanceLine}
               showTrackLabels={showTrackLabels}
+              followSelected={followSelected}
+              viewportClassName={windowMode === 'maximized' ? 'h-full min-h-[420px]' : isFullscreen ? 'h-[calc(100vh-190px)]' : 'h-[480px]'}
               ambulanceRoute={mode === 'city_emergency' && citySnapshot.ambulanceRouteVisible ? AMBULANCE_ROUTE_TO_INCIDENT : undefined}
               showAmbulanceRoute={showAmbulanceRoute}
               diversionRoute={mode === 'city_emergency' && citySnapshot.showDiversion ? BYPASS_DIVERSION_ROUTE : undefined}
@@ -890,9 +1010,12 @@ export default function DigitalTwinSimulationPage() {
             <span className="text-slate-300">|</span>
             <span className="text-white">{activeView.dataSourceDetail}</span>
             <span className="text-slate-300">|</span>
+            <span className="text-emerald-300">{networkFrame.activeRoadsCount}/18 roads active</span>
+            <span className="text-slate-300">|</span>
             <span className="text-amber-300">t = {activeView.simTimeS.toFixed(1)}s / {activeView.durationS.toFixed(1)}s</span>
           </div>
         </div>
+        )}
 
         {/* EXACT RED-CIRCLED STATUS PILLS + 4-CELL TELEMETRY CARD */}
         <div className={`border-t-2 p-5 sm:p-6 ${activeView.conflictDetected ? 'border-red-500' : 'border-slate-800'}`}>
@@ -1022,9 +1145,23 @@ export default function DigitalTwinSimulationPage() {
             setCityTimeS(t)
             setStatus('paused')
           }}
-          onClearSelection={() => setSelectedTrackId(null)}
+          onClearSelection={() => { setSelectedTrackId(null); setFollowSelected(false) }}
         />
       )}
+
+      {/* Connected Road Network Telemetry, Live Closure Control, Weather Physics & Dataset Replay Catalog */}
+      <NetworkAndDatasetPanel
+        edgeTelemetry={networkFrame.edgeTelemetry}
+        activeRoadsCount={networkFrame.activeRoadsCount}
+        closedEdgeIds={closedEdgeIds}
+        weatherPreset={weatherPreset}
+        onToggleEdgeClosure={toggleEdgeClosure}
+        onSelectMode={(m) => {
+          setMode(m)
+          setCameraPreset(m === 'city_emergency' ? 'city_overview' : 'iso_sumo')
+          setStatus('running')
+        }}
+      />
 
       {/* Controls & 15 Reproducible Scenarios */}
       <div className="grid gap-6 lg:grid-cols-3">
