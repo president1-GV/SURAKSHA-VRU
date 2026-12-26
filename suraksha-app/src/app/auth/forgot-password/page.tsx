@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <Link href="/" className="flex items-center gap-2.5 text-slate-900">
-          <BrandLogo size={40} priority />
+          <BrandLogo size={44} priority />
           <span className="text-base font-bold tracking-tight">SURAKSHA-VRU</span>
         </Link>
         <h1 className="mt-6 text-2xl font-bold text-slate-900">Reset password</h1>
