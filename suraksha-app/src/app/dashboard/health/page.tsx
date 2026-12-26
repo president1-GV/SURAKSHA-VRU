@@ -15,7 +15,8 @@ export default function HealthPage() {
     { name: 'Supabase Auth Session', status: 'CHECKING', detail: 'Checking…' },
     { name: 'Supabase PostgreSQL (RLS)', status: 'CHECKING', detail: 'Checking…' },
     { name: 'Supabase Edge Functions (/functions/v1/health)', status: 'CHECKING', detail: 'Checking…' },
-    { name: 'Python CV Service', status: 'NOT_CONFIGURED', detail: 'Set NEXT_PUBLIC_CV_SERVICE_URL when running cv-engine FastAPI.' },
+    { name: 'Python CV Service (/health)', status: 'CHECKING', detail: 'Checking…' },
+    { name: 'Authenticated CV Proxy Parity (POST /api/cv/analyze)', status: 'CHECKING', detail: 'Checking…' },
     { name: 'Alert Hardware Beacon', status: 'NOT_CONFIGURED', detail: 'No physical beacon connected or verified.' },
   ])
 
@@ -77,18 +78,58 @@ export default function HealthPage() {
         try {
           const cvRes = await fetch(`${cvUrl.replace(/\/$/, '')}/health`)
           next.push({
-            name: 'Python CV Service',
+            name: 'Python CV Service (/health)',
             status: cvRes.ok ? 'OK' : 'ERROR',
             detail: `HTTP ${cvRes.status} (${cvUrl})`,
           })
         } catch {
-          next.push({ name: 'Python CV Service', status: 'ERROR', detail: `Unreachable at ${cvUrl}` })
+          next.push({ name: 'Python CV Service (/health)', status: 'ERROR', detail: `Unreachable at ${cvUrl}` })
+        }
+
+        // Harmless empty-track authenticated proxy parity check (never reveals CV_API_KEY)
+        try {
+          const parityRes = await fetch('/api/cv/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ now_s: 1.0, processing_mode: 'SIMULATED', tracks: [] }),
+          })
+          if (parityRes.ok) {
+            next.push({
+              name: 'Authenticated CV Proxy Parity (POST /api/cv/analyze)',
+              status: 'OK',
+              detail: `HTTP ${parityRes.status} — Vercel CV_API_KEY matches Railway`,
+            })
+          } else {
+            let msg = `HTTP ${parityRes.status}`
+            try {
+              const body = (await parityRes.json()) as { error?: string }
+              if (body?.error) msg = `HTTP ${parityRes.status} — ${body.error}`
+            } catch {
+              // ignore non-JSON
+            }
+            next.push({
+              name: 'Authenticated CV Proxy Parity (POST /api/cv/analyze)',
+              status: 'ERROR',
+              detail: msg,
+            })
+          }
+        } catch {
+          next.push({
+            name: 'Authenticated CV Proxy Parity (POST /api/cv/analyze)',
+            status: 'ERROR',
+            detail: 'Authenticated proxy request failed',
+          })
         }
       } else {
         next.push({
-          name: 'Python CV Service',
+          name: 'Python CV Service (/health)',
           status: 'NOT_CONFIGURED',
           detail: 'Optional external service URL not configured (NEXT_PUBLIC_CV_SERVICE_URL).',
+        })
+        next.push({
+          name: 'Authenticated CV Proxy Parity (POST /api/cv/analyze)',
+          status: 'NOT_CONFIGURED',
+          detail: 'NEXT_PUBLIC_CV_SERVICE_URL is not configured.',
         })
       }
 
@@ -106,7 +147,7 @@ export default function HealthPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">System Health &amp; Connectivity</h1>
-        <p className="text-sm text-slate-600">Truthful live runtime status checks across services.</p>
+        <p className="text-sm text-slate-600">Truthful live runtime status checks across services, including authenticated CV proxy key parity.</p>
       </div>
       <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
         {checks.map((c) => (

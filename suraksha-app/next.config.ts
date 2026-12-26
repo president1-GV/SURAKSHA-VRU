@@ -1,5 +1,24 @@
 import type { NextConfig } from "next";
 
+const cvConnectOrigin = (() => {
+  try {
+    const raw = (process.env.NEXT_PUBLIC_CV_SERVICE_URL || "").trim();
+    if (!raw) return "";
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.origin : "";
+  } catch {
+    return "";
+  }
+})();
+
+const connectSources = [
+  "'self'",
+  "https://*.supabase.co",
+  "wss://*.supabase.co",
+  "https://*.tile.openstreetmap.org",
+  ...(cvConnectOrigin ? [cvConnectOrigin] : []),
+].join(" ");
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -22,7 +41,7 @@ const securityHeaders = [
       "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.supabase.co",
       "font-src 'self' data:",
       "media-src 'self' blob: https://*.supabase.co",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.tile.openstreetmap.org",
+      `connect-src ${connectSources}`,
       "worker-src 'self' blob:",
       "frame-ancestors 'none'",
       "object-src 'none'",
