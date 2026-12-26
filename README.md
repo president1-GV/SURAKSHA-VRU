@@ -4,6 +4,14 @@
 
 SURAKSHA-VRU is a computer-vision and road-safety analytics platform targeting pedestrian and motorized two-wheeler interactions in India. It combines object detection, multi-object tracking, calibrated surrogate safety indicators (TTC/PET), uncertainty-aware risk states, an interactive 3D simulation environment, and a secured Supabase-backed operator dashboard.
 
+## Official Demo Video (120s · 1080p · 30 FPS)
+
+[![Watch SURAKSHA-VRU Official 120s Demo Video](demo/demo_video_poster.jpg)](https://github.com/president1-GV/SURAKSHA-VRU/releases/download/v1.0-demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4)
+
+- **Stream / Download MP4 (20.5 MB):** [GitHub Release (`v1.0-demo`)](https://github.com/president1-GV/SURAKSHA-VRU/releases/download/v1.0-demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4) · [Repository file (`demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4`)](demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4)
+- **Editing Breakdown & Compliance Report:** [demo/SURAKSHA_VRU_Official_Demo_Report.md](demo/SURAKSHA_VRU_Official_Demo_Report.md)
+- Built strictly from genuine screen recordings of the live website (`https://suraksha-vru.vercel.app/`), with Indian English female narration (`en-IN-NeerjaExpressiveNeural`), zero background music, and zero stock or AI-generated scenes.
+
 ## Problem Statement
 
 According to the Ministry of Road Transport and Highways (*Road Accidents in India 2024*), India recorded 4,87,707 reported road accidents and 1,77,175 fatalities, including 81,780 two-wheeler deaths (46.2%) and 36,526 pedestrian deaths (20.6%). MoRTH impacting-vehicle tables also report two-wheelers as the impacting vehicle in approximately 28.4% of pedestrian fatalities. SURAKSHA-VRU focuses specifically on detecting developing pedestrian–two-wheeler conflicts at uncontrolled crossings and mixed-traffic sites rather than claiming to prevent all road fatalities.

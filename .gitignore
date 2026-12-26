@@ -71,3 +71,4 @@ runs/
 !datasets/reports/*.jpg
 !suraksha-app/public/pipeline/
 !suraksha-app/public/pipeline/motor_demo.mp4
+!demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4
