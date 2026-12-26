@@ -1,4 +1,4 @@
-# Final Engineering Acceptance Report — SURAKASHA-VRU
+# Final Engineering Acceptance Report — SURAKSHA-VRU
 
 **Executed Run ID:** `accept_20261225T043156Z`  
 **Automated Test Suite:** **52/52 PASSED** (`failed=0`, `skipped=0`)  

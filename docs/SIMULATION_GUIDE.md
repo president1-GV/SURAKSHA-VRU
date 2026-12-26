@@ -1,4 +1,4 @@
-# Digital Twin Simulation Guide — SURAKASHA-VRU
+# Digital Twin Simulation Guide — SURAKSHA-VRU
 
 **Engine:** Eclipse SUMO 1.29 + TraCI (`cv-engine/simulation/sumo_adapter.py`) + Deterministic Python Physics Engine (`cv-engine/simulation/engine.py`) feeding the real `cv_engine` `ObjectTrack` → `ConflictZone` → `RiskEngine` pipeline.
 

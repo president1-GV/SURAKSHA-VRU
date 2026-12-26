@@ -1,4 +1,4 @@
-# Architecture — SURAKASHA-VRU
+# Architecture — SURAKSHA-VRU
 
 ## End-to-End Platform Architecture
 

@@ -1,4 +1,4 @@
-# Risk Engine & Mathematical Specification — SURAKASHA-VRU
+# Risk Engine & Mathematical Specification — SURAKSHA-VRU
 
 ## Risk States
 `NORMAL` · `CAUTION` · `HIGH_RISK` · `DEGRADED` · `UNKNOWN`

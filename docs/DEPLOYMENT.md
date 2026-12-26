@@ -1,4 +1,4 @@
-# Deployment & Startup Guide — SURAKASHA-VRU
+# Deployment & Startup Guide — SURAKSHA-VRU
 
 ## Verified Live Infrastructure
 - **Frontend (Vercel):** `https://suraksha-vru.vercel.app` (PR #4 `dpl_HyyfNXXN2hkkc6oHJeDSa4jvboSo` live; **new `/dashboard/acceptance`, `/dashboard/testing`, and stale-feed updates require pushing & redeploying this branch**)
