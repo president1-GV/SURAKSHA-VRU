@@ -114,6 +114,33 @@ const PED_PANTS = [0x1e293b, 0x334155, 0x3f3f46, 0x1e3a8a, 0x4b5563]
 const MOTO_COLORS = [0xdc2626, 0x2563eb, 0x18181b, 0x475569, 0x0d9488]
 const CAR_COLORS = [0xf1f5f9, 0x2563eb, 0x64748b, 0xb91c1c, 0x334155, 0x0f766e]
 
+export interface SharedActorMaterials {
+  tireMat: THREE.MeshStandardMaterial
+  rimMat: THREE.MeshStandardMaterial
+  darkMetal: THREE.MeshStandardMaterial
+  glassMat: THREE.MeshStandardMaterial
+  dispose: () => void
+}
+
+export function createSharedActorMaterials(): SharedActorMaterials {
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.92 })
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.35, metalness: 0.78 })
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.45, metalness: 0.65 })
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x172b3d, roughness: 0.12, metalness: 0.72 })
+  return {
+    tireMat,
+    rimMat,
+    darkMetal,
+    glassMat,
+    dispose: () => {
+      tireMat.dispose()
+      rimMat.dispose()
+      darkMetal.dispose()
+      glassMat.dispose()
+    },
+  }
+}
+
 export function createActorRig(
   trackId: string,
   className: string,
@@ -121,7 +148,8 @@ export function createActorRig(
   isRelevant: boolean,
   useRelation: boolean,
   darkHud: boolean,
-  tex: PbrTextureBundle
+  tex: PbrTextureBundle,
+  shared?: SharedActorMaterials
 ): ActorRig {
   const seed = hashId(trackId)
   const root = new THREE.Group()
@@ -138,10 +166,12 @@ export function createActorRig(
   let headLightCone: THREE.Mesh | undefined
 
   const relColor = isEgo ? 0x22d3ee : isRelevant ? 0xfacc15 : 0x16a34a
-  const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.92 })
-  const rimMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.35, metalness: 0.78 })
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.45, metalness: 0.65 })
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x172b3d, roughness: 0.12, metalness: 0.72 })
+  const sharedSet = new Set<THREE.Material>()
+  const tireMat = shared?.tireMat ?? new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.92 })
+  const rimMat = shared?.rimMat ?? new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.35, metalness: 0.78 })
+  const darkMetal = shared?.darkMetal ?? new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.45, metalness: 0.65 })
+  const glassMat = shared?.glassMat ?? new THREE.MeshStandardMaterial({ color: 0x172b3d, roughness: 0.12, metalness: 0.72 })
+  if (shared) sharedSet.add(tireMat).add(rimMat).add(darkMetal).add(glassMat)
   const skinMat = new THREE.MeshStandardMaterial({ color: seed % 2 === 0 ? 0xc68652 : 0xb07244, roughness: 0.68 })
 
   const labelColor =
@@ -727,17 +757,20 @@ export function createActorRig(
   }
 
   const dispose = () => {
+    const disposedMats = new Set<THREE.Material>()
     root.traverse((obj) => {
       const m = obj as THREE.Mesh
       if (m.geometry) m.geometry.dispose()
       if (m.material) {
-        if (Array.isArray(m.material)) m.material.forEach((mm) => mm.dispose())
-        else {
+        const list = Array.isArray(m.material) ? m.material : [m.material]
+        for (const mm of list) {
+          if (sharedSet.has(mm) || disposedMats.has(mm)) continue
+          disposedMats.add(mm)
           const sp = obj as THREE.Sprite
-          if (sp.isSprite && (m.material as THREE.SpriteMaterial).map) {
-            ;(m.material as THREE.SpriteMaterial).map?.dispose()
+          if (sp.isSprite && (mm as THREE.SpriteMaterial).map) {
+            ;(mm as THREE.SpriteMaterial).map?.dispose()
           }
-          m.material.dispose()
+          mm.dispose()
         }
       }
     })

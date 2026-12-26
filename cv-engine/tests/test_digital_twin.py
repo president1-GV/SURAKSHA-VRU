@@ -130,6 +130,29 @@ class DigitalTwinEngineTests(unittest.TestCase):
         self.assertEqual(reset_fr["sim_time_s"], 0.0)
         self.assertEqual(reset_fr["step_count"], 0)
 
+    def test_deterministic_replay_repeatability(self) -> None:
+        eng_a = SimulationEngine(SimulationConfig(scenario_id="S04", random_seed=42))
+        eng_b = SimulationEngine(SimulationConfig(scenario_id="S04", random_seed=42))
+        eng_a.start()
+        eng_b.start()
+        for _ in range(18):
+            fa = eng_a.step(1)
+            fb = eng_b.step(1)
+            self.assertEqual(fa["sim_time_s"], fb["sim_time_s"])
+            self.assertEqual(fa["risk_state"], fb["risk_state"])
+            self.assertEqual(fa["ttc_seconds"], fb["ttc_seconds"])
+            self.assertEqual(fa["pet_seconds"], fb["pet_seconds"])
+            self.assertEqual(len(fa["actors"]), len(fb["actors"]))
+
+    def test_degraded_never_reports_conflict_detected(self) -> None:
+        for sid in ("S07", "S11"):
+            eng = SimulationEngine(SimulationConfig(scenario_id=sid))
+            eng.start()
+            fr = eng.step(10)
+            self.assertEqual(fr["risk_state"], "DEGRADED")
+            self.assertFalse(fr["conflict_detected"])
+            self.assertEqual(fr["alert_status"], "Suppressed")
+
     def test_sumo_traci_integration_when_available(self) -> None:
         caps = check_sumo_availability()
         if not caps["sumo_available"] or not caps["network_ready"]:

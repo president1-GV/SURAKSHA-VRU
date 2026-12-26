@@ -2,6 +2,7 @@
 
 import * as THREE from 'three'
 import type { PbrTextureBundle } from './pbr-textures'
+import { batchStaticMeshesByMaterial } from './geometry-batch'
 
 // Builds one exceptionally realistic Indian urban intersection environment
 // with left-hand traffic cues, PBR materials, instanced kerbstones,
@@ -25,6 +26,7 @@ export interface BuiltEnvironment {
   skyMat: THREE.ShaderMaterial
   rainLines: THREE.LineSegments
   rainPositions: Float32Array
+  batchStats: { beforeMeshes: number; afterBatches: number }
   dispose: () => void
 }
 
@@ -105,6 +107,14 @@ function buildIndianTree(
   return g
 }
 
+interface SharedEnvMaterials {
+  darkMetal: THREE.MeshStandardMaterial
+  concreteMat: THREE.MeshStandardMaterial
+  tankMat: THREE.MeshStandardMaterial
+  trimCache: Map<number, THREE.MeshStandardMaterial>
+  getTrim: (color: number) => THREE.MeshStandardMaterial
+}
+
 function buildIndianBuilding(
   cfg: {
     x: number
@@ -121,17 +131,18 @@ function buildIndianBuilding(
     signTex?: THREE.CanvasTexture
     balconies?: boolean
   },
-  nightMats: THREE.MeshStandardMaterial[]
+  nightMats: THREE.MeshStandardMaterial[],
+  shared: SharedEnvMaterials
 ): THREE.Group {
   const g = new THREE.Group()
   g.position.set(cfg.x, 0, cfg.z)
   const rotY = cfg.facing === 'south' ? 0 : cfg.facing === 'north' ? Math.PI : cfg.facing === 'east' ? Math.PI / 2 : -Math.PI / 2
   g.rotation.y = rotY
 
-  const trimMat = new THREE.MeshStandardMaterial({ color: cfg.trimColor, roughness: 0.78 })
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.5, metalness: 0.65 })
-  const concreteMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.9 })
-  const tankMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.42 })
+  const trimMat = shared.getTrim(cfg.trimColor)
+  const darkMetal = shared.darkMetal
+  const concreteMat = shared.concreteMat
+  const tankMat = shared.tankMat
 
   const facadeMat = new THREE.MeshStandardMaterial({
     map: cfg.facade,
@@ -145,8 +156,9 @@ function buildIndianBuilding(
 
   // Raised plinth / foundation contact strip
   addBox(g, cfg.w + 0.45, 0.35, cfg.d + 0.45, 0, 0.175, 0, concreteMat)
-  // Main building volume
-  addBox(g, cfg.w, cfg.h, cfg.d, 0, cfg.h / 2 + 0.35, 0, facadeMat)
+  // Main building volume (kept dynamic because night emissive intensity updates per atmosphere)
+  const mainBody = addBox(g, cfg.w, cfg.h, cfg.d, 0, cfg.h / 2 + 0.35, 0, facadeMat)
+  mainBody.userData.dynamic = true
 
   // Roof parapet walls
   const roofY = cfg.h + 0.35
@@ -248,6 +260,7 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     `,
   })
   const skyDome = new THREE.Mesh(new THREE.SphereGeometry(210, 28, 16), skyMat)
+  skyDome.userData.dynamic = true
   group.add(skyDome)
 
   // Ground verge with textured grass/soil
@@ -255,6 +268,7 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 180), groundMat)
   ground.rotation.x = -Math.PI / 2
   ground.receiveShadow = true
+  ground.userData.dynamic = true
   group.add(ground)
 
   // Asphalt urban carriageway (E-W main corridor, 13.6m wide)
@@ -269,6 +283,7 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
   road.rotation.x = -Math.PI / 2
   road.position.y = 0.02
   road.receiveShadow = true
+  road.userData.dynamic = true
   group.add(road)
 
   // Raised concrete paver footpaths on both sides (0.18m kerb height)
@@ -402,11 +417,13 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
   const stopBarEW = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 6.4), new THREE.MeshBasicMaterial({ color: 0x22c55e }))
   stopBarEW.rotation.x = -Math.PI / 2
   stopBarEW.position.set(-4.35, 0.056, 3.2)
+  stopBarEW.userData.dynamic = true
   group.add(stopBarEW)
 
   const stopBarNS = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 6.4), new THREE.MeshBasicMaterial({ color: 0xef4444 }))
   stopBarNS.rotation.x = -Math.PI / 2
   stopBarNS.position.set(4.35, 0.056, -3.2)
+  stopBarNS.userData.dynamic = true
   group.add(stopBarNS)
 
   // Conflict zone highlight plane & occlusion volume
@@ -416,6 +433,7 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
   )
   conflictZoneMesh.rotation.x = -Math.PI / 2
   conflictZoneMesh.position.set(0, 0.052, 0)
+  conflictZoneMesh.userData.dynamic = true
   group.add(conflictZoneMesh)
 
   const occlusionMesh = new THREE.Mesh(
@@ -424,6 +442,7 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
   )
   occlusionMesh.position.set(-3.0, 1.1, 3.2)
   occlusionMesh.visible = false
+  occlusionMesh.userData.dynamic = true
   group.add(occlusionMesh)
 
   // Pedestrian metal guardrails along footpaths (leaving crosswalk opening unobstructed; instanced posts for speed)
@@ -490,6 +509,7 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     for (const [ly, lmat] of [[6.04, rMat], [5.62, yMatB], [5.2, gMat]] as Array<[number, THREE.MeshBasicMaterial]>) {
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), lmat)
       b.position.set(hx + (isEW ? -0.22 : 0.22), ly, hz)
+      b.userData.dynamic = true
       group.add(b)
     }
     signalBulbs.push({ red: rMat, yellow: yMatB, green: gMat, isEW })
@@ -499,7 +519,7 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
       new THREE.MeshBasicMaterial({ color: isEW ? 0x22c55e : 0xef4444, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
     )
     cone.position.set(hx, 3.2, hz)
-    cone.userData = { isEW }
+    cone.userData = { isEW, dynamic: true }
     group.add(cone)
     signalCones.push(cone)
   }
@@ -559,6 +579,7 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     const bMat = new THREE.MeshBasicMaterial({ color: 0x475569 })
     const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 12), bMat)
     beacon.position.set(sx, 1.96, sz)
+    beacon.userData.dynamic = true
     group.add(beacon)
     beaconMats.push(bMat)
   }
@@ -573,7 +594,8 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
       addBox(group, 0.12, 0.1, 2.3, lx, 7.75, side * 9.5, poleMat)
       const glowMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 })
       lampGlowMats.push(glowMat)
-      addBox(group, 0.42, 0.14, 0.72, lx, 7.68, side * 8.45, glowMat, false, false)
+      const lamp = addBox(group, 0.42, 0.14, 0.72, lx, 7.68, side * 8.45, glowMat, false, false)
+      lamp.userData.dynamic = true
     }
   }
   // 2 subtle warm PointLights near crosswalk for night illumination (budgeted for high FPS!)
@@ -584,54 +606,71 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     streetPointLights.push(pl)
   }
 
+  // Shared building materials across all 8 modular Indian buildings for aggressive draw-call batching
+  const trimCache = new Map<number, THREE.MeshStandardMaterial>()
+  const sharedEnvMats: SharedEnvMaterials = {
+    darkMetal: new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.5, metalness: 0.65 }),
+    concreteMat,
+    tankMat: new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.42 }),
+    trimCache,
+    getTrim: (color: number) => {
+      let m = trimCache.get(color)
+      if (!m) {
+        m = new THREE.MeshStandardMaterial({ color, roughness: 0.78 })
+        trimCache.set(color, m)
+      }
+      return m
+    },
+  }
+
   // 8 distinct modular Indian buildings framing the intersection — south plaza kept open for clean camera sightlines
   group.add(buildIndianBuilding({
     x: -22, z: -18.5, w: 14, h: 14.5, d: 10.5, facing: 'south',
     facade: tex.facadeApartment, nightMask: tex.facadeNightMask, style: 'apartment',
     trimColor: 0xe7decb, balconies: true, awningColor: 0x0f766e, signTex: tex.signMedical,
-  }, buildingNightMats))
+  }, buildingNightMats, sharedEnvMats))
 
   group.add(buildIndianBuilding({
     x: -4, z: -20.5, w: 11.5, h: 11.2, d: 9.5, facing: 'south',
     facade: tex.facadeCommercial, nightMask: tex.facadeNightMask, style: 'commercial',
     trimColor: 0xead7c3, awningColor: 0xb45309, signTex: tex.signChai,
-  }, buildingNightMats))
+  }, buildingNightMats, sharedEnvMats))
 
   group.add(buildIndianBuilding({
     x: 15.5, z: -19.5, w: 15.5, h: 18.5, d: 11.0, facing: 'south',
     facade: tex.facadeOffice, nightMask: tex.facadeNightMask, style: 'office',
     trimColor: 0xcbd5e1, balconies: false,
-  }, buildingNightMats))
+  }, buildingNightMats, sharedEnvMats))
 
   group.add(buildIndianBuilding({
     x: 34, z: -19.0, w: 12.0, h: 9.8, d: 9.5, facing: 'south',
     facade: tex.facadeBrickShop, nightMask: tex.facadeNightMask, style: 'commercial',
     trimColor: 0xdfd3c3, awningColor: 0x1e3a8a, signTex: tex.signAutoCare,
-  }, buildingNightMats))
+  }, buildingNightMats, sharedEnvMats))
 
   group.add(buildIndianBuilding({
     x: -22, z: 19.6, w: 14.5, h: 10.5, d: 10.0, facing: 'north',
     facade: tex.facadeSchool, nightMask: tex.facadeNightMask, style: 'school',
     trimColor: 0xe2e8f0, signTex: tex.signSchool,
-  }, buildingNightMats))
+  }, buildingNightMats, sharedEnvMats))
 
   group.add(buildIndianBuilding({
     x: 18.5, z: 20.4, w: 13.5, h: 13.8, d: 10.5, facing: 'north',
     facade: tex.facadeApartment, nightMask: tex.facadeNightMask, style: 'apartment',
     trimColor: 0xede6d6, balconies: true, awningColor: 0x7f1d1d, signTex: tex.signBakery,
-  }, buildingNightMats))
+  }, buildingNightMats, sharedEnvMats))
 
   group.add(buildIndianBuilding({
     x: 35, z: 19.5, w: 11.0, h: 12.0, d: 9.5, facing: 'north',
     facade: tex.facadeCommercial, nightMask: tex.facadeNightMask, style: 'commercial',
     trimColor: 0xe5d5c5, balconies: true,
-  }, buildingNightMats))
+  }, buildingNightMats, sharedEnvMats))
 
   group.add(buildIndianBuilding({
     x: -38, z: 18.5, w: 12.5, h: 15.2, d: 10.0, facing: 'north',
     facade: tex.facadeOffice, nightMask: tex.facadeNightMask, style: 'office',
     trimColor: 0xd1d5db,
-  }, buildingNightMats))
+  }, buildingNightMats, sharedEnvMats))
 
   // Low painted compound wall around Vidya Public School (south-west corner)
   const wallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
@@ -683,15 +722,25 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     new THREE.LineBasicMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.48 })
   )
   rainLines.visible = false
+  rainLines.userData.dynamic = true
   group.add(rainLines)
 
+  // Consolidate static geometry sharing the same Material into single world-space batches
+  const batchStats = batchStaticMeshesByMaterial(group)
+
   const dispose = () => {
+    const disposedMats = new Set<THREE.Material>()
     group.traverse((obj) => {
       const m = obj as THREE.Mesh
       if (m.geometry) m.geometry.dispose()
       if (m.material) {
-        if (Array.isArray(m.material)) m.material.forEach((mm) => mm.dispose())
-        else m.material.dispose()
+        const list = Array.isArray(m.material) ? m.material : [m.material]
+        for (const mm of list) {
+          if (!disposedMats.has(mm)) {
+            disposedMats.add(mm)
+            mm.dispose()
+          }
+        }
       }
     })
   }
@@ -713,6 +762,7 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     skyMat,
     rainLines,
     rainPositions,
+    batchStats,
     dispose,
   }
 }

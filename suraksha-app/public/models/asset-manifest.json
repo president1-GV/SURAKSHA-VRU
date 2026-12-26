@@ -1,0 +1,82 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-12-26",
+  "notes": "All active assets are original procedural Three.js + HTML5 Canvas rigs. Optional GLB/glTF replacements can be placed under /public/models/ and referenced here with license & attribution; AssetLoader uses SkeletonUtils cloning and falls back cleanly if a GLB is absent.",
+  "assets": [
+    {
+      "id": "env_indian_intersection_pbr",
+      "category": "environment",
+      "source": "procedural",
+      "license": "Original (Project / MIT)",
+      "attribution": "SURAKSHA-VRU procedural PBR generator (pbr-textures.ts, indian-environment.ts)",
+      "animations": [],
+      "notes": "Static meshes batched by material via BufferGeometryUtils.mergeGeometries + InstancedMesh kerbstones."
+    },
+    {
+      "id": "actor_pedestrian_rig",
+      "category": "pedestrian",
+      "source": "procedural",
+      "license": "Original (Project / MIT)",
+      "attribution": "SURAKSHA-VRU articulated rig (indian-actors.ts)",
+      "animations": ["idle", "walk_speed_synced"],
+      "notes": "Non-demographic height/attire/backpack variants; zero identity inference."
+    },
+    {
+      "id": "actor_motorcycle_with_rider",
+      "category": "motorcycle",
+      "source": "procedural",
+      "license": "Original (Project / MIT)",
+      "attribution": "SURAKSHA-VRU articulated rig (indian-actors.ts)",
+      "animations": ["wheel_spin", "brake_pitch", "headlight_beam"],
+      "notes": "Rider and motorcycle share one track ID to prevent double counting."
+    },
+    {
+      "id": "actor_scooter_with_rider",
+      "category": "scooter",
+      "source": "procedural",
+      "license": "Original (Project / MIT)",
+      "attribution": "SURAKSHA-VRU articulated rig (indian-actors.ts)",
+      "animations": ["wheel_spin", "brake_pitch", "headlight_beam"]
+    },
+    {
+      "id": "actor_auto_rickshaw",
+      "category": "auto_rickshaw",
+      "source": "procedural",
+      "license": "Original (Project / MIT)",
+      "attribution": "SURAKSHA-VRU articulated rig (indian-actors.ts)",
+      "animations": ["wheel_spin", "brake_pitch", "headlight_beam"]
+    },
+    {
+      "id": "actor_bus_city",
+      "category": "bus",
+      "source": "procedural",
+      "license": "Original (Project / MIT)",
+      "attribution": "SURAKSHA-VRU articulated rig (indian-actors.ts)",
+      "animations": ["wheel_spin", "headlight_beam"]
+    },
+    {
+      "id": "actor_car_hatch_sedan",
+      "category": "car",
+      "source": "procedural",
+      "license": "Original (Project / MIT)",
+      "attribution": "SURAKSHA-VRU articulated rig (indian-actors.ts)",
+      "animations": ["wheel_spin", "brake_pitch", "headlight_beam"]
+    },
+    {
+      "id": "actor_truck",
+      "category": "truck",
+      "source": "procedural",
+      "license": "Original (Project / MIT)",
+      "attribution": "SURAKSHA-VRU articulated rig (indian-actors.ts)",
+      "animations": ["wheel_spin"]
+    },
+    {
+      "id": "actor_bicycle_with_rider",
+      "category": "bicycle",
+      "source": "procedural",
+      "license": "Original (Project / MIT)",
+      "attribution": "SURAKSHA-VRU articulated rig (indian-actors.ts)",
+      "animations": ["wheel_spin"]
+    }
+  ]
+}

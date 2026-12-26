@@ -233,8 +233,8 @@ export default function DigitalTwinSimulationPage() {
         incidentType: cleanIncident(fr.incident_type),
         riskState: fr.risk_state,
         riskStateLabel: isHigh ? 'High risk' : fr.risk_state === 'CAUTION' ? 'Caution' : 'Normal',
-        dataSource: `SUMO simulation`,
-        dataSourceDetail: `${sumoTrace.sumo_version} + TraCI ${sumoTrace.traci_version}`,
+        dataSource: 'RECORDED SUMO SIMULATION',
+        dataSourceDetail: `Recorded ${sumoTrace.sumo_version} + TraCI ${sumoTrace.traci_version}`,
         alertStatus: isHigh ? 'Generated' : 'None',
         ttcSeconds: fr.ttc_seconds,
         petSeconds: fr.pet_seconds,
@@ -284,8 +284,8 @@ export default function DigitalTwinSimulationPage() {
       incidentType: interactiveFrame.incidentType,
       riskState: interactiveFrame.riskState,
       riskStateLabel: interactiveFrame.riskStateLabel,
-      dataSource: 'SUMO-compatible simulation',
-      dataSourceDetail: 'Deterministic in-browser engine (S01–S15)',
+      dataSource: 'INTERACTIVE SIMULATION',
+      dataSourceDetail: 'Deterministic in-browser engine (S01–S25)',
       alertStatus: interactiveFrame.alertStatus,
       ttcSeconds: interactiveFrame.ttcSeconds,
       petSeconds: interactiveFrame.petSeconds,
@@ -436,19 +436,27 @@ export default function DigitalTwinSimulationPage() {
             <strong>TTC / PET / RiskEngine</strong>. Never disguised as live CCTV.
           </p>
         </div>
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 text-xs font-semibold shadow-sm">
-          <button
-            onClick={() => { setMode('sumo_replay'); setStatus('running') }}
-            className={`rounded-lg px-3 py-1.5 transition-colors ${mode === 'sumo_replay' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 text-xs font-semibold shadow-sm">
+            <button
+              onClick={() => { setMode('sumo_replay'); setStatus('running') }}
+              className={`rounded-lg px-3 py-1.5 transition-colors ${mode === 'sumo_replay' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+            >
+              Recorded SUMO Replay
+            </button>
+            <button
+              onClick={() => { setMode('interactive'); setStatus('running') }}
+              className={`rounded-lg px-3 py-1.5 transition-colors ${mode === 'interactive' ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+            >
+              Interactive S01–S25
+            </button>
+          </div>
+          <span
+            title="Live authenticated TraCI worker is not deployed in this environment."
+            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-[10px] font-semibold text-slate-500"
           >
-            Real SUMO + TraCI Trace
-          </button>
-          <button
-            onClick={() => { setMode('interactive'); setStatus('running') }}
-            className={`rounded-lg px-3 py-1.5 transition-colors ${mode === 'interactive' ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
-          >
-            Interactive S01–S15
-          </button>
+            Live SUMO Worker: Offline
+          </span>
         </div>
       </div>
 
