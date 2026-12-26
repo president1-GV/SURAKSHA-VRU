@@ -6,7 +6,9 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { VisibilityCondition } from '@/lib/digital-twin-engine'
 import { createEnvironmentMap, createPbrTextureBundle, type PbrTextureBundle } from './pbr-textures'
 import { buildIndianEnvironment, type BuiltEnvironment } from './indian-environment'
-import { createActorRig, type ActorRig } from './indian-actors'
+import { createActorRig, createSharedActorMaterials, type ActorRig, type SharedActorMaterials } from './indian-actors'
+import { AssetLoader } from './asset-loader'
+import { renderRiskOverlays } from './risk-overlay'
 
 export type CameraPreset =
   | 'city_overview'
@@ -151,30 +153,6 @@ const ATMOSPHERES: Record<Exclude<AtmospherePreset, 'auto'>, AtmosphereConfig> =
   },
 }
 
-function makeDistanceBadge(text: string, colorHex: string): THREE.Sprite {
-  const c = document.createElement('canvas')
-  c.width = 220
-  c.height = 56
-  const ctx = c.getContext('2d')!
-  ctx.fillStyle = 'rgba(15,23,42,0.9)'
-  ctx.beginPath()
-  ctx.roundRect(4, 4, 212, 48, 12)
-  ctx.fill()
-  ctx.strokeStyle = colorHex
-  ctx.lineWidth = 3
-  ctx.stroke()
-  ctx.fillStyle = '#ffffff'
-  ctx.font = 'bold 24px monospace'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(text, 110, 29)
-  const tex = new THREE.CanvasTexture(c)
-  tex.colorSpace = THREE.SRGBColorSpace
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }))
-  sp.scale.set(2.3, 0.58, 1)
-  return sp
-}
-
 export function DigitalTwin3D({
   actors,
   crossingX,
@@ -223,6 +201,8 @@ export function DigitalTwin3D({
     controls: OrbitControls
     env: BuiltEnvironment
     textures: PbrTextureBundle
+    sharedActorMats: SharedActorMaterials
+    assetLoader: AssetLoader
     envMap: THREE.Texture | null
     actorsGroup: THREE.Group
     overlayGroup: THREE.Group
@@ -328,6 +308,9 @@ export function DigitalTwin3D({
     }
     const env = buildIndianEnvironment(textures)
     scene.add(env.group)
+    const sharedActorMats = createSharedActorMaterials()
+    const assetLoader = new AssetLoader()
+    void assetLoader.loadManifest()
 
     const actorsGroup = new THREE.Group()
     const overlayGroup = new THREE.Group()
@@ -337,7 +320,7 @@ export function DigitalTwin3D({
     const rigPool = new Map<string, ActorRig>()
 
     sceneRef.current = {
-      renderer, scene, camera, controls, env, textures, envMap,
+      renderer, scene, camera, controls, env, textures, sharedActorMats, assetLoader, envMap,
       actorsGroup, overlayGroup, rigPool, ambientLight, hemiLight, dirLight,
       currentAtmoKey: '',
     }
@@ -425,6 +408,8 @@ export function DigitalTwin3D({
       renderer.domElement.removeEventListener('click', onCanvasClick)
       rigPool.forEach((rig) => rig.dispose())
       rigPool.clear()
+      sharedActorMats.dispose()
+      assetLoader.dispose()
       env.dispose()
       textures.dispose()
       envMap?.dispose()
@@ -627,7 +612,7 @@ export function DigitalTwin3D({
           s.actorsGroup.remove(rig.root)
           rig.dispose()
         }
-        rig = createActorRig(a.trackId, a.className, isEgo, isRel, showRelationColors, darkHud, s.textures)
+        rig = createActorRig(a.trackId, a.className, isEgo, isRel, showRelationColors, darkHud, s.textures, s.sharedActorMats)
         const [ix, iz] = toThree(a.x, a.y, crossingX)
         rig.root.position.set(ix, 0, iz)
         s.rigPool.set(a.trackId, rig)
@@ -643,91 +628,17 @@ export function DigitalTwin3D({
       }
     }
 
-    // Rebuild lightweight line overlays cleanly
-    while (s.overlayGroup.children.length > 0) {
-      const obj = s.overlayGroup.children[0]
-      s.overlayGroup.remove(obj)
-      obj.traverse((child) => {
-        const m = child as THREE.Mesh
-        if (m.geometry) m.geometry.dispose()
-        if (m.material) {
-          if (Array.isArray(m.material)) m.material.forEach((mm) => mm.dispose())
-          else {
-            const sp = child as THREE.Sprite
-            if (sp.isSprite && (m.material as THREE.SpriteMaterial).map) {
-              ;(m.material as THREE.SpriteMaterial).map?.dispose()
-            }
-            m.material.dispose()
-          }
-        }
-      })
-    }
-
-    for (const a of actors) {
-      const [tx, tz] = toThree(a.x, a.y, crossingX)
-      if (showTrajectories && a.trajectory.length >= 2) {
-        const pts = a.trajectory.map(([px, py]) => {
-          const [lx, lz] = toThree(px, py, crossingX)
-          return new THREE.Vector3(lx, 0.12, lz)
-        })
-        const lCol = a.className === 'motorcycle' ? 0xef4444 : a.className === 'pedestrian' ? 0xf97316 : 0x38bdf8
-        s.overlayGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: lCol })))
-      }
-      if (showPredictedPaths && a.predictedPath.length >= 1) {
-        const pts = [new THREE.Vector3(tx, 0.16, tz), ...a.predictedPath.map((p) => {
-          const [lx, lz] = toThree(p.x, p.y, crossingX)
-          return new THREE.Vector3(lx, 0.16, lz)
-        })]
-        const pCol = conflictDetected && (a.className === 'motorcycle' || a.className === 'pedestrian') ? 0xef4444 : 0xfacc15
-        const line = new THREE.Line(
-          new THREE.BufferGeometry().setFromPoints(pts),
-          new THREE.LineDashedMaterial({ color: pCol, dashSize: 0.6, gapSize: 0.35 })
-        )
-        line.computeLineDistances()
-        s.overlayGroup.add(line)
-      }
-    }
-
-    // Distance line indicator between closest motorcycle & pedestrian (hidden close-up badge in driver HUD)
-    if (showDistanceLine) {
-      const motos = actors.filter((a) => a.className === 'motorcycle')
-      const peds = actors.filter((a) => a.className === 'pedestrian')
-      let bestPair: [Twin3DActor, Twin3DActor, number] | null = null
-      for (const m of motos) {
-        for (const p of peds) {
-          const d = Math.hypot(m.x - p.x, m.y - p.y)
-          if (!bestPair || d < bestPair[2]) bestPair = [m, p, d]
-        }
-      }
-      if (bestPair && bestPair[2] <= 26) {
-        const [m, p, d] = bestPair
-        const [mx, mz] = toThree(m.x, m.y, crossingX)
-        const [px, pz] = toThree(p.x, p.y, crossingX)
-        const colHex = d < 8 || conflictDetected ? '#ef4444' : d < 14 ? '#f59e0b' : '#22c55e'
-        const distLine = new THREE.Line(
-          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(mx, 0.9, mz), new THREE.Vector3(px, 0.9, pz)]),
-          new THREE.LineDashedMaterial({ color: colHex, dashSize: 0.5, gapSize: 0.3 })
-        )
-        distLine.computeLineDistances()
-        s.overlayGroup.add(distLine)
-        if (!darkHud) {
-          const badge = makeDistanceBadge(`d = ${d.toFixed(1)}m`, colHex)
-          badge.position.set((mx + px) / 2, 1.55, (mz + pz) / 2)
-          s.overlayGroup.add(badge)
-        }
-      }
-    }
-
-    // Predicted impact crosshair ring when conflict detected
-    if (conflictDetected) {
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(1.15, 1.65, 28),
-        new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
-      )
-      ring.rotation.x = -Math.PI / 2
-      ring.position.set(0, 0.14, 0)
-      s.overlayGroup.add(ring)
-    }
+    // Render trajectories, predictions, separation indicator & conflict ring via RiskOverlayRenderer
+    renderRiskOverlays(
+      s.overlayGroup,
+      actors,
+      crossingX,
+      conflictDetected,
+      showTrajectories,
+      showPredictedPaths,
+      showDistanceLine,
+      !darkHud
+    )
 
     // Toggle dynamic emergency response & congestion props
     s.env.barriersGroup.visible = barriersDeployed
@@ -810,8 +721,32 @@ export function DigitalTwin3D({
           {cameraPreset === 'driver_hud' && (
             <div className="inline-block rounded-lg border border-red-500/80 bg-red-950/75 px-4 py-2 backdrop-blur">
               <div className="text-[11px] font-medium text-red-200">Time to Collision</div>
-              <div className="font-mono text-2xl font-extrabold text-red-400">
-                {ttcSeconds !== null ? `${ttcSeconds.toFixed(1)}s` : 'SAFE'}
+              <div
+                className={`font-mono text-2xl font-extrabold ${
+                  ttcSeconds !== null
+                    ? ttcSeconds <= 2.0
+                      ? 'text-red-400'
+                      : 'text-amber-300'
+                    : riskState === 'HIGH_RISK'
+                      ? 'text-red-400'
+                      : riskState === 'CAUTION'
+                        ? 'text-amber-300'
+                        : riskState === 'DEGRADED' || riskState === 'UNKNOWN'
+                          ? 'text-slate-300'
+                          : 'text-emerald-400'
+                }`}
+              >
+                {ttcSeconds !== null
+                  ? `${ttcSeconds.toFixed(1)}s`
+                  : riskState === 'HIGH_RISK'
+                    ? 'TTC N/A · HIGH'
+                    : riskState === 'CAUTION'
+                      ? 'TTC N/A · CAUTION'
+                      : riskState === 'DEGRADED'
+                        ? 'DEGRADED'
+                        : riskState === 'UNKNOWN'
+                          ? 'UNKNOWN'
+                          : 'NO COLLISION'}
               </div>
             </div>
           )}
@@ -828,6 +763,13 @@ export function DigitalTwin3D({
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Explicit Simulated CCTV label for elevated monitoring view */}
+      {cameraPreset === 'mumbai_cctv' && !cameraFailure && (
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded border border-amber-400/70 bg-slate-950/80 px-2.5 py-1 font-mono text-[10px] font-semibold text-amber-200 backdrop-blur">
+          SIMULATED CCTV · NOT LIVE CAMERA FEED
         </div>
       )}
 
