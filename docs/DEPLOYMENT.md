@@ -10,7 +10,7 @@
 ```powershell
 # 1. Start Python CV + Digital Twin API (FastAPI + YOLO + SUMO/TraCI)
 cd cv-engine
-$env:CV_API_KEY="replace-with-local-secret"
+$env:CV_API_KEY="<YOUR_CV_API_KEY>"
 uvicorn api:app --host 127.0.0.1 --port 8000
 
 # 2. Run reproducible Acceptance & Evidence Suite (generates JSON/CSV/HTML + SHA-256)
