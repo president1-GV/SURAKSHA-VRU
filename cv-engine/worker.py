@@ -20,11 +20,13 @@ import argparse
 import hashlib
 import ipaddress
 import json
+import os
+import socket
 import sys
 import time
 import urllib.parse
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from cv_engine import (
     ObjectTrack,
@@ -39,11 +41,38 @@ from cv_engine.supabase_bridge import SupabaseIngestClient
 from cv_engine.video_quality import assess_frame_quality
 
 
+def redact_stream_url(source: str) -> str:
+    """Redact embedded username/password credentials from stream URLs before logging/errors."""
+    s = (source or "").strip()
+    if not s:
+        return ""
+    parsed = urllib.parse.urlparse(s)
+    if parsed.scheme in ("rtsp", "rtsps", "http", "https") and (parsed.username or parsed.password):
+        host = parsed.hostname or ""
+        if ":" in host and not host.startswith("["):
+            host = f"[{host}]"
+        port = f":{parsed.port}" if parsed.port else ""
+        return urllib.parse.urlunparse(
+            (parsed.scheme, f"***@{host}{port}", parsed.path, parsed.params, parsed.query, parsed.fragment)
+        )
+    return s
+
+
+def _is_restricted_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address, allow_local: bool) -> Optional[str]:
+    if ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+        return f"Blocked restricted IP address: {ip}"
+    if ip.is_private and not allow_local:
+        return f"Private LAN IP {ip} requires --allow-local after verifying written CCTV permission."
+    return None
+
+
 def validate_stream_source(source: str, allow_local: bool = False) -> Dict[str, Any]:
-    """Validate camera/video source and block SSRF targets (private/metadata IPs)."""
+    """Validate camera/video source with DNS resolution SSRF defense and credential redaction."""
     s = source.strip()
     if not s:
         return {"valid": False, "reason": "Empty video source."}
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in s):
+        return {"valid": False, "reason": "Video source contains invalid control characters."}
 
     # Numeric webcam index (e.g., "0")
     if s.isdigit():
@@ -52,7 +81,7 @@ def validate_stream_source(source: str, allow_local: bool = False) -> Dict[str, 
                 "valid": False,
                 "reason": "Local webcam index requires --allow-local explicit permission flag.",
             }
-        return {"valid": True, "source_type": "LIVE_CAMERA", "target": int(s)}
+        return {"valid": True, "source_type": "LIVE_CAMERA", "target": int(s), "redacted_source": s}
 
     parsed = urllib.parse.urlparse(s)
     if parsed.scheme in ("rtsp", "rtsps", "http", "https"):
@@ -60,31 +89,65 @@ def validate_stream_source(source: str, allow_local: bool = False) -> Dict[str, 
         if not host:
             return {"valid": False, "reason": "Stream URL missing hostname."}
 
-        # Block cloud metadata endpoints and private/loopback ranges by default (SSRF defense)
-        lowered = host.lower()
-        if lowered in ("localhost", "metadata.google.internal"):
+        lowered = host.lower().rstrip(".")
+        if (
+            lowered in ("localhost", "metadata.google.internal", "metadata")
+            or lowered.endswith(".localhost")
+            or lowered.endswith(".local")
+            or lowered.endswith(".internal")
+        ):
             return {"valid": False, "reason": f"Blocked sensitive hostname: {host}"}
+
+        # Optional explicit allowlist for production CCTV hosts
+        allowlist_raw = os.getenv("SURAKSHA_ALLOWED_CAMERA_HOSTS", "").strip()
+        if allowlist_raw:
+            allowed_hosts = {h.strip().lower().rstrip(".") for h in allowlist_raw.split(",") if h.strip()}
+            if lowered not in allowed_hosts:
+                return {"valid": False, "reason": f"Host {host} is not in SURAKSHA_ALLOWED_CAMERA_HOSTS."}
+
+        resolved_ips: List[str] = []
         try:
-            ip = ipaddress.ip_address(host)
-            if ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved:
-                return {"valid": False, "reason": f"Blocked restricted IP address: {host}"}
-            if ip.is_private and not allow_local:
-                return {
-                    "valid": False,
-                    "reason": f"Private LAN IP {host} requires --allow-local after verifying written CCTV permission.",
-                }
+            ip = ipaddress.ip_address(lowered)
+            reason = _is_restricted_ip(ip, allow_local=allow_local)
+            if reason:
+                return {"valid": False, "reason": reason}
+            resolved_ips.append(str(ip))
         except ValueError:
-            # Domain name (not raw IP literal) — allow authorized HTTPS/RTSPS/RTSP hosts
-            pass
+            # Resolve domain name to ALL IPv4/IPv6 addresses to block DNS-based SSRF
+            default_port = 554 if parsed.scheme == "rtsp" else 322 if parsed.scheme == "rtsps" else 443 if parsed.scheme == "https" else 80
+            port = parsed.port or default_port
+            try:
+                infos = socket.getaddrinfo(lowered, port, type=socket.SOCK_STREAM)
+            except OSError:
+                return {"valid": False, "reason": f"DNS resolution failed for host: {host}"}
+            if not infos:
+                return {"valid": False, "reason": f"No IP addresses resolved for host: {host}"}
+            seen = set()
+            for info in infos:
+                raw_ip = info[4][0]
+                if raw_ip in seen:
+                    continue
+                seen.add(raw_ip)
+                ip_obj = ipaddress.ip_address(raw_ip.split("%", 1)[0])
+                reason = _is_restricted_ip(ip_obj, allow_local=allow_local)
+                if reason:
+                    return {"valid": False, "reason": f"Host {host} resolved to restricted address ({reason})"}
+                resolved_ips.append(str(ip_obj))
 
         source_type = "AUTHORIZED_CCTV" if parsed.scheme in ("rtsp", "rtsps") else "LIVE_CAMERA"
-        return {"valid": True, "source_type": source_type, "target": s}
+        return {
+            "valid": True,
+            "source_type": source_type,
+            "target": s,
+            "redacted_source": redact_stream_url(s),
+            "resolved_ips": resolved_ips,
+        }
 
     # Local recorded file
     p = Path(s)
     if not p.is_file():
-        return {"valid": False, "reason": f"Video file not found: {s}"}
-    return {"valid": True, "source_type": "RECORDED_VIDEO", "target": str(p.resolve())}
+        return {"valid": False, "reason": f"Video file not found: {redact_stream_url(s)}"}
+    return {"valid": True, "source_type": "RECORDED_VIDEO", "target": str(p.resolve()), "redacted_source": str(p.name)}
 
 
 def inspect_video_source(source: str, allow_local: bool = False, max_frames: int = 10) -> Dict[str, Any]:
@@ -100,7 +163,7 @@ def inspect_video_source(source: str, allow_local: bool = False, max_frames: int
 
     cap = cv2.VideoCapture(check["target"])
     if not cap.isOpened():
-        return {"ok": False, "status": "CAMERA_OR_FILE_UNAVAILABLE", "error": f"Failed to open {source}"}
+        return {"ok": False, "status": "CAMERA_OR_FILE_UNAVAILABLE", "error": f"Failed to open {check.get('redacted_source', redact_stream_url(source))}"}
 
     frames_read = 0
     quality_samples = []
@@ -200,7 +263,7 @@ def run_worker(
 
     cap = cv2.VideoCapture(check["target"])
     if not cap.isOpened():
-        return {"ok": False, "status": "CAMERA_OR_FILE_UNAVAILABLE", "error": f"Failed to open {source}"}
+        return {"ok": False, "status": "CAMERA_OR_FILE_UNAVAILABLE", "error": f"Failed to open {check.get('redacted_source', redact_stream_url(source))}"}
 
     processed = 0
     dropped = 0
