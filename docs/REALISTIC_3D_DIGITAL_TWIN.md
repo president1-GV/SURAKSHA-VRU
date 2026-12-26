@@ -1,0 +1,58 @@
+# SURAKSHA-VRU — Realistic 3D Indian Intersection Digital Twin
+
+**Branch:** `feat/realistic-3d-digital-twin-reconstruction` (base `origin/main` `55b50e7`)  
+**Scope:** Reconstruct `/dashboard/simulation` (and shared `/dashboard/sandbox` viewport) from primitive untextured blocks into a modular, pooled PBR Indian urban intersection digital twin while preserving all SUMO/TraCI telemetry, TTC/PET math, V2X solar beacons, Supabase persistence, SSR safety (`dynamic(..., { ssr: false })`), and PR #43 model metrics.
+
+## 1. Repository Audit Summary (Pre-Upgrade)
+- **Active Frontend:** `suraksha-app/` (Next.js `16.5.3`, React `19.3.1`, Three.js `0.188.0`, Tailwind v4).
+- **Root Cause of Flat/Blocky Appearance:** `origin/main`'s `DigitalTwin3D.tsx` (873 lines) used untextured `BoxGeometry` buildings, flat asphalt planes, sphere-on-stick trees, static cylinder pedestrians, and boxy vehicles without PBR maps, wheel rotation, or walk animation, and rebuilt every actor mesh (`disposeGroup(s.actorsGroup)`) on every simulation tick.
+- **Coordinate Verification:** Verified directly against `suraksha-app/public/pipeline/digital_twin_telemetry.json` (`t=5.2s`): eastbound traffic (`angle=90°`) occupies `y = -1.6 / -4.8` (`z = +1.6 / +4.8`, LHT south lanes), westbound traffic (`angle=270°`) occupies `y = +1.6 / +4.8` (`z = -1.6 / -4.8`, LHT north lanes), and pedestrians cross northbound/southbound inside the `7.2m` N–S crosswalk corridor (`x ∈ [-3.6, +3.6]`). Stop bars align at `x = -4.35` (eastbound) and `x = +4.35` (westbound).
+
+## 2. Engine Selection & Justification
+- **Selected Engine:** **Native Three.js `0.188.0`** (already installed; zero new paid or peer-conflicting dependencies).
+- **Why not React Three Fiber:** Avoids React `19.3.1` peer-dependency churn and preserves direct imperative control over `InstancedMesh`, pooled `ActorRig` transforms, `PMREMGenerator` environment maps (wrapped in `try/catch` for software WebGL fallback), `ACESFilmicToneMapping`, dynamic shadow-map tiers, and deterministic GPU resource disposal.
+- **Preserved Traffic Backend:** Real **Eclipse SUMO `1.29.0` + TraCI `1.29.0`** replay (`digital_twin_telemetry.json`) and deterministic in-browser `S01`–`S25` engine (`digital-twin-engine.ts`) remain strictly separated from rendering.
+
+## 3. Architecture
+```text
+Deterministic Simulation State (SUMO 1.29 + TraCI OR S01–S25 Engine)
+        │  (position, heading, speed, yielding, occlusion, TTC, PET, riskState)
+        ▼
+DigitalTwin3D.tsx (dynamic ssr:false, Pooled WebGL + ACESFilmic + PMREM)
+  ├── pbr-textures.ts       → Procedural Canvas PBR albedo/bump/roughness/emissive maps & signage
+  ├── indian-environment.ts → Indian urban intersection, instanced kerbs, 8 buildings, bus shelter,
+  │                           V2X edge unit + dome cam + solar flashing crossing beacons, trees, sky, rain
+  └── indian-actors.ts      → Pooled articulated rigs (neutral pedestrian silhouettes, motorcycles
+                              w/ mirrors + riders, scooters, autos, buses, cars, bicycles, trucks)
+        │
+        ▼
+Live Performance Telemetry (renderer.info → FPS, Frame ms, Draw calls, Triangles, Pooled rigs)
+```
+
+## 4. Modified & Added Files
+- `suraksha-app/src/components/digital-twin/pbr-textures.ts` *(added)*
+- `suraksha-app/src/components/digital-twin/indian-environment.ts` *(added + V2X edge unit & solar beacons restored)*
+- `suraksha-app/src/components/digital-twin/indian-actors.ts` *(added + motorcycle mirrors, step-through `scooter`, braking pitch-dive, neutral non-demographic pedestrian variants)*
+- `suraksha-app/src/components/digital-twin/DigitalTwin3D.tsx` *(upgraded + `beaconMats` + `PEDESTRIAN AHEAD` V2X advisory + `try/catch` PMREM)*
+- `suraksha-app/src/app/dashboard/simulation/page.tsx` *(upgraded + preserved `dynamic({ ssr: false })` & PR #43 `640px` GPU metrics)*
+- `docs/REALISTIC_3D_DIGITAL_TWIN.md` *(updated)*
+
+## 5. 3D Asset Inventory, Licensing & Ethical Representation
+All procedural textures, signage, buildings, vegetation, vehicles, and articulated pedestrian rigs are **100% original project-owned HTML5 Canvas + Three.js assets** (zero third-party copyrighted models, zero CDN hotlinks).
+- **Ethical Representation:** Pedestrian height/attire/backpack variations are purely deterministic non-demographic silhouettes (`seed % 3`); zero age, gender, identity, or vulnerability inference is performed from appearance.
+- **Provenance Separation:** Every view displays `SIMULATION` / `SIMULATION ONLY` and saves exclusively to `simulation_runs` / `simulation_events` (separate from real `risk_events`).
+- **Atmosphere Assumption:** Toolbar `Atmosphere` (`Clear Day`, `Morning`, `Evening`, `Night`, `Rain`, `Fog`) alters **visual PBR lighting, sky dome, fog, streetlights, headlight cones, and wet-road roughness only**. Physical sensing degradation (`DEGRADED`) is driven by scenarios `S07`/`S08` or the `Visibility` selector.
+
+## 6. Preserved Views & Upgraded Controls
+- **All 7 views preserved on the same simulation state:** `SUMO 3D Iso` (unobstructed south plaza sightline), `Street Crossing`, `Driver / Ego HUD`, `Top-Down SUMO`, `Mumbai CCTV`, `Free Orbit`, and `2.5D SVG`.
+- **Upgraded overlays & controls:** `Atmosphere`, `Q: High/Med/Low` quality tiers, `Dist` separation line + badge, `IDs` track labels, `Fullscreen`, live measured `FPS`/`Frame ms`/`Draw calls`/`Tris`/`Pooled`, restored V2X solar flashing beacons & `⚠ PEDESTRIAN AHEAD` (`SIMULATED V2X`) banner.
+- **Preserved controls:** `Real SUMO + TraCI Trace` / `Interactive S01–S15`, `S01`–`S25`, `Pause`/`Resume`/`Start`, `Step`, `Stop`, `Reset`, `Save to Supabase`, `Trails`, `Forecast`, `Cones`, `InterSim`, speed/flow/TTC threshold sliders, `Visibility`, `Random Seed`.
+
+## 7. Known Limitations
+- Vehicle dynamics are kinematic/SUMO-trajectory-driven (no rigid-body suspension or tyre-slip physics; visual braking pitch-dive is a cue driven by `yielding`).
+- Procedural buildings and vehicles prioritize browser performance and recognizability; Draco-compressed Blender GLB assets can drop in later behind the `ActorRig` interface.
+- Software/headless WebGL renderers report lower FPS than desktop GPUs; verify live metrics on your target hardware.
+
+## 8. Deployment & Rollback
+- **Preview-First:** Deploy as a **Vercel Preview** from PR branch and verify visually + functionally before requesting owner approval to merge/promote to production.
+- **Production Rollback Point:** `dpl_7ip86nPdwFbsYsD5hbE4iBxT3n4L` (`55b50e75`).
