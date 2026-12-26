@@ -441,15 +441,15 @@ export function simulateCityEmergencyAt(
 
   // State tracked deterministically across fixed timesteps
   let px = sc.vehStartX
-  let py = sc.vehLaneY
+  const py = sc.vehLaneY
   let pSpeed = targetPrimarySpeed
   let pYielding = false
-  let pTraj: Array<[number, number]> = []
+  const pTraj: Array<[number, number]> = []
 
-  let pedX = 0
+  const pedX = 0
   let pedY = sc.pedStartY
   let pedSpeed = sc.pedSpeedMps
-  let pedTraj: Array<[number, number]> = []
+  const pedTraj: Array<[number, number]> = []
 
   let incidentOccurred = false
   let avoidanceSucceeded = false
