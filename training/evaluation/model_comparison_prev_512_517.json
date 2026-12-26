@@ -1,0 +1,200 @@
+{
+  "evaluated_at": "2026-12-25T05:29:05.687463+00:00",
+  "test_split": "datasets/testing/ (strictly held-out sequence groups)",
+  "baseline": {
+    "label": "Pretrained YOLOv8n (COCO baseline)",
+    "model_path": "models\\pretrained\\yolov8n.pt",
+    "model_size_mb": 6.55,
+    "test_images_evaluated": 200,
+    "imgsz": 512,
+    "conf_threshold": 0.25,
+    "iou_threshold": 0.5,
+    "overall": {
+      "precision_micro": 0.618,
+      "recall_micro": 0.1982,
+      "f1_micro": 0.3001,
+      "mAP50_native": null,
+      "mAP50_95_native": null,
+      "tp": 589,
+      "fp": 364,
+      "fn": 2383,
+      "avg_latency_ms": 55.91,
+      "fps": 17.88
+    },
+    "per_class": {
+      "pedestrian": {
+        "gt_count": 509,
+        "tp": 114,
+        "fp": 197,
+        "fn": 395,
+        "precision": 0.3666,
+        "recall": 0.224,
+        "f1": 0.278
+      },
+      "motorcycle": {
+        "gt_count": 584,
+        "tp": 113,
+        "fp": 17,
+        "fn": 471,
+        "precision": 0.8692,
+        "recall": 0.1935,
+        "f1": 0.3165
+      },
+      "bicycle": {
+        "gt_count": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "auto_rickshaw": {
+        "gt_count": 165,
+        "tp": 0,
+        "fp": 0,
+        "fn": 165,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "car": {
+        "gt_count": 705,
+        "tp": 272,
+        "fp": 70,
+        "fn": 433,
+        "precision": 0.7953,
+        "recall": 0.3858,
+        "f1": 0.5196
+      },
+      "bus": {
+        "gt_count": 183,
+        "tp": 42,
+        "fp": 19,
+        "fn": 141,
+        "precision": 0.6885,
+        "recall": 0.2295,
+        "f1": 0.3443
+      },
+      "truck": {
+        "gt_count": 222,
+        "tp": 48,
+        "fp": 61,
+        "fn": 174,
+        "precision": 0.4404,
+        "recall": 0.2162,
+        "f1": 0.29
+      },
+      "two_wheeler_rider": {
+        "gt_count": 604,
+        "tp": 0,
+        "fp": 0,
+        "fn": 604,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    }
+  },
+  "finetuned": {
+    "label": "Fine-Tuned SURAKSHA-VRU YOLOv8n",
+    "model_path": "models\\trained\\suraksha_vru_yolov8n_50ep_gpu.pt",
+    "model_size_mb": 6.48,
+    "test_images_evaluated": 200,
+    "imgsz": 512,
+    "conf_threshold": 0.25,
+    "iou_threshold": 0.5,
+    "overall": {
+      "precision_micro": 0.7416,
+      "recall_micro": 0.3631,
+      "f1_micro": 0.4875,
+      "mAP50_native": 0.389,
+      "mAP50_95_native": 0.2396,
+      "tp": 1079,
+      "fp": 376,
+      "fn": 1893,
+      "avg_latency_ms": 58.94,
+      "fps": 16.97
+    },
+    "per_class": {
+      "pedestrian": {
+        "gt_count": 509,
+        "tp": 114,
+        "fp": 31,
+        "fn": 395,
+        "precision": 0.7862,
+        "recall": 0.224,
+        "f1": 0.3486
+      },
+      "motorcycle": {
+        "gt_count": 584,
+        "tp": 249,
+        "fp": 73,
+        "fn": 335,
+        "precision": 0.7733,
+        "recall": 0.4264,
+        "f1": 0.5497
+      },
+      "bicycle": {
+        "gt_count": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "auto_rickshaw": {
+        "gt_count": 165,
+        "tp": 69,
+        "fp": 32,
+        "fn": 96,
+        "precision": 0.6832,
+        "recall": 0.4182,
+        "f1": 0.5188
+      },
+      "car": {
+        "gt_count": 705,
+        "tp": 304,
+        "fp": 95,
+        "fn": 401,
+        "precision": 0.7619,
+        "recall": 0.4312,
+        "f1": 0.5507
+      },
+      "bus": {
+        "gt_count": 183,
+        "tp": 65,
+        "fp": 37,
+        "fn": 118,
+        "precision": 0.6373,
+        "recall": 0.3552,
+        "f1": 0.4561
+      },
+      "truck": {
+        "gt_count": 222,
+        "tp": 68,
+        "fp": 42,
+        "fn": 154,
+        "precision": 0.6182,
+        "recall": 0.3063,
+        "f1": 0.4096
+      },
+      "two_wheeler_rider": {
+        "gt_count": 604,
+        "tp": 210,
+        "fp": 66,
+        "fn": 394,
+        "precision": 0.7609,
+        "recall": 0.3477,
+        "f1": 0.4773
+      }
+    }
+  },
+  "delta": {
+    "precision_micro": 0.1236,
+    "recall_micro": 0.1649,
+    "f1_micro": 0.1874
+  },
+  "comparison_chart": "training\\evaluation\\model_comparison.png"
+}
