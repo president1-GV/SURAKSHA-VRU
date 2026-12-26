@@ -26,6 +26,12 @@ export interface PbrTextureBundle {
   signBakery: THREE.CanvasTexture
   signSchool: THREE.CanvasTexture
   signBusStop: THREE.CanvasTexture
+  signHospital: THREE.CanvasTexture
+  signPolice: THREE.CanvasTexture
+  signSuperMarket: THREE.CanvasTexture
+  ambulanceSide: THREE.CanvasTexture
+  policeSide: THREE.CanvasTexture
+  helipadMap: THREE.CanvasTexture
   roadSignCrossing: THREE.CanvasTexture
   roadSignSchool: THREE.CanvasTexture
   roadSignSpeed30: THREE.CanvasTexture
@@ -531,6 +537,26 @@ export function createPbrTextureBundle(): PbrTextureBundle {
   const signBakery = createSignBoard('#7f1d1d', '#fef2f2', 'CITY BAKERY', 'CAKES · BREAD · JUICE', '#fecaca')
   const signSchool = createSignBoard('#1e40af', '#ffffff', 'VIDYA PUBLIC SCHOOL', 'SAFE CROSSING ZONE', '#facc15')
   const signBusStop = createSignBoard('#15803d', '#ffffff', 'BUS STOP · 304', 'DADAR — ANDHERI CORRIDOR', '#bbf7d0')
+  const signHospital = createSignBoard('#ffffff', '#b91c1c', 'CITY HOSPITAL ✚', 'TRAUMA CENTRE · EMERGENCY 24×7', '#dc2626')
+  const signPolice = createSignBoard('#1e3a8a', '#ffffff', 'TRAFFIC POLICE', 'CHOWKI · SECTOR 4', '#facc15')
+  const signSuperMarket = createSignBoard('#065f46', '#fef3c7', 'APNA BAZAAR', 'SUPER MARKET · GROCERY', '#34d399')
+  const ambulanceSide = createSignBoard('#f8fafc', '#b91c1c', 'AMBULANCE 108', '✚ EMERGENCY MEDICAL ✚', '#dc2626')
+  const policeSide = createSignBoard('#1e3a8a', '#fef08a', 'TRAFFIC POLICE', 'PATROL · EMERGENCY', '#ffffff')
+  const [hc, hctx] = makeCanvas(256, 256)
+  hctx.fillStyle = '#334155'
+  hctx.fillRect(0, 0, 256, 256)
+  hctx.strokeStyle = '#facc15'
+  hctx.lineWidth = 14
+  hctx.beginPath()
+  hctx.arc(128, 128, 96, 0, Math.PI * 2)
+  hctx.stroke()
+  hctx.fillStyle = '#f8fafc'
+  hctx.font = 'bold 124px Arial, sans-serif'
+  hctx.textAlign = 'center'
+  hctx.textBaseline = 'middle'
+  hctx.fillText('H', 128, 134)
+  const helipadMap = new THREE.CanvasTexture(hc)
+  helipadMap.colorSpace = THREE.SRGBColorSpace
   const busLedBoard = createSignBoard('#090d14', '#fbbf24', 'M-14 DADAR STN', 'VIA CROSSING RD', '#334155')
 
   const roadSignCrossing = createRoadSign('crossing')
@@ -543,6 +569,7 @@ export function createPbrTextureBundle(): PbrTextureBundle {
     asphaltMap, asphaltBump, paverMap, paverBump, grassMap, kerbMap, barkMap, barkBump,
     facadeApartment, facadeCommercial, facadeOffice, facadeSchool, facadeBrickShop, facadeNightMask,
     signMedical, signChai, signAutoCare, signBakery, signSchool, signBusStop,
+    signHospital, signPolice, signSuperMarket, ambulanceSide, policeSide, helipadMap,
     roadSignCrossing, roadSignSchool, roadSignSpeed30, roadSignStop, busLedBoard, slowStencil,
   ]
 
@@ -550,6 +577,7 @@ export function createPbrTextureBundle(): PbrTextureBundle {
     asphaltMap, asphaltBump, paverMap, paverBump, grassMap, kerbMap, barkMap, barkBump,
     facadeApartment, facadeCommercial, facadeOffice, facadeSchool, facadeBrickShop, facadeNightMask,
     signMedical, signChai, signAutoCare, signBakery, signSchool, signBusStop,
+    signHospital, signPolice, signSuperMarket, ambulanceSide, policeSide, helipadMap,
     roadSignCrossing, roadSignSchool, roadSignSpeed30, roadSignStop, busLedBoard, slowStencil,
     dispose: () => all.forEach((t) => t.dispose()),
   }

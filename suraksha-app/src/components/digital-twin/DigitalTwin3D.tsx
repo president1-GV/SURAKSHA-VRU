@@ -9,11 +9,17 @@ import { buildIndianEnvironment, type BuiltEnvironment } from './indian-environm
 import { createActorRig, type ActorRig } from './indian-actors'
 
 export type CameraPreset =
+  | 'city_overview'
   | 'iso_sumo'
   | 'street_crossing'
+  | 'pedestrian_pov'
   | 'driver_hud'
-  | 'top_down'
   | 'mumbai_cctv'
+  | 'accident_scene'
+  | 'ambulance_follow'
+  | 'congestion_view'
+  | 'hospital_view'
+  | 'top_down'
   | 'free_orbit'
 
 export type AtmospherePreset = 'auto' | 'clear_day' | 'morning' | 'evening' | 'night' | 'rain' | 'fog'
@@ -41,6 +47,8 @@ export interface Twin3DActor {
   predictedPath: Array<{ horizonS: number; x: number; y: number }>
   occluded: boolean
   yielding?: boolean
+  incidentAffected?: boolean
+  emergencyLightsOn?: boolean
 }
 
 export interface DigitalTwin3DProps {
@@ -64,6 +72,15 @@ export interface DigitalTwin3DProps {
   showRelationColors: boolean
   showDistanceLine?: boolean
   showTrackLabels?: boolean
+  ambulanceRoute?: Array<[number, number]>
+  showAmbulanceRoute?: boolean
+  diversionRoute?: Array<[number, number]>
+  showDiversionRoute?: boolean
+  barriersDeployed?: boolean
+  incidentPoint?: { x: number; y: number } | null
+  closureActive?: boolean
+  congestionActive?: boolean
+  showCongestionHeatmap?: boolean
   selectedTrackId?: string | null
   onSelectTrack?: (id: string) => void
   onPerfStats?: (stats: PerfStats) => void
@@ -179,7 +196,17 @@ export function DigitalTwin3D({
   showRelationColors,
   showDistanceLine = true,
   showTrackLabels = true,
+  ambulanceRoute,
+  showAmbulanceRoute = true,
+  diversionRoute,
+  showDiversionRoute = true,
+  barriersDeployed = false,
+  incidentPoint = null,
+  closureActive = false,
+  congestionActive = false,
+  showCongestionHeatmap = true,
   selectedTrackId,
+  onSelectTrack,
   onPerfStats,
 }: DigitalTwin3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -240,6 +267,30 @@ export function DigitalTwin3D({
 
     const camera = new THREE.PerspectiveCamera(44, width / height, 0.25, 290)
     camera.position.set(-7, 16.5, 25.5)
+
+    // Raycaster for interactive click-to-select vehicles/pedestrians/ambulances
+    const raycaster = new THREE.Raycaster()
+    const pointer = new THREE.Vector2()
+    const onCanvasClick = (ev: MouseEvent) => {
+      const sNow = sceneRef.current
+      if (!sNow) return
+      const rect = renderer.domElement.getBoundingClientRect()
+      pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1
+      pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1
+      raycaster.setFromCamera(pointer, camera)
+      const hits = raycaster.intersectObjects(sNow.actorsGroup.children, true)
+      for (const h of hits) {
+        let obj: THREE.Object3D | null = h.object
+        while (obj) {
+          if (obj.userData?.trackId) {
+            onSelectTrack?.(String(obj.userData.trackId))
+            return
+          }
+          obj = obj.parent
+        }
+      }
+    }
+    renderer.domElement.addEventListener('click', onCanvasClick)
 
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
@@ -371,6 +422,7 @@ export function DigitalTwin3D({
     return () => {
       cancelAnimationFrame(rafId)
       ro.disconnect()
+      renderer.domElement.removeEventListener('click', onCanvasClick)
       rigPool.forEach((rig) => rig.dispose())
       rigPool.clear()
       env.dispose()
@@ -411,29 +463,51 @@ export function DigitalTwin3D({
     if (!s) return
     const { camera, controls } = s
     switch (cameraPreset) {
+      case 'city_overview':
+        // Aerial miniature Indian city district showing Hospital, Park, Main Arterial & Bypass
+        camera.position.set(-34, 48, 52)
+        controls.target.set(-2, 0, -4)
+        break
       case 'iso_sumo':
-        // Framed cleanly through the south pedestrian plaza — zero foreground building obstruction!
         camera.position.set(-7, 16.5, 25.5)
         controls.target.set(0, 1.2, -2.5)
         break
       case 'street_crossing':
-        // Unobstructed pedestrian sidewalk-level perspective facing the zebra crossing
         camera.position.set(-7.6, 2.3, 8.8)
         controls.target.set(1.2, 1.25, -1.2)
+        break
+      case 'pedestrian_pov':
+        // Grounded pedestrian eye-level perspective looking east down main carriageway
+        camera.position.set(1.2, 1.65, 6.2)
+        controls.target.set(-14, 1.25, 0.5)
         break
       case 'driver_hud':
         camera.position.set(-18, 2.2, 0.2)
         controls.target.set(4, 1.1, 0)
         break
       case 'top_down':
-        // Keep road axis horizontal (Z offset only) for clean traffic-engineering plan view
-        camera.position.set(0, 46, 0.08)
+        camera.position.set(0, 48, 0.08)
         controls.target.set(0, 0, 0)
         break
       case 'mumbai_cctv':
-        // Elevated corner pole mount clear of the apartment facade
         camera.position.set(17.5, 11.8, 12.2)
         controls.target.set(-1.5, 1.0, -1.0)
+        break
+      case 'accident_scene':
+        camera.position.set(-9.5, 8.2, 12.5)
+        controls.target.set(0, 1.0, 1.2)
+        break
+      case 'ambulance_follow':
+        camera.position.set(-46, 12.5, -12)
+        controls.target.set(-30, 1.0, -24)
+        break
+      case 'congestion_view':
+        camera.position.set(-42, 14.5, 18)
+        controls.target.set(-12, 0.8, 1.5)
+        break
+      case 'hospital_view':
+        camera.position.set(-22, 16, -12)
+        controls.target.set(-39, 5.0, -34)
         break
       case 'free_orbit':
         break
@@ -655,6 +729,60 @@ export function DigitalTwin3D({
       s.overlayGroup.add(ring)
     }
 
+    // Toggle dynamic emergency response & congestion props
+    s.env.barriersGroup.visible = barriersDeployed
+    s.env.incidentPerimeter.visible = Boolean(incidentPoint)
+    if (incidentPoint) {
+      const [ipx, ipz] = toThree(incidentPoint.x, incidentPoint.y, crossingX)
+      s.env.incidentPerimeter.position.set(ipx, 0.09, ipz)
+    }
+    s.env.closureZoneMesh.visible = closureActive
+    s.env.congestionHeatMesh.visible = congestionActive && showCongestionHeatmap
+
+    // Ambulance route polyline (connected hospital loop!)
+    if (showAmbulanceRoute && ambulanceRoute && ambulanceRoute.length >= 2) {
+      const rPts = ambulanceRoute.map(([rx, ry]) => {
+        const [lx, lz] = toThree(rx, ry, crossingX)
+        return new THREE.Vector3(lx, 0.22, lz)
+      })
+      const rLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(rPts),
+        new THREE.LineDashedMaterial({ color: 0x06b6d4, dashSize: 1.2, gapSize: 0.65 })
+      )
+      rLine.computeLineDistances()
+      s.overlayGroup.add(rLine)
+    }
+
+    // Bypass diversion polyline (active during FULL_ROAD_CLOSURE)
+    if (showDiversionRoute && diversionRoute && diversionRoute.length >= 2) {
+      const dPts = diversionRoute.map(([dx, dy]) => {
+        const [lx, lz] = toThree(dx, dy, crossingX)
+        return new THREE.Vector3(lx, 0.22, lz)
+      })
+      const dLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(dPts),
+        new THREE.LineDashedMaterial({ color: 0xf59e0b, dashSize: 1.2, gapSize: 0.65 })
+      )
+      dLine.computeLineDistances()
+      s.overlayGroup.add(dLine)
+    }
+
+    // Dynamic actor tracking for Ambulance Follow & Accident Scene cameras
+    if (cameraPreset === 'ambulance_follow') {
+      const amb = actors.find((a) => a.className === 'ambulance')
+      if (amb) {
+        const [ax, az] = toThree(amb.x, amb.y, crossingX)
+        s.camera.position.set(ax - 11, 10.5, az + 12)
+        s.controls.target.set(ax, 1.2, az)
+        s.controls.update()
+      }
+    } else if (cameraPreset === 'accident_scene' && incidentPoint) {
+      const [ix, iz] = toThree(incidentPoint.x, incidentPoint.y, crossingX)
+      s.camera.position.set(ix - 9.5, 8.2, iz + 11.5)
+      s.controls.target.set(ix, 1.0, iz)
+      s.controls.update()
+    }
+
     // Follow approaching motorcycle in Driver / Ego HUD view
     if (darkHud && egoActor) {
       const [ex, ez] = toThree(egoActor.x, egoActor.y, crossingX)
@@ -662,7 +790,7 @@ export function DigitalTwin3D({
       s.controls.target.set(Math.max(2, ex + 14), 1.0, ez)
       s.controls.update()
     }
-  }, [actors, crossingX, ewPhase, conflictDetected, riskState, visibility, atmosphere, quality, occlusionEnabled, cameraPreset, showTrajectories, showPredictedPaths, showSignalCones, showRelationColors, showDistanceLine, showTrackLabels, selectedTrackId, onPerfStats])
+  }, [actors, crossingX, ewPhase, conflictDetected, riskState, visibility, atmosphere, quality, occlusionEnabled, cameraPreset, showTrajectories, showPredictedPaths, showSignalCones, showRelationColors, showDistanceLine, showTrackLabels, ambulanceRoute, showAmbulanceRoute, diversionRoute, showDiversionRoute, barriersDeployed, incidentPoint, closureActive, congestionActive, showCongestionHeatmap, selectedTrackId, onSelectTrack, onPerfStats])
 
   if (webglError) {
     return (
