@@ -14,6 +14,8 @@ export interface ActorRigState {
   speedMps: number
   occluded: boolean
   yielding?: boolean
+  incidentAffected?: boolean
+  emergencyLightsOn?: boolean
 }
 
 export interface ActorRig {
@@ -30,10 +32,14 @@ export interface ActorRig {
   headLightCone?: THREE.Mesh
   brakeLightMats: THREE.MeshBasicMaterial[]
   headLightMats: THREE.MeshBasicMaterial[]
+  emergencyRedMat?: THREE.MeshBasicMaterial
+  emergencyBlueMat?: THREE.MeshBasicMaterial
+  incidentHalo?: THREE.Mesh
   opacityMats: THREE.Material[]
   labelSprite?: THREE.Sprite
   wheelAngle: number
   gaitPhase: number
+  flashPhase: number
   update: (state: ActorRigState, dt: number, isLowLight: boolean, isDarkHud: boolean, showLabels: boolean) => void
   dispose: () => void
 }
@@ -153,9 +159,13 @@ export function createActorRig(
 ): ActorRig {
   const seed = hashId(trackId)
   const root = new THREE.Group()
+  root.userData.trackId = trackId
   const wheels: THREE.Object3D[] = []
   const brakeLightMats: THREE.MeshBasicMaterial[] = []
   const headLightMats: THREE.MeshBasicMaterial[] = []
+  let emergencyRedMat: THREE.MeshBasicMaterial | undefined
+  let emergencyBlueMat: THREE.MeshBasicMaterial | undefined
+  let incidentHalo: THREE.Mesh | undefined
   const opacityMats: THREE.Material[] = []
   let wheelRadius = 0.32
   let leftLeg: THREE.Object3D | undefined
@@ -299,6 +309,163 @@ export function createActorRig(
     rightArm = makeArm(0.24)
     torso.add(leftArm, rightArm)
     bodyGrp.add(torso)
+
+    // Non-graphic safety halo ring displayed only during incident state (no blood / no graphic imagery)
+    incidentHalo = new THREE.Mesh(
+      new THREE.RingGeometry(0.75, 1.05, 24),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+    )
+    incidentHalo.rotation.x = -Math.PI / 2
+    incidentHalo.position.y = 0.1
+    incidentHalo.visible = false
+    root.add(incidentHalo)
+  } else if (className === 'ambulance') {
+    // Recognizable Indian 108 Emergency Ambulance with flashing Red/Blue roof beacons
+    wheelRadius = 0.36
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.22 })
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.36 })
+    const sideDecal = new THREE.MeshStandardMaterial({ map: tex.ambulanceSide, roughness: 0.32 })
+
+    const box = new THREE.Mesh(new THREE.BoxGeometry(4.9, 1.82, 2.02), whiteMat)
+    box.position.set(-0.35, 1.32, 0)
+    box.castShadow = true
+    box.receiveShadow = true
+    root.add(box)
+    // Red reflective waist stripe
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.94, 0.2, 2.06), redMat)
+    stripe.position.set(-0.35, 0.96, 0)
+    root.add(stripe)
+    // Side decals
+    for (const side of [-1, 1]) {
+      const decal = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.72), sideDecal)
+      decal.position.set(-0.45, 1.56, side * 1.02)
+      decal.rotation.y = side > 0 ? 0 : Math.PI
+      root.add(decal)
+    }
+    // Forward cab & windshield
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.05, 1.92), whiteMat)
+    cab.position.set(2.35, 0.92, 0)
+    cab.castShadow = true
+    root.add(cab)
+    const ws = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.68, 1.72), glassMat)
+    ws.position.set(2.12, 1.56, 0)
+    ws.rotation.z = 0.22
+    root.add(ws)
+    // Alternating Red/Blue Lightbar on roof
+    emergencyRedMat = new THREE.MeshBasicMaterial({ color: 0xff2222 })
+    emergencyBlueMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6 })
+    const lbR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.56), emergencyRedMat)
+    lbR.position.set(1.35, 2.34, -0.36)
+    const lbB = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.56), emergencyBlueMat)
+    lbB.position.set(1.35, 2.34, 0.36)
+    root.add(lbR, lbB)
+    // 4 spinning wheels
+    for (const wx of [-1.72, 1.78]) {
+      for (const wz of [-0.98, 0.98]) {
+        const w = buildWheel(wheelRadius, 0.24, tireMat, rimMat)
+        w.position.set(wx, wheelRadius, wz)
+        wheels.push(w)
+        root.add(w)
+      }
+    }
+    const hlMat = new THREE.MeshBasicMaterial({ color: 0xffffff })
+    headLightMats.push(hlMat)
+    const blMat = new THREE.MeshBasicMaterial({ color: 0x991b1b })
+    brakeLightMats.push(blMat)
+    for (const lz of [-0.66, 0.66]) {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.3), hlMat)
+      hl.position.set(2.94, 0.72, lz)
+      root.add(hl)
+      const bl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.28), blMat)
+      bl.position.set(-2.82, 0.78, lz)
+      root.add(bl)
+    }
+    headLightCone = buildHeadlightCone(12.5, 3.0, 2.96, 0.75)
+    root.add(headLightCone)
+  } else if (className === 'police') {
+    // Indian Traffic Police Patrol SUV with flashing beacon bar
+    wheelRadius = 0.34
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.35 })
+    const navyMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.38 })
+    const sideDecal = new THREE.MeshStandardMaterial({ map: tex.policeSide, roughness: 0.35 })
+
+    const base = new THREE.Mesh(new THREE.BoxGeometry(4.45, 0.78, 1.88), whiteMat)
+    base.position.set(0, 0.68, 0)
+    base.castShadow = true
+    root.add(base)
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(4.48, 0.2, 1.9), navyMat)
+    belt.position.set(0, 0.82, 0)
+    root.add(belt)
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.72, 1.72), whiteMat)
+    cabin.position.set(-0.32, 1.38, 0)
+    cabin.castShadow = true
+    root.add(cabin)
+    const win = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.5, 1.76), glassMat)
+    win.position.set(-0.32, 1.36, 0)
+    root.add(win)
+    for (const side of [-1, 1]) {
+      const d = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.44), sideDecal)
+      d.position.set(-0.2, 0.78, side * 0.96)
+      d.rotation.y = side > 0 ? 0 : Math.PI
+      root.add(d)
+    }
+    emergencyRedMat = new THREE.MeshBasicMaterial({ color: 0xff2222 })
+    emergencyBlueMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6 })
+    const lbR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.5), emergencyRedMat)
+    lbR.position.set(-0.08, 1.84, -0.3)
+    const lbB = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.5), emergencyBlueMat)
+    lbB.position.set(-0.08, 1.84, 0.3)
+    root.add(lbR, lbB)
+    for (const wx of [-1.42, 1.38]) {
+      for (const wz of [-0.92, 0.92]) {
+        const w = buildWheel(wheelRadius, 0.24, tireMat, rimMat)
+        w.position.set(wx, wheelRadius, wz)
+        wheels.push(w)
+        root.add(w)
+      }
+    }
+    const blMat = new THREE.MeshBasicMaterial({ color: 0x991b1b })
+    brakeLightMats.push(blMat)
+    for (const lz of [-0.65, 0.65]) {
+      const bl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.28), blMat)
+      bl.position.set(-2.24, 0.74, lz)
+      root.add(bl)
+    }
+    headLightCone = buildHeadlightCone(11.0, 2.7, 2.26, 0.7)
+    root.add(headLightCone)
+  } else if (className === 'suv') {
+    wheelRadius = 0.36
+    const cColor = useRelation ? relColor : 0x334155
+    const bodyMat = new THREE.MeshStandardMaterial({ color: cColor, roughness: 0.28, metalness: 0.52 })
+    const base = new THREE.Mesh(new THREE.BoxGeometry(4.65, 0.78, 1.92), bodyMat)
+    base.position.set(0, 0.7, 0)
+    base.castShadow = true
+    base.receiveShadow = true
+    root.add(base)
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.74, 1.76), bodyMat)
+    cabin.position.set(-0.36, 1.4, 0)
+    cabin.castShadow = true
+    root.add(cabin)
+    const glassWrap = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.5, 1.8), glassMat)
+    glassWrap.position.set(-0.36, 1.38, 0)
+    root.add(glassWrap)
+    for (const wx of [-1.46, 1.44]) {
+      for (const wz of [-0.95, 0.95]) {
+        const w = buildWheel(wheelRadius, 0.25, tireMat, rimMat)
+        w.position.set(wx, wheelRadius, wz)
+        wheels.push(w)
+        root.add(w)
+      }
+    }
+    const blMat = new THREE.MeshBasicMaterial({ color: 0x991b1b })
+    brakeLightMats.push(blMat)
+    for (const lz of [-0.68, 0.68]) {
+      const bl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.3), blMat)
+      bl.position.set(-2.34, 0.78, lz)
+      root.add(bl)
+    }
+    headLightCone = buildHeadlightCone(11.5, 2.8, 2.34, 0.72)
+    root.add(headLightCone)
   } else if (className === 'motorcycle' || className === 'scooter' || className === 'bicycle') {
     const isMoto = className === 'motorcycle'
     const isScooter = className === 'scooter'
@@ -697,10 +864,44 @@ export function createActorRig(
 
   let wheelAngle = 0
   let gaitPhase = (seed % 100) * 0.0628
+  let flashPhase = 0
 
   const update = (state: ActorRigState, dt: number, isLowLight: boolean, isDarkHud: boolean, showLabels: boolean) => {
     root.rotation.y = (state.headingDeg * Math.PI) / 180
     labelSprite.visible = showLabels && !isDarkHud
+
+    // Alternating Red/Blue emergency strobe for ambulance & police patrol
+    if (emergencyRedMat && emergencyBlueMat) {
+      if (state.emergencyLightsOn) {
+        flashPhase += dt * 9.0
+        const redOn = Math.sin(flashPhase) >= 0
+        emergencyRedMat.color.setHex(redOn ? 0xff1e1e : 0x450a0a)
+        emergencyBlueMat.color.setHex(redOn ? 0x172554 : 0x38bdf8)
+      } else {
+        emergencyRedMat.color.setHex(0x7f1d1d)
+        emergencyBlueMat.color.setHex(0x1e3a8a)
+      }
+    }
+
+    // Non-graphic pedestrian incident pose (seated / protective halo; zero blood or graphic injury)
+    if (incidentHalo) {
+      incidentHalo.visible = Boolean(state.incidentAffected)
+      if (state.incidentAffected) {
+        flashPhase += dt * 4.5
+        const pulse = 0.92 + Math.sin(flashPhase) * 0.14
+        incidentHalo.scale.set(pulse, pulse, 1)
+      }
+    }
+    if (torso && leftLeg && rightLeg && state.incidentAffected) {
+      torso.position.y = 0.42
+      torso.rotation.z = 0.35
+      leftLeg.rotation.z = 1.2
+      rightLeg.rotation.z = 1.05
+      if (leftArm && rightArm) {
+        leftArm.rotation.z = 0.3
+        rightArm.rotation.z = -0.3
+      }
+    }
 
     // Spin wheels proportionally to real physical speed (v / r)
     if (wheels.length > 0 && state.speedMps > 0.05) {
@@ -790,10 +991,14 @@ export function createActorRig(
     headLightCone,
     brakeLightMats,
     headLightMats,
+    emergencyRedMat,
+    emergencyBlueMat,
+    incidentHalo,
     opacityMats,
     labelSprite,
     wheelAngle,
     gaitPhase,
+    flashPhase,
     update,
     dispose,
   }

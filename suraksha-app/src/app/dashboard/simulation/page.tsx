@@ -34,6 +34,14 @@ import type {
   RenderQuality,
 } from '@/components/digital-twin/DigitalTwin3D'
 import { TtcPetAndWhatIfPanel } from '@/components/digital-twin/TtcPetAndWhatIfPanel'
+import { CityEmergencyPanel } from '@/components/digital-twin/CityEmergencyPanel'
+import {
+  AMBULANCE_ROUTE_TO_INCIDENT,
+  BYPASS_DIVERSION_ROUTE,
+  CITY_EMERGENCY_SCENARIOS,
+  simulateCityEmergencyAt,
+  type CityInterventions,
+} from '@/lib/city-emergency-engine'
 
 const DigitalTwin3D = dynamic(
   () => import('@/components/digital-twin/DigitalTwin3D').then((m) => m.DigitalTwin3D),
@@ -105,7 +113,19 @@ function cleanIncident(raw: string): string {
 }
 
 export default function DigitalTwinSimulationPage() {
-  const [mode, setMode] = useState<'interactive' | 'sumo_replay'>('sumo_replay')
+  const [mode, setMode] = useState<'city_emergency' | 'interactive' | 'sumo_replay'>('city_emergency')
+  const [cityScenarioId, setCityScenarioId] = useState('E01')
+  const [cityTimeS, setCityTimeS] = useState(14.0)
+  const [cityInterventions, setCityInterventions] = useState<CityInterventions>({
+    speedBreaker: false,
+    signalYield: false,
+    reducedLimit30: false,
+    greenCorridor: true,
+  })
+  const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null)
+  const [showAmbulanceRoute, setShowAmbulanceRoute] = useState(true)
+  const [showDiversionRoute, setShowDiversionRoute] = useState(true)
+  const [showCongestionHeatmap, setShowCongestionHeatmap] = useState(true)
   const [scenarioId, setScenarioId] = useState('S04')
   const [randomSeed, setRandomSeed] = useState(42)
   const [simSpeed, setSimSpeed] = useState(1.0)
@@ -126,7 +146,7 @@ export default function DigitalTwinSimulationPage() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [renderMode, setRenderMode] = useState<'3d' | '25d'>('3d')
-  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('iso_sumo')
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('city_overview')
   const [showTrajectories, setShowTrajectories] = useState(true)
   const [showPredictedPaths, setShowPredictedPaths] = useState(true)
   const [showSignalCones, setShowSignalCones] = useState(true)
@@ -173,13 +193,32 @@ export default function DigitalTwinSimulationPage() {
       .catch(() => setSumoTrace(null))
   }, [])
 
+  const citySnapshot = useMemo(
+    () => simulateCityEmergencyAt(cityScenarioId, cityTimeS, cityInterventions, randomSeed),
+    [cityScenarioId, cityTimeS, cityInterventions, randomSeed]
+  )
+  const selectedCityActor = useMemo(
+    () => (selectedTrackId ? citySnapshot.actors.find((a) => a.trackId === selectedTrackId) ?? null : null),
+    [citySnapshot.actors, selectedTrackId]
+  )
+
   // Keep timer advancing cleanly when playing
   const timerRef = useRef<number | null>(null)
   useEffect(() => {
     if (status !== 'running') return
     const ms = Math.max(60, Math.round(200 / simSpeed))
     timerRef.current = window.setInterval(() => {
-      if (mode === 'sumo_replay') {
+      if (mode === 'city_emergency') {
+        const sc = CITY_EMERGENCY_SCENARIOS.find((s) => s.scenarioId === cityScenarioId) ?? CITY_EMERGENCY_SCENARIOS[0]
+        setCityTimeS((t) => {
+          const next = Number((t + 0.4).toFixed(1))
+          if (next >= sc.durationS) {
+            setStatus('completed')
+            return sc.durationS
+          }
+          return next
+        })
+      } else if (mode === 'sumo_replay') {
         setSumoIdx((prev) => {
           const max = (sumoTrace?.frames.length ?? 1) - 1
           return prev >= max ? 0 : prev + 1
@@ -199,7 +238,7 @@ export default function DigitalTwinSimulationPage() {
     return () => {
       if (timerRef.current !== null) window.clearInterval(timerRef.current)
     }
-  }, [status, simSpeed, mode, sumoTrace, spec.defaultDurationS])
+  }, [status, simSpeed, mode, cityScenarioId, sumoTrace, spec.defaultDurationS])
 
   const interactiveFrame: SimFrameTelemetry = useMemo(
     () =>
@@ -223,6 +262,64 @@ export default function DigitalTwinSimulationPage() {
 
   // Unified telemetry view for the exact red-circled card
   const activeView = useMemo(() => {
+    if (mode === 'city_emergency') {
+      const sc = CITY_EMERGENCY_SCENARIOS.find((s) => s.scenarioId === cityScenarioId) ?? CITY_EMERGENCY_SCENARIOS[0]
+      const isHigh = citySnapshot.riskState === 'HIGH_RISK' || citySnapshot.riskState === 'COLLISION'
+      return {
+        crossingX: 0,
+        status,
+        conflictDetected: isHigh,
+        incidentType: citySnapshot.incidentOccurred
+          ? `${sc.primaryActorClass === 'car' ? 'Car' : 'Motorcycle'}–pedestrian collision (simulated)`
+          : citySnapshot.avoidanceSucceeded
+            ? 'Avoidance / near-miss cleared'
+            : citySnapshot.stage.replace(/_/g, ' '),
+        riskState: citySnapshot.riskState === 'COLLISION' || citySnapshot.riskState === 'NEAR_MISS' ? 'HIGH_RISK' : citySnapshot.riskState,
+        riskStateLabel: citySnapshot.riskState.replace(/_/g, ' '),
+        dataSource: 'Indian City Emergency Twin',
+        dataSourceDetail: `${sc.scenarioId} · ${citySnapshot.stage.replace(/_/g, ' ')}`,
+        alertStatus: citySnapshot.metrics.alertGeneratedTimeS !== null ? 'Generated (SIM)' : 'None',
+        ttcSeconds: citySnapshot.ttcSeconds,
+        petSeconds: citySnapshot.petSeconds,
+        minSepM: citySnapshot.minSeparationM,
+        confidence: 0.94,
+        simTimeS: citySnapshot.simTimeS,
+        durationS: citySnapshot.durationS,
+        latencyMs: 1.8,
+        visibility: (sc.weather === 'RAIN' ? 'HEAVY_RAIN' : sc.weather === 'NIGHT' ? 'NIGHT_LOW_LIGHT' : 'CLEAR_DAY') as VisibilityCondition,
+        cameraFailure: false,
+        occlusionEnabled: sc.occlusionBus,
+        ewPhase: (citySnapshot.closureActive ? 'RED' : citySnapshot.simTimeS % 12 < 8.5 ? 'GREEN' : 'YELLOW') as 'GREEN' | 'YELLOW' | 'RED',
+        actors: citySnapshot.actors.map((a) => ({
+          trackId: a.trackId,
+          className: a.className,
+          x: a.x,
+          y: a.y,
+          headingDeg: a.headingDeg,
+          speedMps: a.speedMps,
+          trajectory: a.trajectory,
+          predictedPath: a.predictedPath,
+          occluded: a.occluded,
+          yielding: a.yielding,
+          incidentAffected: a.incidentAffected,
+          emergencyLightsOn: a.emergencyLightsOn,
+        })),
+        events: citySnapshot.events.map((e) => ({
+          eventId: e.eventId,
+          simTimeS: e.simTimeS,
+          incidentType: e.title,
+          riskState: (e.severity === 'critical' ? 'HIGH_RISK' : e.severity === 'warning' ? 'CAUTION' : 'NORMAL') as 'HIGH_RISK' | 'CAUTION' | 'NORMAL',
+          alertStatus: (e.severity === 'critical' ? 'Generated' : 'None') as 'Generated' | 'None',
+          ttcSeconds: citySnapshot.minTtcS,
+          petSeconds: citySnapshot.petSeconds,
+          minSeparationM: citySnapshot.minSeparationM,
+          confidence: 0.94,
+          reasonCodes: [e.stage],
+          trackIds: citySnapshot.involvedTrackIds,
+        })),
+        explanation: citySnapshot.explanation,
+      }
+    }
     if (mode === 'sumo_replay' && sumoTrace && sumoTrace.frames[sumoIdx]) {
       const fr = sumoTrace.frames[sumoIdx]
       const isHigh = fr.risk_state === 'HIGH_RISK'
@@ -313,7 +410,29 @@ export default function DigitalTwinSimulationPage() {
       events: interactiveFrame.events,
       explanation: interactiveFrame.explanation,
     }
-  }, [mode, sumoTrace, sumoIdx, status, interactiveFrame, spec])
+  }, [mode, citySnapshot, cityScenarioId, sumoTrace, sumoIdx, status, interactiveFrame, spec])
+
+  function handleJumpToStage(stageIdx: number) {
+    // Deterministically jump to the timestamp corresponding to the requested lifecycle stage
+    const stageMap: Record<number, number> = {
+      0: 0.6,
+      1: 2.2,
+      2: 3.4,
+      3: 4.0,
+      4: 5.4,
+      5: 8.4,
+      6: 12.2,
+      7: 16.5,
+      8: 31.0,
+    }
+    setCityTimeS(stageMap[stageIdx] ?? 0)
+    setStatus('paused')
+    if (stageIdx === 3 || stageIdx === 4) setCameraPreset('accident_scene')
+    else if (stageIdx === 5) setCameraPreset('ambulance_follow')
+    else if (stageIdx === 6) setCameraPreset('congestion_view')
+    else if (stageIdx === 7) setCameraPreset('accident_scene')
+    else if (stageIdx === 0 || stageIdx === 8) setCameraPreset('city_overview')
+  }
 
   function handleSelectScenario(nextId: string) {
     const nextSpec = SIM_SCENARIOS.find((s) => s.scenarioId === nextId) ?? SIM_SCENARIOS[3]
@@ -330,7 +449,11 @@ export default function DigitalTwinSimulationPage() {
   }
 
   function handleReset() {
-    if (mode === 'sumo_replay') {
+    if (mode === 'city_emergency') {
+      setCityTimeS(0)
+      setStatus('paused')
+      setSelectedTrackId(null)
+    } else if (mode === 'sumo_replay') {
       setSumoIdx(0)
       setStatus('paused')
     } else {
@@ -346,7 +469,10 @@ export default function DigitalTwinSimulationPage() {
 
   function handleStep() {
     setStatus('paused')
-    if (mode === 'sumo_replay') {
+    if (mode === 'city_emergency') {
+      const sc = CITY_EMERGENCY_SCENARIOS.find((s) => s.scenarioId === cityScenarioId) ?? CITY_EMERGENCY_SCENARIOS[0]
+      setCityTimeS((t) => Math.min(sc.durationS, Number((t + 0.4).toFixed(1))))
+    } else if (mode === 'sumo_replay') {
       setSumoIdx((prev) => Math.min((sumoTrace?.frames.length ?? 1) - 1, prev + 1))
     } else {
       setSimTimeS((t) => Math.min(spec.defaultDurationS, Number((t + 0.2).toFixed(1))))
@@ -364,21 +490,25 @@ export default function DigitalTwinSimulationPage() {
         setSaveMessage('Sign in required to persist simulation runs.')
         return
       }
-      const runCode = `${mode === 'sumo_replay' ? 'sumo_traci' : scenarioId}_${Date.now()}`
+      const runCode = `${mode === 'city_emergency' ? cityScenarioId : mode === 'sumo_replay' ? 'sumo_traci' : scenarioId}_${Date.now()}`
       const { data: runRow, error: runErr } = await supabase
         .from('simulation_runs')
         .insert({
           run_code: runCode,
-          scenario_id: mode === 'sumo_replay' ? 'S04' : scenarioId,
-          engine_backend: mode === 'sumo_replay' ? 'SUMO_TRACI' : 'BROWSER_SIMULATION_ENGINE',
+          scenario_id: mode === 'city_emergency' ? cityScenarioId : mode === 'sumo_replay' ? 'S04' : scenarioId,
+          engine_backend: mode === 'city_emergency' ? 'CITY_EMERGENCY_DIGITAL_TWIN' : mode === 'sumo_replay' ? 'SUMO_TRACI' : 'BROWSER_SIMULATION_ENGINE',
           processing_mode: 'SIMULATION',
           random_seed: randomSeed,
           sim_duration_s: activeView.simTimeS,
-          steps_executed: mode === 'sumo_replay' ? sumoIdx + 1 : stepCount,
+          steps_executed: mode === 'city_emergency' ? Math.round(cityTimeS / 0.2) : mode === 'sumo_replay' ? sumoIdx + 1 : stepCount,
           highest_risk_state: activeView.events.some((e) => e.riskState === 'HIGH_RISK') ? 'HIGH_RISK' : activeView.riskState,
           conflict_events_count: activeView.events.length,
-          config: { mode, visibility, pedFlow, twoWheelerFlow, vehSpeedScale, ttcHighS },
-          summary: { incident_type: activeView.incidentType, data_source: activeView.dataSourceDetail },
+          config: mode === 'city_emergency'
+            ? { mode, cityInterventions, closure: citySnapshot.metrics.roadClosureStatus }
+            : { mode, visibility, pedFlow, twoWheelerFlow, vehSpeedScale, ttcHighS },
+          summary: mode === 'city_emergency'
+            ? { incident_type: activeView.incidentType, emergency_metrics: citySnapshot.metrics }
+            : { incident_type: activeView.incidentType, data_source: activeView.dataSourceDetail },
           created_by: userRes.user.id,
         })
         .select('id')
@@ -437,15 +567,21 @@ export default function DigitalTwinSimulationPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 text-xs font-semibold shadow-sm">
+          <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-1 text-xs font-semibold shadow-sm">
             <button
-              onClick={() => { setMode('sumo_replay'); setStatus('running') }}
+              onClick={() => { setMode('city_emergency'); setCameraPreset('city_overview'); setStatus('running') }}
+              className={`rounded-lg px-3 py-1.5 transition-colors ${mode === 'city_emergency' ? 'bg-red-700 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+            >
+              City Emergency (9-Stage)
+            </button>
+            <button
+              onClick={() => { setMode('sumo_replay'); setCameraPreset('iso_sumo'); setStatus('running') }}
               className={`rounded-lg px-3 py-1.5 transition-colors ${mode === 'sumo_replay' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
             >
               Recorded SUMO Replay
             </button>
             <button
-              onClick={() => { setMode('interactive'); setStatus('running') }}
+              onClick={() => { setMode('interactive'); setCameraPreset('iso_sumo'); setStatus('running') }}
               className={`rounded-lg px-3 py-1.5 transition-colors ${mode === 'interactive' ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
             >
               Interactive S01–S25
@@ -466,24 +602,30 @@ export default function DigitalTwinSimulationPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-1">
             {([
+              ['city_overview', 'City Overview'],
               ['iso_sumo', 'SUMO 3D Iso'],
-              ['street_crossing', 'Street Crossing'],
-              ['driver_hud', 'Driver / Ego HUD'],
-              ['top_down', 'Top-Down SUMO'],
-              ['mumbai_cctv', 'Mumbai CCTV'],
-              ['free_orbit', 'Free Orbit'],
+              ['street_crossing', 'Street'],
+              ['pedestrian_pov', 'Ped POV'],
+              ['driver_hud', 'Driver HUD'],
+              ['mumbai_cctv', 'CCTV'],
+              ['accident_scene', 'Accident'],
+              ['ambulance_follow', 'Ambulance'],
+              ['congestion_view', 'Congestion'],
+              ['hospital_view', 'Hospital'],
+              ['top_down', 'Top-Down'],
+              ['free_orbit', 'Orbit'],
             ] as Array<[CameraPreset, string]>).map(([id, label]) => (
               <button
                 key={id}
                 onClick={() => { setRenderMode('3d'); setCameraPreset(id) }}
-                className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${renderMode === '3d' && cameraPreset === id ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+                className={`rounded-md px-2 py-1 text-[10px] font-semibold transition-colors ${renderMode === '3d' && cameraPreset === id ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
               >
                 {label}
               </button>
             ))}
             <button
               onClick={() => setRenderMode('25d')}
-              className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${renderMode === '25d' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+              className={`rounded-md px-2 py-1 text-[10px] font-semibold transition-colors ${renderMode === '25d' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
             >
               2.5D SVG
             </button>
@@ -494,6 +636,9 @@ export default function DigitalTwinSimulationPage() {
             <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showSignalCones} onChange={(e) => setShowSignalCones(e.target.checked)} className="accent-teal-500" />Cones</label>
             <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showDistanceLine} onChange={(e) => setShowDistanceLine(e.target.checked)} className="accent-teal-500" />Dist</label>
             <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showTrackLabels} onChange={(e) => setShowTrackLabels(e.target.checked)} className="accent-teal-500" />IDs</label>
+            <label className="inline-flex cursor-pointer items-center gap-1 text-cyan-300"><input type="checkbox" checked={showAmbulanceRoute} onChange={(e) => setShowAmbulanceRoute(e.target.checked)} className="accent-cyan-500" />Amb Route</label>
+            <label className="inline-flex cursor-pointer items-center gap-1 text-amber-300"><input type="checkbox" checked={showDiversionRoute} onChange={(e) => setShowDiversionRoute(e.target.checked)} className="accent-amber-500" />Bypass</label>
+            <label className="inline-flex cursor-pointer items-center gap-1 text-orange-300"><input type="checkbox" checked={showCongestionHeatmap} onChange={(e) => setShowCongestionHeatmap(e.target.checked)} className="accent-orange-500" />Heatmap</label>
             <label className="inline-flex cursor-pointer items-center gap-1 text-slate-300"><input type="checkbox" checked={showRelationColors} onChange={(e) => setShowRelationColors(e.target.checked)} className="accent-teal-500" />InterSim</label>
             <select
               aria-label="Atmosphere / Time of day"
@@ -554,6 +699,17 @@ export default function DigitalTwinSimulationPage() {
               showRelationColors={showRelationColors}
               showDistanceLine={showDistanceLine}
               showTrackLabels={showTrackLabels}
+              ambulanceRoute={mode === 'city_emergency' && citySnapshot.ambulanceRouteVisible ? AMBULANCE_ROUTE_TO_INCIDENT : undefined}
+              showAmbulanceRoute={showAmbulanceRoute}
+              diversionRoute={mode === 'city_emergency' && citySnapshot.showDiversion ? BYPASS_DIVERSION_ROUTE : undefined}
+              showDiversionRoute={showDiversionRoute}
+              barriersDeployed={mode === 'city_emergency' && citySnapshot.barriersDeployed}
+              incidentPoint={mode === 'city_emergency' ? citySnapshot.incidentPoint : null}
+              closureActive={mode === 'city_emergency' && citySnapshot.closureActive}
+              congestionActive={mode === 'city_emergency' && citySnapshot.congestionActive}
+              showCongestionHeatmap={showCongestionHeatmap}
+              selectedTrackId={selectedTrackId}
+              onSelectTrack={setSelectedTrackId}
               onPerfStats={setPerfStats}
             />
           ) : (
@@ -843,6 +999,32 @@ export default function DigitalTwinSimulationPage() {
           )}
         </div>
       </section>
+
+      {/* City Emergency 9-Stage Lifecycle, Emergency Response, Closure & Countermeasure Comparison */}
+      {mode === 'city_emergency' && (
+        <CityEmergencyPanel
+          snapshot={citySnapshot}
+          scenarioId={cityScenarioId}
+          interventions={cityInterventions}
+          seed={randomSeed}
+          selectedActor={selectedCityActor}
+          onSelectScenario={(id) => {
+            setCityScenarioId(id)
+            setCityTimeS(0)
+            setStatus('running')
+            setSelectedTrackId(null)
+          }}
+          onToggleIntervention={(key) =>
+            setCityInterventions((prev) => ({ ...prev, [key]: !prev[key] }))
+          }
+          onJumpToStage={handleJumpToStage}
+          onScrubTime={(t) => {
+            setCityTimeS(t)
+            setStatus('paused')
+          }}
+          onClearSelection={() => setSelectedTrackId(null)}
+        />
+      )}
 
       {/* Controls & 15 Reproducible Scenarios */}
       <div className="grid gap-6 lg:grid-cols-3">

@@ -18,6 +18,10 @@ export interface BuiltEnvironment {
   stopBarNS: THREE.Mesh
   conflictZoneMesh: THREE.Mesh
   occlusionMesh: THREE.Mesh
+  barriersGroup: THREE.Group
+  incidentPerimeter: THREE.Mesh
+  closureZoneMesh: THREE.Mesh
+  congestionHeatMesh: THREE.Mesh
   roadMat: THREE.MeshStandardMaterial
   groundMat: THREE.MeshStandardMaterial
   buildingNightMats: THREE.MeshStandardMaterial[]
@@ -606,7 +610,7 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     streetPointLights.push(pl)
   }
 
-  // Shared building materials across all 8 modular Indian buildings for aggressive draw-call batching
+  // Shared building materials across all modular Indian buildings for aggressive draw-call batching
   const trimCache = new Map<number, THREE.MeshStandardMaterial>()
   const sharedEnvMats: SharedEnvMaterials = {
     darkMetal: new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.5, metalness: 0.65 }),
@@ -623,60 +627,207 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     },
   }
 
-  // 8 distinct modular Indian buildings framing the intersection — south plaza kept open for clean camera sightlines
+  // Connected secondary city roads (exact match to city-emergency-engine.ts waypoints!)
+  // North Hospital Access Loop (z = -26), South Market Bypass (z = +26), West/East Connectors (x = ±26)
+  const roadNetMat = new THREE.MeshStandardMaterial({
+    map: tex.asphaltMap, bumpMap: tex.asphaltBump, bumpScale: 0.04, roughness: 0.88,
+  })
+  for (const rz of [-26, 26]) {
+    const loop = new THREE.Mesh(new THREE.PlaneGeometry(rz < 0 ? 82 : 66, 7.2), roadNetMat)
+    loop.rotation.x = -Math.PI / 2
+    loop.position.set(rz < 0 ? -8 : 0, 0.018, rz)
+    loop.receiveShadow = true
+    group.add(loop)
+    // Dashed centre line on secondary roads
+    for (let lx = rz < 0 ? -44 : -28; lx <= (rz < 0 ? 28 : 28); lx += 6) {
+      const dash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.14), wMat)
+      dash.rotation.x = -Math.PI / 2
+      dash.position.set(lx, 0.032, rz)
+      group.add(dash)
+    }
+  }
+  for (const cx of [-26, 26]) {
+    const conn = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 59), roadNetMat)
+    conn.rotation.x = -Math.PI / 2
+    conn.position.set(cx, 0.019, 0)
+    conn.receiveShadow = true
+    group.add(conn)
+    for (let lz = -22; lz <= 22; lz += 6) {
+      if (Math.abs(lz) < 8) continue
+      const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 2.6), wMat)
+      dash.rotation.x = -Math.PI / 2
+      dash.position.set(cx, 0.034, lz)
+      group.add(dash)
+    }
+  }
+
+  // Dynamic Emergency & Incident Props (strictly toggled by city simulation stage!)
+  const barriersGroup = new THREE.Group()
+  const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.45 })
+  const whiteBarMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+  for (const [bx, bz, rot] of [
+    [-4.6, 1.4, Math.PI / 2],
+    [-4.6, 3.6, Math.PI / 2],
+    [4.4, 1.4, Math.PI / 2],
+    [4.4, 3.6, Math.PI / 2],
+  ] as Array<[number, number, number]>) {
+    const bar = new THREE.Group()
+    bar.position.set(bx, 0, bz)
+    bar.rotation.y = rot
+    addBox(bar, 1.5, 0.28, 0.16, 0, 0.72, 0, orangeMat)
+    addBox(bar, 1.5, 0.18, 0.18, 0, 0.42, 0, whiteBarMat)
+    for (const lx of [-0.62, 0.62]) addBox(bar, 0.12, 0.85, 0.18, lx, 0.42, 0, sharedEnvMats.darkMetal)
+    barriersGroup.add(bar)
+  }
+  for (const [cx, cz] of [[-5.6, 0.4], [-5.6, 2.6], [-5.6, 4.8], [5.4, 0.4], [5.4, 2.6]] as Array<[number, number]>) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.68, 10), orangeMat)
+    cone.position.set(cx, 0.34, cz)
+    barriersGroup.add(cone)
+  }
+  barriersGroup.visible = false
+  group.add(barriersGroup)
+
+  const incidentPerimeter = new THREE.Mesh(
+    new THREE.RingGeometry(2.6, 3.15, 32),
+    new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+  )
+  incidentPerimeter.rotation.x = -Math.PI / 2
+  incidentPerimeter.position.set(0, 0.08, 1.6)
+  incidentPerimeter.visible = false
+  group.add(incidentPerimeter)
+
+  const closureZoneMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(10.5, 4.2),
+    new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
+  )
+  closureZoneMesh.rotation.x = -Math.PI / 2
+  closureZoneMesh.position.set(-1.0, 0.06, 2.0)
+  closureZoneMesh.visible = false
+  group.add(closureZoneMesh)
+
+  const congestionHeatMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(34, 3.6),
+    new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+  )
+  congestionHeatMesh.rotation.x = -Math.PI / 2
+  congestionHeatMesh.position.set(-22, 0.055, 1.8)
+  congestionHeatMesh.visible = false
+  group.add(congestionHeatMesh)
+
+  // TRAFFIC POLICE CHOWKI kiosk beside junction
+  const chowki = new THREE.Group()
+  chowki.position.set(11.4, 0.18, -10.8)
+  addBox(chowki, 2.8, 2.5, 2.6, 0, 1.25, 0, new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 }))
+  addBox(chowki, 3.2, 0.35, 3.0, 0, 2.65, 0, new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 }))
+  addBox(chowki, 2.6, 0.6, 0.12, 0, 3.05, 1.45, new THREE.MeshStandardMaterial({ map: tex.signPolice, roughness: 0.35 }), false, false)
+  group.add(chowki)
+
+  // CITY HOSPITAL & TRAUMA CENTRE (North-West Block facing Hospital Access Loop z = -26)
+  const hospital = buildIndianBuilding({
+    x: -39, z: -39.5, w: 20, h: 15.5, d: 12.0, facing: 'south',
+    facade: tex.facadeSchool, nightMask: tex.facadeNightMask, style: 'school',
+    trimColor: 0xf8fafc, awningColor: 0xdc2626, signTex: tex.signHospital,
+  }, buildingNightMats, sharedEnvMats)
+  // Rooftop Helipad circle "H"
+  const helipad = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 6.8),
+    new THREE.MeshBasicMaterial({ map: tex.helipadMap })
+  )
+  helipad.rotation.x = -Math.PI / 2
+  helipad.position.set(3.5, 15.9, 1.5)
+  hospital.add(helipad)
+  // Red Cross emblem on roof parapet front
+  const rcMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 })
+  addBox(hospital, 1.8, 0.55, 0.14, 0, 11.8, 6.18, rcMat, false, false)
+  addBox(hospital, 0.55, 1.8, 0.14, 0, 11.8, 6.18, rcMat, false, false)
+  group.add(hospital)
+
+  // North-Center Block (safely inside x ∈ [-21, +21], z ∈ [-21, -12])
   group.add(buildIndianBuilding({
-    x: -22, z: -18.5, w: 14, h: 14.5, d: 10.5, facing: 'south',
+    x: -15.5, z: -17.4, w: 10.0, h: 13.8, d: 8.0, facing: 'south',
     facade: tex.facadeApartment, nightMask: tex.facadeNightMask, style: 'apartment',
     trimColor: 0xe7decb, balconies: true, awningColor: 0x0f766e, signTex: tex.signMedical,
   }, buildingNightMats, sharedEnvMats))
 
   group.add(buildIndianBuilding({
-    x: -4, z: -20.5, w: 11.5, h: 11.2, d: 9.5, facing: 'south',
+    x: -2.8, z: -17.6, w: 9.8, h: 10.6, d: 7.8, facing: 'south',
     facade: tex.facadeCommercial, nightMask: tex.facadeNightMask, style: 'commercial',
     trimColor: 0xead7c3, awningColor: 0xb45309, signTex: tex.signChai,
   }, buildingNightMats, sharedEnvMats))
 
   group.add(buildIndianBuilding({
-    x: 15.5, z: -19.5, w: 15.5, h: 18.5, d: 11.0, facing: 'south',
+    x: 11.8, z: -17.6, w: 12.6, h: 17.8, d: 8.0, facing: 'south',
     facade: tex.facadeOffice, nightMask: tex.facadeNightMask, style: 'office',
     trimColor: 0xcbd5e1, balconies: false,
   }, buildingNightMats, sharedEnvMats))
 
+  // East Block (clear of x = +26 connector)
   group.add(buildIndianBuilding({
-    x: 34, z: -19.0, w: 12.0, h: 9.8, d: 9.5, facing: 'south',
+    x: 38.5, z: -18.5, w: 11.5, h: 9.8, d: 8.6, facing: 'south',
     facade: tex.facadeBrickShop, nightMask: tex.facadeNightMask, style: 'commercial',
     trimColor: 0xdfd3c3, awningColor: 0x1e3a8a, signTex: tex.signAutoCare,
   }, buildingNightMats, sharedEnvMats))
 
+  // South-West Block (inside x ∈ [-21, -10], z ∈ [12, 21])
   group.add(buildIndianBuilding({
-    x: -22, z: 19.6, w: 14.5, h: 10.5, d: 10.0, facing: 'north',
+    x: -15.8, z: 17.4, w: 10.6, h: 10.2, d: 7.8, facing: 'north',
     facade: tex.facadeSchool, nightMask: tex.facadeNightMask, style: 'school',
     trimColor: 0xe2e8f0, signTex: tex.signSchool,
   }, buildingNightMats, sharedEnvMats))
 
+  // South-East Block (inside x ∈ [10, 21], z ∈ [12, 21])
   group.add(buildIndianBuilding({
-    x: 18.5, z: 20.4, w: 13.5, h: 13.8, d: 10.5, facing: 'north',
+    x: 15.6, z: 17.5, w: 10.5, h: 13.2, d: 7.8, facing: 'north',
     facade: tex.facadeApartment, nightMask: tex.facadeNightMask, style: 'apartment',
     trimColor: 0xede6d6, balconies: true, awningColor: 0x7f1d1d, signTex: tex.signBakery,
   }, buildingNightMats, sharedEnvMats))
 
+  // Outer City District Blocks framing the Hospital Loop & Market Bypass
   group.add(buildIndianBuilding({
-    x: 35, z: 19.5, w: 11.0, h: 12.0, d: 9.5, facing: 'north',
+    x: 0, z: 38.0, w: 15.0, h: 9.6, d: 9.5, facing: 'north',
+    facade: tex.facadeCommercial, nightMask: tex.facadeNightMask, style: 'commercial',
+    trimColor: 0xe5d5c5, awningColor: 0x065f46, signTex: tex.signSuperMarket,
+  }, buildingNightMats, sharedEnvMats))
+
+  group.add(buildIndianBuilding({
+    x: -24, z: 38.5, w: 13.0, h: 16.0, d: 9.5, facing: 'north',
+    facade: tex.facadeApartment, nightMask: tex.facadeNightMask, style: 'apartment',
+    trimColor: 0xe7decb, balconies: true,
+  }, buildingNightMats, sharedEnvMats))
+
+  group.add(buildIndianBuilding({
+    x: 24, z: 38.5, w: 13.0, h: 14.5, d: 9.5, facing: 'north',
+    facade: tex.facadeOffice, nightMask: tex.facadeNightMask, style: 'office',
+    trimColor: 0xd1d5db,
+  }, buildingNightMats, sharedEnvMats))
+
+  group.add(buildIndianBuilding({
+    x: 38.5, z: 18.0, w: 11.5, h: 12.2, d: 8.8, facing: 'north',
     facade: tex.facadeCommercial, nightMask: tex.facadeNightMask, style: 'commercial',
     trimColor: 0xe5d5c5, balconies: true,
   }, buildingNightMats, sharedEnvMats))
 
   group.add(buildIndianBuilding({
-    x: -38, z: 18.5, w: 12.5, h: 15.2, d: 10.0, facing: 'north',
+    x: -40.0, z: 18.0, w: 12.5, h: 15.2, d: 9.2, facing: 'north',
     facade: tex.facadeOffice, nightMask: tex.facadeNightMask, style: 'office',
     trimColor: 0xd1d5db,
   }, buildingNightMats, sharedEnvMats))
 
+  group.add(buildIndianBuilding({
+    x: -4.0, z: -38.5, w: 16.0, h: 19.5, d: 10.5, facing: 'south',
+    facade: tex.facadeApartment, nightMask: tex.facadeNightMask, style: 'apartment',
+    trimColor: 0xe7decb, balconies: true,
+  }, buildingNightMats, sharedEnvMats))
+
+  // Landscaped City Park Plaza (north-east corner, z ∈ [-44, -32], x ∈ [16, 44])
+  addBox(group, 26, 0.08, 12, 28, 0.04, -38, new THREE.MeshStandardMaterial({ color: 0x4d7c49, roughness: 0.94 }), false, true)
+  addBox(group, 22, 0.1, 2.2, 28, 0.05, -38, paverMat, false, true)
+
   // Low painted compound wall around Vidya Public School (south-west corner)
   const wallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
   const wallCap = new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: 0.6 })
-  addBox(group, 15.2, 1.35, 0.3, -21, 0.68, 12.2, wallMat)
-  addBox(group, 15.4, 0.16, 0.4, -21, 1.4, 12.2, wallCap)
+  addBox(group, 10.8, 1.25, 0.28, -15.8, 0.62, 12.4, wallMat)
+  addBox(group, 11.0, 0.14, 0.36, -15.8, 1.3, 12.4, wallCap)
 
   // Realistic Indian roadside trees (Neem / Rain-tree multi-branch canopy)
   const barkMat = new THREE.MeshStandardMaterial({
@@ -688,14 +839,20 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     new THREE.MeshStandardMaterial({ color: 0x528f42, roughness: 0.88 }),
   ]
   const treeCoords: Array<[number, number, number]> = [
-    [-10.2, -12.6, 1.05],
-    [7.8, -12.2, 0.95],
-    [25.5, -12.4, 1.12],
-    [-31.5, -12.8, 1.02],
-    [-9.5, 12.4, 0.96],
+    [-9.2, -12.4, 1.02],
+    [6.8, -12.2, 0.94],
+    [32.5, -12.4, 1.08],
+    [-33.5, -12.8, 1.02],
+    [-9.2, 12.4, 0.96],
     [9.2, 12.5, 1.08],
-    [26.2, 12.6, 0.92],
-    [-30.2, 12.4, 1.15],
+    [32.8, 12.6, 0.92],
+    [-33.2, 12.4, 1.12],
+    // City park canopy trees (north-east block)
+    [19.5, -35.5, 1.15],
+    [26.5, -34.8, 1.05],
+    [33.5, -35.6, 1.12],
+    [23.0, -41.2, 0.98],
+    [31.5, -41.0, 1.18],
   ]
   treeCoords.forEach(([tx, tz, sc], idx) => {
     group.add(buildIndianTree(tx, tz, sc, idx, barkMat, leafMats))
@@ -754,6 +911,10 @@ export function buildIndianEnvironment(tex: PbrTextureBundle): BuiltEnvironment 
     stopBarNS,
     conflictZoneMesh,
     occlusionMesh,
+    barriersGroup,
+    incidentPerimeter,
+    closureZoneMesh,
+    congestionHeatMesh,
     roadMat,
     groundMat,
     buildingNightMats,
