@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import unittest
 
 from cv_engine import (
@@ -147,6 +148,48 @@ class TestSecurityAndEdgeCases(unittest.TestCase):
         res_inf = compute_pet(ev_inf, ev_ok)
         self.assertIsNone(res_inf.pet_s)
         self.assertIn("non-finite", res_inf.reason.lower())
+
+    def test_simulation_status_sanitizes_paths_and_demo_requires_key(self) -> None:
+        try:
+            from fastapi.testclient import TestClient
+            import api as cv_api
+        except ImportError:
+            self.skipTest("fastapi/httpx not installed in stdlib-only test environment")
+
+        old_key = os.environ.get("CV_API_KEY")
+        os.environ["CV_API_KEY"] = "test-secret-sumo-key"
+        try:
+            client = TestClient(cv_api.app)
+            st = client.get("/api/simulation/status")
+            self.assertEqual(st.status_code, 200)
+            body = st.json()
+            self.assertIn(body["worker_mode"], ("ONLINE_SUMO_TRACI", "ONLINE_PYTHON_FALLBACK"))
+            self.assertNotIn("sumo_binary", body["sumo"])
+            if body["sumo"]["net_file"]:
+                self.assertNotIn("/", body["sumo"]["net_file"])
+                self.assertNotIn("\\", body["sumo"]["net_file"])
+
+            # Unauthenticated /api/demo/run must be blocked when CV_API_KEY is set
+            demo_unauth = client.post("/api/demo/run", json={"scenario_id": "demo_4_critical"})
+            self.assertEqual(demo_unauth.status_code, 401)
+
+            # Out-of-range seed & non-finite duration rejected on run-sumo
+            bad_seed = client.post(
+                "/api/simulation/run-sumo?seed=-1&duration_s=10",
+                headers={"X-API-Key": "test-secret-sumo-key"},
+            )
+            self.assertEqual(bad_seed.status_code, 400)
+
+            bad_dur = client.post(
+                "/api/simulation/run-sumo?seed=42&duration_s=999",
+                headers={"X-API-Key": "test-secret-sumo-key"},
+            )
+            self.assertEqual(bad_dur.status_code, 400)
+        finally:
+            if old_key is None:
+                os.environ.pop("CV_API_KEY", None)
+            else:
+                os.environ["CV_API_KEY"] = old_key
 
 
 if __name__ == "__main__":
