@@ -8,10 +8,12 @@ WORKDIR /app
 # Create non-root runtime user
 RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
 
-# Install core API + OpenCV headless (add ultralytics when bundling licensed weights)
+# Install core API + OpenCV headless + Eclipse SUMO/TraCI for live simulation worker
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir "numpy>=1.26.0" "opencv-python-headless>=4.10.0"
+    && pip install --no-cache-dir "numpy>=1.26.0" "opencv-python-headless>=4.10.0" \
+    "eclipse-sumo>=1.20.0,<2.0.0" "traci>=1.20.0,<2.0.0" "sumolib>=1.20.0,<2.0.0" \
+    && python -c "import subprocess, sumolib, traci; b = sumolib.checkBinary('sumo'); print('SUMO_BIN_OK', b); print(subprocess.check_output([b, '--version'], text=True).splitlines()[0])"
 
 COPY api.py run_demo.py worker.py train_yolo.py ./
 COPY cv_engine ./cv_engine

@@ -232,7 +232,23 @@ from simulation import (  # noqa: E402
 )
 
 _sim_lock = threading.Lock()
+_sumo_run_lock = threading.Lock()
 _sim_engine = SimulationEngine(SimulationConfig(scenario_id="S04"))
+
+
+def _public_sumo_info() -> dict:
+    """Return sanitized SUMO capability info without leaking container filesystem paths."""
+    raw = check_sumo_availability()
+    return {
+        "sumo_available": bool(raw.get("sumo_available")),
+        "sumo_version": raw.get("sumo_version"),
+        "traci_version": raw.get("traci_version"),
+        "sumolib_available": bool(raw.get("sumolib_available")),
+        "network_ready": bool(raw.get("network_ready")),
+        "net_file": Path(raw["net_file"]).name if raw.get("net_file") else None,
+        "sumocfg_file": Path(raw["sumocfg_file"]).name if raw.get("sumocfg_file") else None,
+        "note": raw.get("note"),
+    }
 
 
 class SimStartRequest(BaseModel):
@@ -249,6 +265,23 @@ class SimStartRequest(BaseModel):
     ttc_medium_s: float = Field(default=4.0, ge=1.0, le=6.0)
     duration_s: float = Field(default=8.0, ge=3.0, le=30.0)
 
+    @field_validator(
+        "sim_speed",
+        "pedestrian_flow",
+        "two_wheeler_flow",
+        "traffic_density",
+        "vehicle_speed_scale",
+        "crossing_x_m",
+        "ttc_high_s",
+        "ttc_medium_s",
+        "duration_s",
+    )
+    @classmethod
+    def sim_floats_finite(cls, v: float) -> float:
+        if not math.isfinite(v):
+            raise ValueError("Simulation numeric parameter must be finite")
+        return v
+
 
 class SimStepRequest(BaseModel):
     steps: int = Field(default=1, ge=1, le=50)
@@ -256,15 +289,19 @@ class SimStepRequest(BaseModel):
 
 @app.get("/api/simulation/status")
 def simulation_status():
-    return {
-        "sumo": check_sumo_availability(),
-        "current_run": {
+    sumo_info = _public_sumo_info()
+    with _sim_lock:
+        current_run = {
             "run_id": _sim_engine.run_id,
             "scenario_id": _sim_engine.config.scenario_id,
             "status": _sim_engine.status,
             "sim_time_s": _sim_engine.sim_time_s,
             "backend": _sim_engine.backend,
-        },
+        }
+    return {
+        "worker_mode": "ONLINE_SUMO_TRACI" if sumo_info["sumo_available"] else "ONLINE_PYTHON_FALLBACK",
+        "sumo": sumo_info,
+        "current_run": current_run,
     }
 
 
@@ -272,13 +309,15 @@ def simulation_status():
 def list_simulation_scenarios():
     return {
         "processing_mode": "SIMULATION",
-        "sumo": check_sumo_availability(),
+        "sumo": _public_sumo_info(),
         "scenarios": [s.to_dict() for s in SIMULATION_SCENARIOS],
     }
 
 
 @app.post("/api/simulation/start", dependencies=[Depends(verify_api_key)])
 def start_simulation(req: SimStartRequest):
+    if req.ttc_medium_s < req.ttc_high_s:
+        raise HTTPException(status_code=400, detail="ttc_medium_s must be >= ttc_high_s")
     try:
         cfg = SimulationConfig(
             scenario_id=req.scenario_id,
@@ -338,16 +377,27 @@ def get_simulation_state():
 
 
 @app.post("/api/simulation/run-sumo", dependencies=[Depends(verify_api_key)])
-def run_sumo_endpoint(seed: int = 42, duration_s: float = 14.0):
-    if not (2.0 <= duration_s <= 40.0):
-        raise HTTPException(status_code=400, detail="duration_s must be between 2 and 40 seconds")
+def run_sumo_endpoint(seed: int = 42, duration_s: float = 14.0, dt_s: float = 0.2):
+    if not (0 <= seed <= 999999):
+        raise HTTPException(status_code=400, detail="seed must be between 0 and 999999")
+    if not math.isfinite(duration_s) or not (2.0 <= duration_s <= 40.0):
+        raise HTTPException(status_code=400, detail="duration_s must be a finite number between 2 and 40 seconds")
+    if not math.isfinite(dt_s) or not (0.1 <= dt_s <= 1.0):
+        raise HTTPException(status_code=400, detail="dt_s must be a finite number between 0.1 and 1.0 seconds")
+    if not _sumo_run_lock.acquire(blocking=False):
+        raise HTTPException(
+            status_code=429,
+            detail="Another SUMO TraCI episode is currently running on this worker. Try again shortly.",
+        )
     try:
-        return run_sumo_traci_episode(seed=seed, duration_s=duration_s)
+        return run_sumo_traci_episode(seed=seed, duration_s=duration_s, dt_s=dt_s)
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         logger.exception("SUMO TraCI run failed: %s", type(exc).__name__)
         raise HTTPException(status_code=500, detail="SUMO simulation failed") from exc
+    finally:
+        _sumo_run_lock.release()
 
 
 # --- Ground-Truth Conflict Evaluation & Acceptance Endpoints ---
@@ -364,6 +414,13 @@ class GtConflictIn(BaseModel):
     event_class: str = "pedestrian_two_wheeler_conflict"
     source_type: Literal["SIMULATION", "REAL_ANNOTATED"] = "SIMULATION"
 
+    @field_validator("start_time_s", "end_time_s", "x_m", "y_m")
+    @classmethod
+    def gt_floats_finite(cls, v: Optional[float]) -> Optional[float]:
+        if v is not None and not math.isfinite(v):
+            raise ValueError("Conflict coordinate/timestamp must be finite")
+        return v
+
 
 class PredConflictIn(BaseModel):
     event_id: str = Field(min_length=1, max_length=64)
@@ -374,6 +431,13 @@ class PredConflictIn(BaseModel):
     y_m: Optional[float] = None
     event_class: str = "pedestrian_two_wheeler_conflict"
     source_type: Literal["SIMULATION", "REAL_ANNOTATED"] = "SIMULATION"
+
+    @field_validator("detected_time_s", "x_m", "y_m")
+    @classmethod
+    def pred_floats_finite(cls, v: Optional[float]) -> Optional[float]:
+        if v is not None and not math.isfinite(v):
+            raise ValueError("Prediction coordinate/timestamp must be finite")
+        return v
 
 
 class ConflictEvalRequest(BaseModel):
@@ -440,7 +504,7 @@ class DemoRunRequest(BaseModel):
     scenario_id: str = Field(default="demo_4_critical", min_length=1, max_length=64)
 
 
-@app.post("/api/demo/run")
+@app.post("/api/demo/run", dependencies=[Depends(verify_api_key)])
 def run_demo(req: DemoRunRequest):
     try:
         return run_demo_scenario(req.scenario_id)

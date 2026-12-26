@@ -34,6 +34,7 @@ import type {
   RenderQuality,
 } from '@/components/digital-twin/DigitalTwin3D'
 import { TtcPetAndWhatIfPanel } from '@/components/digital-twin/TtcPetAndWhatIfPanel'
+import { LiveSumoWorkerPanel, type WorkerStatusPayload } from '@/components/digital-twin/LiveSumoWorkerPanel'
 import { CityEmergencyPanel } from '@/components/digital-twin/CityEmergencyPanel'
 import {
   AMBULANCE_ROUTE_TO_INCIDENT,
@@ -142,7 +143,16 @@ export default function DigitalTwinSimulationPage() {
   const [runId, setRunId] = useState('sim_S04_init')
   const runCounterRef = useRef(1)
   const [sumoTrace, setSumoTrace] = useState<SumoTrace | null>(null)
+  const [liveSumoTrace, setLiveSumoTrace] = useState<SumoTrace | null>(null)
   const [sumoIdx, setSumoIdx] = useState(30) // Jump directly near peak pedestrian–motorcycle conflict (t=6.0s)
+  const [workerOpen, setWorkerOpen] = useState(false)
+  const [workerStatus, setWorkerStatus] = useState<WorkerStatusPayload | null>(null)
+  const [workerLoading, setWorkerLoading] = useState(false)
+  const [workerOfflineForced, setWorkerOfflineForced] = useState(false)
+  const [workerRunningEpisode, setWorkerRunningEpisode] = useState(false)
+  const [workerMessage, setWorkerMessage] = useState<string | null>(null)
+  const [workerActiveLive, setWorkerActiveLive] = useState(false)
+  const [remoteFrame, setRemoteFrame] = useState<SimFrameTelemetry | null>(null)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [renderMode, setRenderMode] = useState<'3d' | '25d'>('3d')
@@ -193,6 +203,255 @@ export default function DigitalTwinSimulationPage() {
       .catch(() => setSumoTrace(null))
   }, [])
 
+  async function probeWorkerStatus() {
+    setWorkerLoading(true)
+    try {
+      const r = await fetch('/api/simulation/worker', { cache: 'no-store' })
+      if (!r.ok) {
+        setWorkerStatus({
+          worker_online: false,
+          worker_mode: 'OFFLINE',
+          configured: false,
+          reason: `Worker check returned HTTP ${r.status}. Falling back to local offline simulation engine.`,
+        })
+        return
+      }
+      const d = (await r.json()) as WorkerStatusPayload
+      setWorkerStatus(d)
+      if (!d.worker_online) {
+        setWorkerActiveLive(false)
+        setRemoteFrame(null)
+      }
+    } catch {
+      setWorkerStatus({
+        worker_online: false,
+        worker_mode: 'OFFLINE',
+        configured: false,
+        reason: 'Network unavailable — running in Offline Local Simulation Mode.',
+      })
+      setWorkerActiveLive(false)
+      setRemoteFrame(null)
+    } finally {
+      setWorkerLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/simulation/worker', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: WorkerStatusPayload | null) => {
+        if (!active) return
+        if (!d) {
+          setWorkerStatus({
+            worker_online: false,
+            worker_mode: 'OFFLINE',
+            configured: false,
+            reason: 'Worker endpoint unavailable — running in Offline Local Simulation Mode.',
+          })
+          setWorkerActiveLive(false)
+          setRemoteFrame(null)
+          return
+        }
+        setWorkerStatus(d)
+        if (!d.worker_online) {
+          setWorkerActiveLive(false)
+          setRemoteFrame(null)
+        }
+      })
+      .catch(() => {
+        if (!active) return
+        setWorkerStatus({
+          worker_online: false,
+          worker_mode: 'OFFLINE',
+          configured: false,
+          reason: 'Network unavailable — running in Offline Local Simulation Mode.',
+        })
+        setWorkerActiveLive(false)
+        setRemoteFrame(null)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  async function runLiveSumoEpisode() {
+    if (workerOfflineForced) {
+      setWorkerMessage('Offline Mode is enabled manually. Click "Reconnect Online Worker" first.')
+      return
+    }
+    setWorkerRunningEpisode(true)
+    setWorkerMessage('Executing real headless Eclipse SUMO + TraCI episode on backend worker…')
+    try {
+      const r = await fetch('/api/simulation/worker', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'run-sumo', seed: randomSeed, duration_s: 14, dt_s: 0.2 }),
+      })
+      const d = await r.json()
+      if (!r.ok) {
+        setWorkerMessage(`Worker returned HTTP ${r.status}: ${d?.error || d?.detail || 'SUMO run unavailable'}. Staying on local offline simulation.`)
+        return
+      }
+      if (!d?.frames?.length) {
+        setWorkerMessage('Worker returned no frames. Staying on local offline simulation.')
+        return
+      }
+      setLiveSumoTrace(d as SumoTrace)
+      setRemoteFrame(null)
+      setWorkerActiveLive(true)
+      setMode('sumo_replay')
+      setCameraPreset('iso_sumo')
+      setSumoIdx(0)
+      setStatus('running')
+      setWorkerMessage(`Live SUMO + TraCI episode completed: ${d.frames_captured} frames, ${d.unique_tracks} tracks, ${d.conflict_events_detected} conflicts (${d.wall_time_s}s wall time).`)
+    } catch {
+      setWorkerMessage('Could not reach live worker — fell back cleanly to local offline simulation.')
+    } finally {
+      setWorkerRunningEpisode(false)
+    }
+  }
+
+  function mapRemoteFrameToTelemetry(raw: Record<string, unknown>): SimFrameTelemetry {
+    const actorsRaw = Array.isArray(raw.actors) ? raw.actors : []
+    const eventsRaw = Array.isArray(raw.events) ? raw.events : []
+    const sigRaw = (raw.signal_state as Record<string, unknown>) || {}
+    return {
+      runId: String(raw.run_id ?? 'remote_sim'),
+      scenarioId: String(raw.scenario_id ?? scenarioId),
+      scenarioTitle: String(raw.scenario_title ?? `Live Worker (${scenarioId})`),
+      indianContext: String(raw.indian_context ?? 'Remote Python Physics Worker'),
+      dataSource: 'LIVE REMOTE WORKER',
+      engineBackend: raw.engine_backend === 'SUMO_TRACI' ? 'SUMO_TRACI' : 'BROWSER_SIMULATION_ENGINE',
+      status: (raw.status as SimRunStatus) ?? 'running',
+      simTimeS: Number(raw.sim_time_s ?? 0),
+      durationS: Number(raw.duration_s ?? spec.defaultDurationS),
+      stepCount: Number(raw.step_count ?? 0),
+      visibility: (raw.visibility as VisibilityCondition) ?? visibility,
+      conflictDetected: Boolean(raw.conflict_detected),
+      incidentType: String(raw.incident_type ?? 'Monitoring traffic'),
+      riskState: (raw.risk_state as SimFrameTelemetry['riskState']) ?? 'NORMAL',
+      riskStateLabel: String(raw.risk_state_label ?? 'Normal'),
+      alertStatus: (raw.alert_status as SimFrameTelemetry['alertStatus']) ?? 'None',
+      ttcSeconds: typeof raw.ttc_seconds === 'number' ? raw.ttc_seconds : null,
+      petSeconds: typeof raw.pet_seconds === 'number' ? raw.pet_seconds : null,
+      minimumSeparationM: typeof raw.minimum_separation_m === 'number' ? raw.minimum_separation_m : null,
+      confidence: Number(raw.confidence ?? 0.9),
+      reasonCodes: Array.isArray(raw.reason_codes) ? raw.reason_codes.map(String) : [],
+      explanation: String(raw.explanation ?? 'Live frame computed by remote backend worker.'),
+      latencyMs: Number(raw.latency_ms ?? 0),
+      signalState: {
+        ewPhase: (sigRaw.ew_phase as 'GREEN' | 'YELLOW' | 'RED') ?? 'GREEN',
+        nsPhase: (sigRaw.ns_phase as 'GREEN' | 'YELLOW' | 'RED') ?? 'RED',
+        timeRemainingS: Number(sigRaw.time_remaining_s ?? 0),
+      },
+      occlusionEnabled: Boolean(raw.occlusion_enabled),
+      crossingXM: Number(raw.crossing_x_m ?? 28),
+      actors: actorsRaw.map((aRaw) => {
+        const a = aRaw as Record<string, unknown>
+        return {
+          id: String(a.id ?? a.track_id ?? ''),
+          trackId: String(a.track_id ?? ''),
+          className: (a.class_name as SimFrameTelemetry['actors'][number]['className']) ?? 'car',
+          x: Number(a.x ?? 0),
+          y: Number(a.y ?? 0),
+          vx: Number(a.vx ?? 0),
+          vy: Number(a.vy ?? 0),
+          speedMps: Number(a.speed_mps ?? 0),
+          headingDeg: Number(a.heading_deg ?? 0),
+          confidence: Number(a.confidence ?? 0.9),
+          occluded: Boolean(a.occluded),
+          yielding: Boolean(a.yielding),
+          idSwitched: Boolean(a.id_switched),
+          trajectory: Array.isArray(a.trajectory) ? (a.trajectory as Array<[number, number]>) : [],
+          predictedPath: Array.isArray(a.predicted_path)
+            ? (a.predicted_path as Array<{ horizon_s?: number; horizonS?: number; x: number; y: number }>).map((p) => ({
+                horizonS: Number(p.horizonS ?? p.horizon_s ?? 0),
+                x: Number(p.x ?? 0),
+                y: Number(p.y ?? 0),
+              }))
+            : [],
+        }
+      }),
+      events: eventsRaw.map((eRaw, i) => {
+        const e = eRaw as Record<string, unknown>
+        return {
+          eventId: String(e.event_id ?? `remote_ev_${i}`),
+          simTimeS: Number(e.sim_time_s ?? 0),
+          incidentType: String(e.incident_type ?? 'Conflict'),
+          riskState: (e.risk_state as SimEvent['riskState']) ?? 'HIGH_RISK',
+          alertStatus: (e.alert_status as SimEvent['alertStatus']) ?? 'Generated',
+          ttcSeconds: typeof e.ttc_seconds === 'number' ? e.ttc_seconds : null,
+          petSeconds: typeof e.pet_seconds === 'number' ? e.pet_seconds : null,
+          minSeparationM: typeof e.min_separation_m === 'number' ? e.min_separation_m : null,
+          confidence: Number(e.confidence ?? 0.9),
+          reasonCodes: Array.isArray(e.reason_codes) ? e.reason_codes.map(String) : [],
+          trackIds: Array.isArray(e.track_ids) ? e.track_ids.map(String) : [],
+        }
+      }),
+    }
+  }
+
+  async function startLiveWorkerEngine() {
+    if (workerOfflineForced) {
+      setWorkerMessage('Offline Mode is enabled manually. Reconnect online first.')
+      return
+    }
+    setWorkerLoading(true)
+    setWorkerMessage(`Starting ${scenarioId} on remote backend worker…`)
+    try {
+      const r = await fetch('/api/simulation/worker', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'start',
+          scenario_id: scenarioId,
+          random_seed: randomSeed,
+          sim_speed: simSpeed,
+          pedestrian_flow: pedFlow,
+          two_wheeler_flow: twoWheelerFlow,
+          vehicle_speed_scale: vehSpeedScale,
+          visibility,
+          ttc_high_s: ttcHighS,
+          ttc_medium_s: Math.max(4.0, ttcHighS + 0.5),
+          duration_s: spec.defaultDurationS,
+        }),
+      })
+      const d = await r.json()
+      if (!r.ok) {
+        setWorkerMessage(`Worker rejected start (HTTP ${r.status}): ${d?.error || d?.detail || 'fallback active'}. Using local offline engine.`)
+        return
+      }
+      setRemoteFrame(mapRemoteFrameToTelemetry(d as Record<string, unknown>))
+      setLiveSumoTrace(null)
+      setWorkerActiveLive(true)
+      setMode('interactive')
+      setCameraPreset('iso_sumo')
+      setStatus('paused')
+      setWorkerMessage(`Connected to live remote backend worker (${scenarioId}). Use Step to advance frame-by-frame on the server, or Switch to Offline Mode anytime.`)
+    } catch {
+      setWorkerMessage('Worker unreachable — using deterministic local offline engine.')
+    } finally {
+      setWorkerLoading(false)
+    }
+  }
+
+  function handleToggleOfflineWorker() {
+    setWorkerOfflineForced((prev) => {
+      const next = !prev
+      if (next) {
+        setWorkerActiveLive(false)
+        setRemoteFrame(null)
+        setLiveSumoTrace(null)
+        setWorkerMessage('Switched to Offline Mode — running deterministic local simulation with zero backend calls.')
+      } else {
+        setWorkerMessage('Reconnecting to remote backend worker…')
+        void probeWorkerStatus()
+      }
+      return next
+    })
+  }
+
   const citySnapshot = useMemo(
     () => simulateCityEmergencyAt(cityScenarioId, cityTimeS, cityInterventions, randomSeed),
     [cityScenarioId, cityTimeS, cityInterventions, randomSeed]
@@ -219,11 +478,12 @@ export default function DigitalTwinSimulationPage() {
           return next
         })
       } else if (mode === 'sumo_replay') {
+        const activeTrace = liveSumoTrace ?? sumoTrace
         setSumoIdx((prev) => {
-          const max = (sumoTrace?.frames.length ?? 1) - 1
+          const max = (activeTrace?.frames.length ?? 1) - 1
           return prev >= max ? 0 : prev + 1
         })
-      } else {
+      } else if (!workerActiveLive) {
         setSimTimeS((t) => {
           const next = Number((t + 0.2).toFixed(1))
           if (next >= spec.defaultDurationS) {
@@ -238,7 +498,7 @@ export default function DigitalTwinSimulationPage() {
     return () => {
       if (timerRef.current !== null) window.clearInterval(timerRef.current)
     }
-  }, [status, simSpeed, mode, cityScenarioId, sumoTrace, spec.defaultDurationS])
+  }, [status, simSpeed, mode, cityScenarioId, sumoTrace, liveSumoTrace, workerActiveLive, spec.defaultDurationS])
 
   const interactiveFrame: SimFrameTelemetry = useMemo(
     () =>
@@ -320,9 +580,11 @@ export default function DigitalTwinSimulationPage() {
         explanation: citySnapshot.explanation,
       }
     }
-    if (mode === 'sumo_replay' && sumoTrace && sumoTrace.frames[sumoIdx]) {
-      const fr = sumoTrace.frames[sumoIdx]
+    const activeSumoTrace = liveSumoTrace ?? sumoTrace
+    if (mode === 'sumo_replay' && activeSumoTrace && activeSumoTrace.frames[sumoIdx]) {
+      const fr = activeSumoTrace.frames[sumoIdx]
       const isHigh = fr.risk_state === 'HIGH_RISK'
+      const isLiveSumo = Boolean(liveSumoTrace)
       return {
         crossingX: 40,
         status,
@@ -330,15 +592,15 @@ export default function DigitalTwinSimulationPage() {
         incidentType: cleanIncident(fr.incident_type),
         riskState: fr.risk_state,
         riskStateLabel: isHigh ? 'High risk' : fr.risk_state === 'CAUTION' ? 'Caution' : 'Normal',
-        dataSource: 'RECORDED SUMO SIMULATION',
-        dataSourceDetail: `Recorded ${sumoTrace.sumo_version} + TraCI ${sumoTrace.traci_version}`,
+        dataSource: isLiveSumo ? 'LIVE SUMO WORKER' : 'RECORDED SUMO SIMULATION',
+        dataSourceDetail: `${isLiveSumo ? 'Live' : 'Recorded'} ${activeSumoTrace.sumo_version} + TraCI ${activeSumoTrace.traci_version}`,
         alertStatus: isHigh ? 'Generated' : 'None',
         ttcSeconds: fr.ttc_seconds,
         petSeconds: fr.pet_seconds,
         minSepM: null as number | null,
         confidence: 0.95,
         simTimeS: fr.sim_time_s,
-        durationS: sumoTrace.duration_s,
+        durationS: activeSumoTrace.duration_s,
         latencyMs: 1.4,
         visibility: 'CLEAR_DAY' as VisibilityCondition,
         cameraFailure: false,
@@ -355,7 +617,7 @@ export default function DigitalTwinSimulationPage() {
           predictedPath: [] as Array<{ horizonS: number; x: number; y: number }>,
           occluded: false,
         })),
-        events: sumoTrace.events.map((e, idx) => ({
+        events: activeSumoTrace.events.map((e, idx) => ({
           eventId: `sumo_ev_${idx}`,
           simTimeS: e.sim_time_s,
           incidentType: cleanIncident(`${e.object_classes.join('–')} conflict`),
@@ -369,33 +631,36 @@ export default function DigitalTwinSimulationPage() {
           trackIds: e.involved_track_ids,
         })),
         explanation: isHigh
-          ? `Real headless Eclipse SUMO 1.29 + TraCI trace evaluated by cv_engine RiskEngine (TTC ${fr.ttc_seconds !== null ? `${fr.ttc_seconds.toFixed(2)}s` : '—'}, PET ${fr.pet_seconds !== null ? `${fr.pet_seconds.toFixed(2)}s` : '—'}).`
-          : 'Monitoring real Eclipse SUMO 1.29 + TraCI trajectories through zebra crosswalk conflict zone.',
+          ? `${isLiveSumo ? 'Live backend' : 'Recorded'} Eclipse SUMO + TraCI trace evaluated by cv_engine RiskEngine (TTC ${fr.ttc_seconds !== null ? `${fr.ttc_seconds.toFixed(2)}s` : '—'}, PET ${fr.pet_seconds !== null ? `${fr.pet_seconds.toFixed(2)}s` : '—'}).`
+          : `Monitoring ${isLiveSumo ? 'live' : 'recorded'} Eclipse SUMO + TraCI trajectories through zebra crosswalk conflict zone.`,
       }
     }
 
+    const activeInteractiveFrame = workerActiveLive && remoteFrame ? remoteFrame : interactiveFrame
     return {
-      crossingX: interactiveFrame.crossingXM,
-      status: interactiveFrame.status,
-      conflictDetected: interactiveFrame.conflictDetected,
-      incidentType: interactiveFrame.incidentType,
-      riskState: interactiveFrame.riskState,
-      riskStateLabel: interactiveFrame.riskStateLabel,
-      dataSource: 'INTERACTIVE SIMULATION',
-      dataSourceDetail: 'Deterministic in-browser engine (S01–S25)',
-      alertStatus: interactiveFrame.alertStatus,
-      ttcSeconds: interactiveFrame.ttcSeconds,
-      petSeconds: interactiveFrame.petSeconds,
-      minSepM: interactiveFrame.minimumSeparationM,
-      confidence: interactiveFrame.confidence,
-      simTimeS: interactiveFrame.simTimeS,
-      durationS: interactiveFrame.durationS,
-      latencyMs: interactiveFrame.latencyMs,
-      visibility: interactiveFrame.visibility,
+      crossingX: activeInteractiveFrame.crossingXM,
+      status: activeInteractiveFrame.status,
+      conflictDetected: activeInteractiveFrame.conflictDetected,
+      incidentType: activeInteractiveFrame.incidentType,
+      riskState: activeInteractiveFrame.riskState,
+      riskStateLabel: activeInteractiveFrame.riskStateLabel,
+      dataSource: workerActiveLive && remoteFrame ? 'LIVE WORKER (PYTHON ENGINE)' : 'INTERACTIVE SIMULATION',
+      dataSourceDetail: workerActiveLive && remoteFrame
+        ? `Remote Railway worker · ${activeInteractiveFrame.scenarioId}`
+        : 'Deterministic in-browser engine (S01–S25)',
+      alertStatus: activeInteractiveFrame.alertStatus,
+      ttcSeconds: activeInteractiveFrame.ttcSeconds,
+      petSeconds: activeInteractiveFrame.petSeconds,
+      minSepM: activeInteractiveFrame.minimumSeparationM,
+      confidence: activeInteractiveFrame.confidence,
+      simTimeS: activeInteractiveFrame.simTimeS,
+      durationS: activeInteractiveFrame.durationS,
+      latencyMs: activeInteractiveFrame.latencyMs,
+      visibility: activeInteractiveFrame.visibility,
       cameraFailure: spec.cameraFailure,
       occlusionEnabled: spec.occlusionEnabled,
-      ewPhase: interactiveFrame.signalState.ewPhase,
-      actors: interactiveFrame.actors.map((a) => ({
+      ewPhase: activeInteractiveFrame.signalState.ewPhase,
+      actors: activeInteractiveFrame.actors.map((a) => ({
         trackId: a.trackId,
         className: a.className,
         x: a.x,
@@ -407,10 +672,10 @@ export default function DigitalTwinSimulationPage() {
         occluded: a.occluded,
         yielding: a.yielding,
       })),
-      events: interactiveFrame.events,
-      explanation: interactiveFrame.explanation,
+      events: activeInteractiveFrame.events,
+      explanation: activeInteractiveFrame.explanation,
     }
-  }, [mode, citySnapshot, cityScenarioId, sumoTrace, sumoIdx, status, interactiveFrame, spec])
+  }, [mode, citySnapshot, cityScenarioId, sumoTrace, liveSumoTrace, sumoIdx, status, interactiveFrame, remoteFrame, workerActiveLive, spec])
 
   function handleJumpToStage(stageIdx: number) {
     // Deterministically jump to the timestamp corresponding to the requested lifecycle stage
@@ -437,6 +702,9 @@ export default function DigitalTwinSimulationPage() {
   function handleSelectScenario(nextId: string) {
     const nextSpec = SIM_SCENARIOS.find((s) => s.scenarioId === nextId) ?? SIM_SCENARIOS[3]
     setMode('interactive')
+    setWorkerActiveLive(false)
+    setRemoteFrame(null)
+    setLiveSumoTrace(null)
     setScenarioId(nextId)
     setVisibility(nextSpec.visibility)
     setSimTimeS(0)
@@ -456,6 +724,18 @@ export default function DigitalTwinSimulationPage() {
     } else if (mode === 'sumo_replay') {
       setSumoIdx(0)
       setStatus('paused')
+    } else if (workerActiveLive && !workerOfflineForced) {
+      void fetch('/api/simulation/worker', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reset' }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d) setRemoteFrame(mapRemoteFrameToTelemetry(d as Record<string, unknown>))
+        })
+        .catch(() => setWorkerMessage('Worker reset failed — switch to Offline Mode or retry.'))
+      setStatus('paused')
     } else {
       setSimTimeS(0)
       setStepCount(0)
@@ -473,7 +753,20 @@ export default function DigitalTwinSimulationPage() {
       const sc = CITY_EMERGENCY_SCENARIOS.find((s) => s.scenarioId === cityScenarioId) ?? CITY_EMERGENCY_SCENARIOS[0]
       setCityTimeS((t) => Math.min(sc.durationS, Number((t + 0.4).toFixed(1))))
     } else if (mode === 'sumo_replay') {
-      setSumoIdx((prev) => Math.min((sumoTrace?.frames.length ?? 1) - 1, prev + 1))
+      const activeTrace = liveSumoTrace ?? sumoTrace
+      setSumoIdx((prev) => Math.min((activeTrace?.frames.length ?? 1) - 1, prev + 1))
+    } else if (workerActiveLive && !workerOfflineForced) {
+      void fetch('/api/simulation/worker', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'step', steps: 1 }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d) setRemoteFrame(mapRemoteFrameToTelemetry(d as Record<string, unknown>))
+          else setWorkerMessage('Worker unreachable during Step — switch to Offline Mode to keep stepping locally.')
+        })
+        .catch(() => setWorkerMessage('Worker unreachable during Step — switch to Offline Mode to keep stepping locally.'))
     } else {
       setSimTimeS((t) => Math.min(spec.defaultDurationS, Number((t + 0.2).toFixed(1))))
       setStepCount((c) => c + 1)
@@ -587,14 +880,63 @@ export default function DigitalTwinSimulationPage() {
               Interactive S01–S25
             </button>
           </div>
-          <span
-            title="Live authenticated TraCI worker is not deployed in this environment."
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-[10px] font-semibold text-slate-500"
+          <button
+            type="button"
+            onClick={() => setWorkerOpen((v) => !v)}
+            title="Open Live SUMO / TraCI Worker controls (supports Online & Offline modes)"
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[10px] font-semibold transition-colors ${
+              workerOfflineForced
+                ? 'border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200'
+                : workerStatus?.worker_online && workerStatus.sumo?.sumo_available
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                  : workerStatus?.worker_online
+                    ? 'border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100'
+                    : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+            }`}
           >
-            Live SUMO Worker: Offline
-          </span>
+            <span
+              className={`h-2 w-2 rounded-full ${
+                workerOfflineForced
+                  ? 'bg-slate-400'
+                  : workerStatus?.worker_online && workerStatus.sumo?.sumo_available
+                    ? 'bg-emerald-500 animate-pulse'
+                    : workerStatus?.worker_online
+                      ? 'bg-sky-500'
+                      : workerLoading
+                        ? 'bg-amber-400 animate-pulse'
+                        : 'bg-amber-500'
+              }`}
+            />
+            {workerOfflineForced
+              ? 'SUMO Worker: Offline Mode'
+              : workerLoading && !workerStatus
+                ? 'SUMO Worker: Checking…'
+                : workerStatus?.worker_online && workerStatus.sumo?.sumo_available
+                  ? 'Live SUMO Worker: Online'
+                  : workerStatus?.worker_online
+                    ? 'Live Worker: Python Online'
+                    : 'SUMO Worker: Offline (Local)'}
+          </button>
         </div>
       </div>
+
+      {/* Expandable Live SUMO Worker Control Panel (Online & Offline modes) */}
+      <LiveSumoWorkerPanel
+        open={workerOpen}
+        status={workerStatus}
+        loading={workerLoading}
+        runningEpisode={workerRunningEpisode}
+        offlineForced={workerOfflineForced}
+        activeLiveMode={workerActiveLive}
+        workerMessage={workerMessage}
+        durationS={14}
+        seed={randomSeed}
+        onClose={() => setWorkerOpen(false)}
+        onRefresh={() => void probeWorkerStatus()}
+        onToggleOffline={handleToggleOfflineWorker}
+        onRunSumoEpisode={() => void runLiveSumoEpisode()}
+        onStartLivePython={() => void startLiveWorkerEngine()}
+      />
 
       {/* HERO 3D DIGITAL TWIN CARD */}
       <section ref={heroRef} className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-xl">
@@ -855,14 +1197,19 @@ export default function DigitalTwinSimulationPage() {
               }
               const len = a.className === 'bus' ? 84 : a.className === 'car' ? 46 : a.className === 'auto_rickshaw' ? 30 : 26
               const wid = a.className === 'bus' ? 24 : a.className === 'car' ? 21 : a.className === 'auto_rickshaw' ? 17 : 11
+              const labelW = Math.max(46, a.trackId.length * 6.2 + 8)
               return (
-                <g key={a.trackId} transform={`translate(${px}, ${py}) rotate(${a.headingDeg})`}>
-                  <rect x={-len / 2 + 3} y={-wid / 2 + 5} width={len} height={wid} rx="4" fill="rgba(0,0,0,0.32)" />
-                  <rect x={-len / 2} y={-wid / 2} width={len} height={wid} rx="4" fill={col} stroke="#fff" strokeWidth="1.6" />
-                  {activeView.conflictDetected && a.className === 'motorcycle' && (
-                    <polygon points={`${len / 2 + 4},0 ${len / 2 + 30},-8 ${len / 2 + 24},0 ${len / 2 + 30},8`} fill="#ef4444" stroke="#fff" strokeWidth="1" />
-                  )}
-                  <text x="0" y={-wid / 2 - 5} textAnchor="middle" fill="#0f172a" fontSize="9.5" fontWeight="700">{a.trackId}</text>
+                <g key={a.trackId}>
+                  <g transform={`translate(${px}, ${py}) rotate(${a.headingDeg})`}>
+                    <rect x={-len / 2 + 3} y={-wid / 2 + 5} width={len} height={wid} rx="4" fill="rgba(0,0,0,0.32)" />
+                    <rect x={-len / 2} y={-wid / 2} width={len} height={wid} rx="4" fill={col} stroke="#fff" strokeWidth="1.6" />
+                    {activeView.conflictDetected && a.className === 'motorcycle' && (
+                      <polygon points={`${len / 2 + 4},0 ${len / 2 + 30},-8 ${len / 2 + 24},0 ${len / 2 + 30},8`} fill="#ef4444" stroke="#fff" strokeWidth="1" />
+                    )}
+                  </g>
+                  {/* Upright, readable label outside the rotation transform */}
+                  <rect x={px - labelW / 2} y={py - wid / 2 - 20} width={labelW} height={14} rx="4" fill="rgba(15,23,42,0.82)" />
+                  <text x={px} y={py - wid / 2 - 10} textAnchor="middle" fill="#f8fafc" fontSize="9" fontWeight="700" fontFamily="monospace">{a.trackId}</text>
                 </g>
               )
             })}
