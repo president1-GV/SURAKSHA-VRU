@@ -659,7 +659,7 @@ export default function DigitalTwinSimulationPage() {
         }`}
       >
         {/* Camera Preset & Scientific Overlay Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-2 text-[11px]">
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-1">
             {([
               ['city_overview', 'City Overview'],
@@ -715,6 +715,21 @@ export default function DigitalTwinSimulationPage() {
               <option value="emergency">Traffic: Emergency (44)</option>
               <option value="custom">Traffic: Custom</option>
             </select>
+            {demandPreset === 'custom' && (
+              <label className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                <span>{customVehicleCount}</span>
+                <input
+                  type="range"
+                  min={10}
+                  max={90}
+                  step={2}
+                  value={customVehicleCount}
+                  onChange={(e) => setCustomVehicleCount(Number(e.target.value))}
+                  aria-label="Custom vehicle count"
+                  className="w-16 accent-emerald-400"
+                />
+              </label>
+            )}
             <select
               aria-label="Weather Physics"
               value={weatherPreset}
@@ -794,7 +809,7 @@ export default function DigitalTwinSimulationPage() {
             </button>
           </div>
         ) : (
-        <div className={`relative ${windowMode === 'maximized' ? 'flex-1 min-h-0' : ''}`}>
+        <div className={`relative ${windowMode === 'maximized' ? 'flex-1 min-h-0 overflow-hidden' : ''}`}>
           {renderMode === '3d' ? (
             <DigitalTwin3D
               actors={activeView.actors}
@@ -818,7 +833,7 @@ export default function DigitalTwinSimulationPage() {
               showDistanceLine={showDistanceLine}
               showTrackLabels={showTrackLabels}
               followSelected={followSelected}
-              viewportClassName={windowMode === 'maximized' ? 'h-full min-h-[420px]' : isFullscreen ? 'h-[calc(100vh-190px)]' : 'h-[480px]'}
+              viewportClassName={windowMode === 'maximized' ? 'h-full' : isFullscreen ? 'h-[calc(100vh-190px)]' : 'h-[480px]'}
               ambulanceRoute={mode === 'city_emergency' && citySnapshot.ambulanceRouteVisible ? AMBULANCE_ROUTE_TO_INCIDENT : undefined}
               showAmbulanceRoute={showAmbulanceRoute}
               diversionRoute={mode === 'city_emergency' && citySnapshot.showDiversion ? BYPASS_DIVERSION_ROUTE : undefined}
@@ -1017,8 +1032,8 @@ export default function DigitalTwinSimulationPage() {
         </div>
         )}
 
-        {/* EXACT RED-CIRCLED STATUS PILLS + 4-CELL TELEMETRY CARD */}
-        <div className={`border-t-2 p-5 sm:p-6 ${activeView.conflictDetected ? 'border-red-500' : 'border-slate-800'}`}>
+        {/* EXACT STATUS PILLS + 4-CELL TELEMETRY CARD (compact single strip when maximized!) */}
+        <div className={`shrink-0 border-t-2 ${windowMode === 'maximized' ? 'px-4 py-2.5' : 'p-5 sm:p-6'} ${activeView.conflictDetected ? 'border-red-500' : 'border-slate-800'}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${activeView.status === 'running' ? 'bg-emerald-900/70 text-emerald-300 ring-1 ring-emerald-700/60' : 'bg-slate-800 text-slate-300 ring-1 ring-slate-700'}`}>
@@ -1070,7 +1085,8 @@ export default function DigitalTwinSimulationPage() {
             </div>
           </div>
 
-          {/* 4-CELL GRID MATCHING RED-CIRCLED SCREENSHOT */}
+          {/* 4-CELL GRID (hidden in maximized mode so 3D city occupies full viewport cleanly!) */}
+          {windowMode !== 'maximized' && (
           <div className="mt-5 grid gap-6 sm:grid-cols-2 border-t border-slate-800 pt-5">
             <div>
               <div className="text-xs font-medium text-slate-400">Incident type</div>
@@ -1093,9 +1109,10 @@ export default function DigitalTwinSimulationPage() {
               </div>
             </div>
           </div>
+          )}
 
           {/* Quantitative Strip */}
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-800 pt-3 font-mono text-[11px] text-slate-300">
+          <div className={`${windowMode === 'maximized' ? 'mt-2 pt-2' : 'mt-5 pt-3'} flex flex-wrap items-center gap-x-6 gap-y-1.5 border-t border-slate-800 font-mono text-[11px] text-slate-300`}>
             <span>TTC: <strong className="text-white">{activeView.ttcSeconds !== null ? `${activeView.ttcSeconds.toFixed(2)}s` : 'N/A'}</strong></span>
             <span>PET: <strong className="text-white">{activeView.petSeconds !== null ? `${activeView.petSeconds.toFixed(2)}s` : 'N/A'}</strong></span>
             <span>Confidence: <strong className="text-white">{Math.round(activeView.confidence * 100)}%</strong></span>
