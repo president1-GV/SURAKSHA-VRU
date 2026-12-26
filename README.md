@@ -343,4 +343,4 @@ The following items are **planned future work** (not yet implemented or deployed
 
 ---
 
-*Licensed under the repository [`LICENSE`](LICENSE).*
+*Original code licensed under the [MIT License](LICENSE). Third-party models, packages, and datasets remain under their respective licenses — see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).*
