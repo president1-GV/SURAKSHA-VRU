@@ -6,9 +6,10 @@ SURAKSHA-VRU is a computer-vision and road-safety analytics platform targeting p
 
 ## Official Demo Video (120s · 1080p · 30 FPS)
 
-[![Watch SURAKSHA-VRU Official 120s Demo Video](demo/demo_video_poster.jpg)](https://github.com/president1-GV/SURAKSHA-VRU/releases/download/v1.0-demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4)
+[![SURAKSHA-VRU Official 120s Demo — Auto-Playing Preview (Click for Full 1080p MP4 with Female Narration)](demo/SURAKSHA_VRU_Demo_120s_AutoPlay.gif)](https://github.com/president1-GV/SURAKSHA-VRU/releases/download/v1.0-demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4)
 
-- **Stream / Download MP4 (20.5 MB):** [GitHub Release (`v1.0-demo`)](https://github.com/president1-GV/SURAKSHA-VRU/releases/download/v1.0-demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4) · [Repository file (`demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4`)](demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4)
+- **Auto-play note:** GitHub strips `<video autoplay>` tags and blocks auto-playing audio inside `README.md` for security, so the **full 120-second demo runs automatically above as a looping preview** (`720×405`, `6.05 MB`). Click it (or the link below) for the **full 1080p 30 FPS MP4 with Indian English female narration**.
+- **Full MP4 with Audio (20.5 MB):** [GitHub Release (`v1.0-demo`)](https://github.com/president1-GV/SURAKSHA-VRU/releases/download/v1.0-demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4) · [Repository file (`demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4`)](demo/SURAKSHA_VRU_Official_120s_Demo_Female.mp4)
 - **Editing Breakdown & Compliance Report:** [demo/SURAKSHA_VRU_Official_Demo_Report.md](demo/SURAKSHA_VRU_Official_Demo_Report.md)
 - Built strictly from genuine screen recordings of the live website (`https://suraksha-vru.vercel.app/`), with Indian English female narration (`en-IN-NeerjaExpressiveNeural`), zero background music, and zero stock or AI-generated scenes.
 
