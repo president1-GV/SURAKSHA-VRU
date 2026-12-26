@@ -4,7 +4,9 @@ export async function GET() {
   const supabaseConfigured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   )
-  const cvServiceConfigured = Boolean(process.env.NEXT_PUBLIC_CV_SERVICE_URL)
+  const cvServiceConfigured = Boolean(
+    process.env.CV_SERVICE_URL || process.env.NEXT_PUBLIC_CV_SERVICE_URL
+  )
 
   return NextResponse.json({
     status: 'ok',

@@ -13,7 +13,7 @@ export default function CalibrationPage() {
         <ol className="list-decimal space-y-2 pl-5 text-xs leading-relaxed">
           <li>Select at least <strong>4 non-collinear reference points</strong> on the flat road plane (e.g., zebra-crossing corners or lane-marking endpoints).</li>
           <li>Measure real-world ground coordinates in metres (e.g., <code className="font-mono">[(0,0), (10,0), (10,15), (0,15)]</code>).</li>
-          <li>Solve homography via OpenCV RANSAC (`cv-engine/cv_engine/calibration.py`) and record reprojection error in <code className="font-mono">camera_calibrations</code>.</li>
+          <li>Solve homography via OpenCV RANSAC (<code className="font-mono">cv-engine/cv_engine/calibration.py</code>) and record reprojection error in <code className="font-mono">camera_calibrations</code>.</li>
           <li>If mean reprojection error &le; 0.5m and inliers &ge; 4, status is <code className="font-mono font-semibold text-emerald-700">CALIBRATED</code>; otherwise <code className="font-mono font-semibold text-amber-700">PARTIAL</code> or <code className="font-mono font-semibold text-slate-700">UNCALIBRATED_IMAGE_SPACE</code>.</li>
           <li>If camera vibrates, tilts, or moves, invalidate the active calibration version immediately and revert to <code className="font-mono">DEGRADED</code>.</li>
         </ol>

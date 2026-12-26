@@ -5,6 +5,7 @@ import { createClient } from '@/lib/client'
 import type { VideoSourceRow } from '@/lib/types'
 
 const ALLOWED_TYPES = ['video/mp4', 'video/webm', 'video/quicktime']
+const ALLOWED_EXTS = ['.mp4', '.webm', '.mov']
 const MAX_BYTES = 200 * 1024 * 1024
 
 export default function VideosPage() {
@@ -53,6 +54,11 @@ export default function VideosPage() {
       setError('Unsupported MIME type. Allowed: video/mp4, video/webm, video/quicktime.')
       return
     }
+    const lowerName = file.name.toLowerCase()
+    if (!ALLOWED_EXTS.some((ext) => lowerName.endsWith(ext))) {
+      setError('Unsupported file extension. Allowed: .mp4, .webm, .mov.')
+      return
+    }
     if (file.size > MAX_BYTES) {
       setError('File exceeds 200 MB limit.')
       return
@@ -66,7 +72,7 @@ export default function VideosPage() {
         setError('Authentication required.')
         return
       }
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120)
+      const safeName = file.name.replace(/\.\.+/g, '_').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120)
       const storagePath = `${userData.user.id}/${Date.now()}_${safeName}`
 
       const { error: uploadErr } = await supabase.storage

@@ -133,6 +133,21 @@ class TestSecurityAndEdgeCases(unittest.TestCase):
         removed = zone.prune_stale_entries(now_s=200.0, max_occupancy_s=60.0)
         self.assertEqual(removed, 1)
 
+    def test_pet_rejects_non_finite_timestamps(self) -> None:
+        from cv_engine.ttc_pet import ConflictZoneEvent, compute_pet
+
+        ev_nan = ConflictZoneEvent(track_id="a", entered_at_s=float("nan"), exited_at_s=float("nan"))
+        ev_inf = ConflictZoneEvent(track_id="a", entered_at_s=1.0, exited_at_s=float("inf"))
+        ev_ok = ConflictZoneEvent(track_id="b", entered_at_s=2.0, exited_at_s=3.0)
+
+        res_nan = compute_pet(ev_nan, ev_ok)
+        self.assertIsNone(res_nan.pet_s)
+        self.assertIn("non-finite", res_nan.reason.lower())
+
+        res_inf = compute_pet(ev_inf, ev_ok)
+        self.assertIsNone(res_inf.pet_s)
+        self.assertIn("non-finite", res_inf.reason.lower())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,22 @@
+# Bug Fix Report — SURAKSHA-VRU
+
+**Date:** 2026-12-26  
+**Branch:** `fix/fullstack-security-and-bug-hardening` (base `7259a27`)
+
+| ID | Bug / Weakness | Severity | File(s) | Root Cause | Fix Implemented | Verification |
+|---|---|---|---|---|---|---|
+| **BUG-01** | `compute_pet()` returned false `PET = 0.0s` conflict on `NaN`/`Inf` timestamps | **High (Safety)** | `cv-engine/cv_engine/ttc_pet.py` | IEEE-754 `NaN < x` evaluates `False`, bypassing the negative-interval guard and falling through to overlap `0.0s`. | Added `math.isfinite()` guard over all 4 entry/exit timestamps; returns `pet_s=None` with explicit reason. | **PASS** — regression test `test_pet_rejects_non_finite_timestamps` (`68` Python tests `OK`, `skipped=1`). |
+| **BUG-02** | `/api/health` ignored server-only `CV_SERVICE_URL` | Medium | `suraksha-app/src/app/api/health/route.ts` | Only checked `process.env.NEXT_PUBLIC_CV_SERVICE_URL`, reporting false `cv_service_configured: false` when configured server-side only. | Checks `process.env.CV_SERVICE_URL \|\| process.env.NEXT_PUBLIC_CV_SERVICE_URL`. | **PASS** — `tsc --noEmit` & ESLint `0` errors. |
+| **BUG-03** | `hotspot-map.tsx` accepted non-finite/out-of-range coordinates & fixed zoom | Low | `suraksha-app/src/components/hotspot-map.tsx` | Only checked `!== null` before passing coordinates to Leaflet; multi-site markers were not fitted to viewport. | Added `typeof === 'number'`, `Number.isFinite`, `lat ∈ [-90, 90]`, `lng ∈ [-180, 180]` validation and `map.fitBounds` when `bounds.length > 1`. | **PASS** — `tsc --noEmit` & ESLint `0` errors. |
+| **BUG-04** | Literal markdown backticks rendered in calibration UI | Low | `suraksha-app/src/app/dashboard/calibration/page.tsx` | Unconverted markdown `` `cv-engine/cv_engine/calibration.py` `` inside JSX text. | Wrapped path in `<code className="font-mono">...</code>`. | **PASS** — `tsc --noEmit` & ESLint `0` errors. |
+| **SEC-101** | `/api/cv/analyze` lacked rate limiting, pre-buffer size check & metadata SSRF block | Medium | `suraksha-app/src/app/api/cv/analyze/route.ts` | No per-user request throttle; full body buffered before checking `MAX_BODY_BYTES`; metadata IP/host not explicitly blocked. | Added instance-local sliding-window limiter (`30 req/min`, `429` + `Retry-After`), `Content-Length` pre-check (`413`), and `BLOCKED_CV_HOSTS` (`metadata.google.internal`, `169.254.169.254`, `169.254.*`). | **PASS** — `tsc --noEmit` & ESLint `0` errors. |
+| **SEC-102** | `ingest-risk-event` lacked array length & `explanation` JSON byte caps | Medium | `supabase/functions/ingest-risk-event/index.ts` | `isStringArray` checked per-item length only; `explanation` had no serialized byte cap. | Added `MAX_ARRAY_ITEMS = 50` and `MAX_EXPLANATION_BYTES = 16 * 1024` (`413`). | **STAGED** — redeploy Edge Function after PR merge. |
+| **SEC-103** | Client video upload checked MIME type only & allowed `..` sequences | Low | `suraksha-app/src/app/dashboard/videos/page.tsx` | Extension whitelist missing; `safeName` did not collapse repeated dots. | Enforced `.mp4`/`.webm`/`.mov` extension whitelist and collapsed `..+` to `_`. | **PASS** — `tsc --noEmit` & ESLint `0` errors. |
+
+## Live Audit Observations (Non-Blocking, No Code Defect)
+- **Next.js `_rsc` prefetch aborts (`net::ERR_ABORTED`):** Normal Link prefetch cancellations during rapid navigation (`0` HTTP `>=400`).
+- **`/dashboard/simulation` video abort:** `GET /pipeline/motor_demo.mp4` logged `net::ERR_ABORTED` on route exit during range loading.
+- **`/dashboard/sandbox` cold load:** Client fetches `1,606,772`-byte `/pipeline/sandbox_3d_pack.json`; shows explicit loading banner until loaded. `21/25` Python scenarios match expected labels; `4` (`S02`, `S13`, `S17`, `S23`) are honestly flagged `DIVERGED (see physics)`.
+- **`/dashboard/impact` payback check:** Verified intentional — `baselineIncidentsPerYear` is total across all sites, so doubling `cameras` (`5 → 10`) with fixed incidents (`12`) scales CapEx/OpEx `2×` against fixed savings (`1.2 → 8.9 yrs` conservative payback).
+- **Empty operational DB state:** Live `cameras = 0`, `devices = 0`, `risk_events = 0`, so `/dashboard/health` honestly displays `Alert Hardware Beacon: NOT_CONFIGURED` and `/dashboard/live` displays `DEGRADED / NO CAMERA FEED`.
+- **Headless WebGL capture note:** On `/dashboard/sandbox`, the 3D canvas mounted cleanly (`622x430`), but the final headless screenshot (`final_step_55.png`) appeared dark inside the viewport; verify lighting/rendering interactively on a GPU browser post-deploy.

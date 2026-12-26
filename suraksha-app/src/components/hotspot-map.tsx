@@ -16,7 +16,17 @@ export function HotspotMap({ sites }: { sites: LocationRiskSummaryRow[] }) {
       mapRef.current = null
     }
 
-    const withCoords = sites.filter((c) => c.latitude !== null && c.longitude !== null)
+    const withCoords = sites.filter(
+      (c) =>
+        typeof c.latitude === 'number' &&
+        typeof c.longitude === 'number' &&
+        Number.isFinite(c.latitude) &&
+        Number.isFinite(c.longitude) &&
+        c.latitude >= -90 &&
+        c.latitude <= 90 &&
+        c.longitude >= -180 &&
+        c.longitude <= 180
+    )
     const center: [number, number] =
       withCoords.length > 0
         ? [withCoords[0].latitude!, withCoords[0].longitude!]
@@ -28,7 +38,9 @@ export function HotspotMap({ sites }: { sites: LocationRiskSummaryRow[] }) {
       attribution: '&copy; OpenStreetMap contributors',
     }).addTo(map)
 
+    const bounds: Array<[number, number]> = []
     for (const site of withCoords) {
+      bounds.push([site.latitude!, site.longitude!])
       const realHigh = Number(site.real_high_risk_count ?? 0)
       const realTotal = Number(site.real_event_count ?? 0)
       const demoTotal = Number(site.demo_event_count ?? 0)
@@ -63,6 +75,10 @@ export function HotspotMap({ sites }: { sites: LocationRiskSummaryRow[] }) {
       popupEl.appendChild(document.createTextNode(`REAL: ${realTotal} (${realHigh} HIGH) · SIM/DEMO: ${demoTotal}`))
 
       marker.bindPopup(popupEl)
+    }
+
+    if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [32, 32], maxZoom: 15 })
     }
 
     mapRef.current = map
